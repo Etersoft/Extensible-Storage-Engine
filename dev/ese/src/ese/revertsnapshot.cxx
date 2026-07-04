@@ -4579,6 +4579,10 @@ ERR CRBSDatabaseRevertContext::ErrAddRootPageRecord( const BOOL fDeleteOperation
     if ( m_rgrootpagerec == NULL )
     {
         m_rgrootpagerec = new CArray< CRootPageRecord >( 32 );
+        if ( m_rgrootpagerec == NULL )
+        {
+            return ErrERRCheck( JET_errOutOfMemory );
+        }
     }
 
     // Only add entry to root page records if it doesn't exist already
@@ -4634,6 +4638,10 @@ ERR CRBSDatabaseRevertContext::ErrCapturePageFDPDeleteState( const LONG lRBSGen,
 
     CArray< CPageFDPDeleteState >* rgpagefdpdeletestate = new CArray< CPageFDPDeleteState >();
     PagesFDPDeleteState            pagesFDPDeleteState;
+    if ( rgpagefdpdeletestate == NULL )
+    {
+        Error( ErrERRCheck( JET_errOutOfMemory ) );
+    }
     errArray = rgpagefdpdeletestate->ErrSetCapacity( cpgRootMove );
 
     if ( errArray != CArray< CPageFDPDeleteState >::ERR::errSuccess )
@@ -4816,6 +4824,10 @@ ERR CRBSDatabaseRevertContext::ErrRBSInitRootPageDeleteState( const LONG lRBSGen
     }
 
     rgpagefdpdeletestate = new CArray< CPageFDPDeleteState >();
+    if ( rgpagefdpdeletestate == NULL )
+    {
+        Error( ErrERRCheck( JET_errOutOfMemory ) );
+    }
     errArray = rgpagefdpdeletestate->ErrLoadEntries( pagesFDPDeleteState->m_rgbPageFDPDeleteState, pagesFDPDeleteState->le_cPagesCaptured * sizeof( CPageFDPDeleteState ) );
 
     if ( errArray != CArray< CPageFDPDeleteState >::ERR::errSuccess )
@@ -4952,6 +4964,7 @@ ERR CRBSDatabaseRevertContext::ErrRBSApplyRootPageRecords( const USHORT cbDbPage
 
                     // Allocate memory for storing src page data.
                     pvPage = PvOSMemoryPageAlloc( cbDbPageSize, NULL );
+                    Alloc( pvPage );
 
                     // Set it on the source pages since after the revert the page would have been on the src of the move.
                     Call( ErrAddPage( pvPage, rootpagerec.PgnoSrc(), fTrue, fFalse, fTrue, fTrue, cbDbPageSize, &fPageAddedToCache ) );
@@ -4960,6 +4973,13 @@ ERR CRBSDatabaseRevertContext::ErrRBSApplyRootPageRecords( const USHORT cbDbPage
                 {
                     *pcpgRootPageCreateMoves = *pcpgRootPageCreateMoves + 1;
                 }
+            }
+            else
+            {
+                //  the destination page's FDP-delete flag is not set, so we do not add
+                //  this page image to the revert context; free the buffer we allocated.
+                OSMemoryPageFree( pvPage );
+                pvPage = NULL;
             }
         }
 

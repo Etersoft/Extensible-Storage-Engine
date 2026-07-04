@@ -843,7 +843,7 @@ ERR ErrOSSTRAsciiToUnicodeM(
         }
         CallR( err );
 
-        szCurrent += LOSStrLengthA( szCurrent );
+        szCurrent += LOSStrLengthA( szCurrent ) + 1;
         if ( cchMaxCurrent > cchCurrent )
         {
             cchMaxCurrent -= cchCurrent;
