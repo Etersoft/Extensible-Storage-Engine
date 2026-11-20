@@ -688,12 +688,7 @@ inline LittleEndian< T >& LittleEndian< T >::operator=( const T& t )
 }
 
 
-#ifndef _M_IX86
-#define PERMIT_UNALIGNED_ACCESS __unaligned
-#else
 #define PERMIT_UNALIGNED_ACCESS
-#endif
-
 
 
 //  unaligned type template
