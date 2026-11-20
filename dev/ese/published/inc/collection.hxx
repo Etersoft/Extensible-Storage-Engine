@@ -2398,8 +2398,8 @@ class CApproximateIndex
         typename CBucket::ID _IdFromKey( const CKey& key ) const;
         CKey _KeyFromId( const typename CBucket::ID id ) const;
         typename CBucket::ID _DeltaId( const typename CBucket::ID id, const LONG did ) const;
-        LONG _SubId( const typename CBucket::ID id1, typename const CBucket::ID id2 ) const;
-        LONG _CmpId( const typename CBucket::ID id1, typename const CBucket::ID id2 ) const;
+        LONG _SubId( const typename CBucket::ID id1, const typename CBucket::ID id2 ) const;
+        LONG _CmpId( const typename CBucket::ID id1, const typename CBucket::ID id2 ) const;
         CInvasiveContext* _PicFromPentry( CEntry* const pentry ) const;
         BOOL _FExpandIdRange( const typename CBucket::ID idNew );
 
