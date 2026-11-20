@@ -264,7 +264,13 @@ static_assert( qwMax   == UINT64_MAX );
 //
 
 //  This will go away to be replaced with static_assert
-#define C_ASSERT(e) typedef char __C_ASSERT__[(e)?1:-1]
+#if defined( _MSC_VER ) && !defined( __clang__ )
+    //  the same definition as in the Windows SDK headers, which redefine it
+    #define C_ASSERT(e) typedef char __C_ASSERT__[(e)?1:-1]
+#else
+    //  a static assertion with the other compilers
+    #define C_ASSERT(e) static_assert(e, #e)
+#endif
 
 //
 //      Call type overrides
