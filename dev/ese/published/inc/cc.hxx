@@ -295,15 +295,15 @@ static_assert( qwMax   == UINT64_MAX );
 //      Map commonly used CRT like pseudo functions and basic "C" operators
 //
 
+#define OffsetOf(s,m)    __builtin_offsetof( s, m )
+
 #ifdef _MSC_VER
 
-    #define OffsetOf(s,m)   (SIZE_T)&(((s *)0)->m)
     // No need for _stricmp, it's defined by MSVC
     // No need for _countof, it's defined by MSVC
 
 #else // !_MSC_VER
 
-    #define OffsetOf(s,m)    __builtin_offsetof( s, m )
     #define _stricmp         strcasecmp
     #define _countof(rg)     ( sizeof(rg) / sizeof(rg[0]) )
 
