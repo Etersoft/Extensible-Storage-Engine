@@ -985,6 +985,8 @@ enum ChecksumParityMaskFunc
 
 #if ( defined _M_AMD64 || defined _M_IX86 ) && !defined _CHPE_X86_ARM64_ && !defined _ARM64EC_
 
+#if defined(_MSC_VER) && !defined(__clang__)
+
 //  ================================================================
 inline __m128i operator^( const __m128i dq0, const __m128i dq1 )
 //  ================================================================
@@ -998,6 +1000,8 @@ inline __m128i operator^=( __m128i& dq0, const __m128i dq1 )
 {
     return dq0 = _mm_xor_si128( dq0, dq1 );
 }
+
+#endif
 
 //  ================================================================
 inline LONG lParityMask( const __m128i dq )

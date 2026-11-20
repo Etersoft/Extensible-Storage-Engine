@@ -31,6 +31,8 @@ typedef XECHECKSUM  (*PFNCHECKSUMNEWFORMAT)( const unsigned char * const, const 
 typedef ULONG   (*PFNCHECKSUMOLDFORMAT)( const unsigned char * const, const ULONG );
 
 
+#if defined(_MSC_VER) && !defined(__clang__)
+
 //  ================================================================
 inline __m128i operator^( const __m128i dq0, const __m128i dq1 )
 //  ================================================================
@@ -56,6 +58,8 @@ inline __m256i operator^=( __m256i& qq0, const __m256i qq1 )
 {
     return qq0 = _mm256_castpd_si256( _mm256_xor_pd( _mm256_castsi256_pd( qq0 ), _mm256_castsi256_pd( qq1 ) ) );
 }
+
+#endif
 
 //  ================================================================
 inline LONG lParityMaskPopcnt( const LONG dw )
