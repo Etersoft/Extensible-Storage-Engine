@@ -1,6 +1,11 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
+//  aclapi.h must come before the OS layer, it defines methods called Alloc()
+
+#include <windows.h>
+#include <aclapi.h>
+
 #include "osstd.hxx"
 
 BOOL g_fDisablePerfmon = fTrue;
@@ -41,7 +46,6 @@ void COSLayerPreInit::EnablePerfmon( const TICK dtickRefreshInterval )
 
 #include <wchar.h>
 #include <winperf.h>
-#include <aclapi.h>
 
 //  Init/Term routines for performance monitoring
 
