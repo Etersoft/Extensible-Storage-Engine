@@ -34,7 +34,7 @@ const WCHAR* const g_rgwszTraceDesc[] =
 C_ASSERT( JET_tracetagMax == _countof(g_rgwszTraceDesc) );
 
 
-#include < stdio.h >
+#include <stdio.h>
 
 
 //  Info Strings
