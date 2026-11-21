@@ -703,13 +703,13 @@ struct BFSTAT
             m_cBFPin( cBFPin )
     {
     }
-    BFSTAT( BFSTAT& copy )
+    BFSTAT( const BFSTAT& copy )
     {
         m_cBFMod = copy.m_cBFMod;
         m_cBFPin = copy.m_cBFPin;
     }
 
-    BFSTAT& operator=( BFSTAT& other )
+    BFSTAT& operator=( const BFSTAT& other )
     {
         m_cBFMod = other.m_cBFMod;
         m_cBFPin = other.m_cBFPin;
