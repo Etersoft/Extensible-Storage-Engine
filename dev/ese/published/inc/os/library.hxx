@@ -81,39 +81,39 @@ extern INT NtstatusThunkNotSupported();
 //
 
 template< typename... Args >
-INLINE VOID VoidWithGLE( Args... )
+INLINE VOID __stdcall VoidWithGLE( Args... )
 {
     SetLastError( ErrorThunkNotSupported() );
 }
 
 template< typename Ret, typename... Args >
-INLINE Ret NtstatusFailed( Args... )
+INLINE Ret __stdcall NtstatusFailed( Args... )
 {
     return Ret( NtstatusThunkNotSupported() );
 }
 
 template< typename Ret, typename... Args >
-INLINE Ret FFailedWithGLE( Args... )
+INLINE Ret __stdcall FFailedWithGLE( Args... )
 {
     SetLastError( ErrorThunkNotSupported() );
     return Ret( fFalse );
 }
 
 template< typename Ret, typename... Args >
-INLINE Ret ErrorFailed( Args... )
+INLINE Ret __stdcall ErrorFailed( Args... )
 {
     return Ret( ErrorThunkNotSupported() );
 }
 
 template< typename Ret, typename... Args >
-INLINE Ret PnullFailedWithGLE( Args... )
+INLINE Ret __stdcall PnullFailedWithGLE( Args... )
 {
     SetLastError( ErrorThunkNotSupported() );
     return Ret( NULL );
 }
 
 template< typename Ret, typename... Args >
-INLINE Ret CFailedWithGLE( Args... )
+INLINE Ret __stdcall CFailedWithGLE( Args... )
 {
     SetLastError( ErrorThunkNotSupported() );
     return Ret( 0 );

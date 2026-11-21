@@ -1321,9 +1321,14 @@ static NTSTATUS WnfQueryDWordDataCallback(
 
 #endif // ENABLE_WINPRIV_DOWNGRADE_WINDOW_CHECK
 
+static NTSTATUS __cdecl WnfQueryFailed( PWNF_CHANGE_STAMP, WNF_STATE_NAME, PWNF_USER_CALLBACK, PVOID, PWNF_TYPE_ID )
+{
+    return ErrorThunkNotSupported();
+}
+
 ERR ErrUtilOsDowngradeWindowExpired( _Out_ BOOL * pfExpired )
 {
-    NTOSFuncError( pfnRtlQueryWnfStateData, g_mwszzNtdllLibs, RtlQueryWnfStateData, oslfExpectedOnWin10 );
+    NTOSFuncCustom( pfnRtlQueryWnfStateData, g_mwszzNtdllLibs, RtlQueryWnfStateData, WnfQueryFailed, oslfExpectedOnWin10 );
 
     //  Valid values for UlConfigOverrideInjection - 50026
     //    0 / fFalse   - Force JET_errSuccess + pfExpired == fFalse.
