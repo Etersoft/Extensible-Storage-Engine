@@ -3895,9 +3895,11 @@ class THashedLRUKCache
                     CallS( pcbs->ErrVisitSlots( FUpdateSlot_, (DWORD_PTR)this ) );
                 }
 
-            protected:
+            private:
 
                 class CBucket;
+
+            protected:
 
                 CCachedBlockPresenceFilter( _In_    THashedLRUKCache<I>* const  pc,
                                             _In_    const QWORD                 ibSlabMin,
