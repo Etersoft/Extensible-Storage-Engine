@@ -15,6 +15,7 @@
 #endif /* DEBUG */
 
 #include <stdlib.h>
+#include <specstrings.h>
 
 #if DEBUG
 #include <stdio.h>
