@@ -266,6 +266,7 @@ class FMP
 
         INST                *m_pinst;
         ULONG               m_dbid;                 /*  s  instance dbid */
+    public: // the members are accessed directly; MSVC does not enforce access on anonymous struct members
         union
         {
             UINT            m_fFlags;
@@ -326,6 +327,7 @@ class FMP
                 // Don't forget to update edbg.cxx!
             };
         };
+    private:
 
         //
         PGNO                m_pgnoExtentPageCountCacheFDP;      /* FDP of the Extent Page Count Cache.                             */

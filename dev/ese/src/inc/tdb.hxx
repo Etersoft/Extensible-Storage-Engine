@@ -407,6 +407,7 @@ class TDB
         DATA *          m_pdataDefaultRecord;
         FCB             *m_pfcbTemplateTable;   //  NULL if this is not a derived table
 
+    public: // the members are accessed directly; MSVC does not enforce access on anonymous struct members
         union
         {
             ULONG       m_ulFlags;
@@ -430,6 +431,7 @@ class TDB
                 ULONG   m_fLid64:1;                         //  TRUE if the LV-tree uses 64-bit LIDs
             };
         };
+    private:
         // 4 byte hole here on amd64
 
         FCB             *m_pfcbLV;              //  FCB of LV tree
