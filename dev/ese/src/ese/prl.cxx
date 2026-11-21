@@ -274,7 +274,8 @@ ERR PatchRequest::ErrCreateRequest( const IFMP ifmp, const PGNO pgno, _Out_ Patc
     ERR err;
 
     // Set the output to a null patch request
-    *prequest = PatchRequest();
+    PatchRequest requestNull;
+    *prequest = requestNull;
     
     PatchRequest request( ifmp, pgno );
     Call( request.ErrStartPatch_() );
