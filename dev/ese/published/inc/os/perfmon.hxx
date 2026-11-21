@@ -219,7 +219,7 @@ extern const ULONG dwPERFMaxIndex;
 
 #ifdef PERFMON_SUPPORT
 extern BOOL g_fDisablePerfmon;
-extern TICK g_dtickRefreshInterval;
+extern ULONG g_dtickRefreshInterval;      //  TICK, not declared yet when this is included by the generated perfdisp.cxx
 #define PERFOptDeclare( x ) x
 #define PERFOpt( x ) \
     if ( !g_fDisablePerfmon ) \
