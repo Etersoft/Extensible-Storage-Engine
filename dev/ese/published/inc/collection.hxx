@@ -3740,7 +3740,7 @@ _ErrMovePrev( CLock* const plock )
 typedef CApproximateIndex< CKey, CEntry, OffsetOfIC > Typedef;          \
                                                                         \
 template<> inline ULONG_PTR Typedef::CBucketTable::CKeyEntry::                     \
-Hash( const CBucket::ID& id )                                           \
+Hash( const Typedef::CBucket::ID& id )                                           \
 {                                                                       \
     return id;                                                          \
 }                                                                       \
@@ -3752,19 +3752,19 @@ Hash() const                                                            \
 }                                                                       \
                                                                         \
 template<> inline BOOL Typedef::CBucketTable::CKeyEntry::                          \
-FEntryMatchesKey( const CBucket::ID& id ) const                         \
+FEntryMatchesKey( const Typedef::CBucket::ID& id ) const                         \
 {                                                                       \
     return m_entry.m_id == id;                                          \
 }                                                                       \
                                                                         \
 template<> inline void Typedef::CBucketTable::CKeyEntry::                          \
-SetEntry( const CBucket& bucket )                                       \
+SetEntry( const Typedef::CBucket& bucket )                                       \
 {                                                                       \
     m_entry = bucket;                                                   \
 }                                                                       \
                                                                         \
 template<> inline void Typedef::CBucketTable::CKeyEntry::                          \
-GetEntry( CBucket* const pbucket ) const                                \
+GetEntry( Typedef::CBucket* const pbucket ) const                                \
 {                                                                       \
     *pbucket = m_entry;                                                 \
 }
