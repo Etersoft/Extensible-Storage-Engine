@@ -7,8 +7,8 @@
 #include <malloc.h>
 
 #include <wincred.h>
-#include <SubAuth.h>
-#include <Psapi.h>
+#include <subauth.h>
+#include <psapi.h>
 
 
 // Hack - 10/08/2007 - The following definitions are coming from the Windows SDK. We cannot use them directly from the headers because of
