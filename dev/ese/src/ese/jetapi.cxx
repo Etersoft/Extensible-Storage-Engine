@@ -18481,7 +18481,7 @@ ERR ErrINSTPrepareTargetInstance(
         goto HandleError;
     }
 
-    wszTargetInstanceName = pinstTarget->m_wszInstanceName?pinstTarget->m_wszInstanceName:L"";
+    wszTargetInstanceName = pinstTarget->m_wszInstanceName?pinstTarget->m_wszInstanceName:const_cast<WCHAR *>( L"" );
 
     lrextrestore.lrtyp = lrtypExtRestore2;
 

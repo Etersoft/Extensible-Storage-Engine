@@ -4670,7 +4670,7 @@ ERR ErrLGLogBackup(
 
     rgdata[0].SetPv( (BYTE *)&lr );
     rgdata[0].SetCb( sizeof(lr) );
-    rgdata[1].SetPv( reinterpret_cast<BYTE *>( L"" ) );
+    rgdata[1].SetPv( reinterpret_cast<BYTE *>( const_cast<WCHAR *>( L"" ) ) );
     rgdata[1].SetCb( lr.le_cbPath );
 
     return plog->ErrLGLogRec( rgdata, 2, fLGFlags, 0, plgposLogRec );
@@ -5649,7 +5649,7 @@ And here was the list of the log file after recovery
     pChangeInfo[cLogRecordsCsvFormats].dbid         = dbidIn;
 
     Assert( lrtypMax > plr->lrtyp );
-    const CHAR * szLRTyp = SzLrtyp( (plr->lrtyp >= lrtypMax) ? lrtypMax : plr->lrtyp );
+    const CHAR * szLRTyp = SzLrtyp( (plr->lrtyp >= lrtypMax) ? lrtypMax : (LRTYP)plr->lrtyp );
 
 #define UlChecksumSimpleLR( plrVar )   LGChecksum::UlChecksumBytes( (BYTE*) (plrVar), ((BYTE*)(plrVar))+sizeof(*(plrVar)), ulCkSumSeed )
 
@@ -7575,7 +7575,7 @@ VOID LrToSz(
                 ERR errT = ErrDownConvertName( (WCHAR*)wszName, szName, sizeof(szName) );
                 Assert( errT >= JET_errSuccess );
 
-                CHAR * szLossy = ( wrnLossy == errT ) ? szLossyUnicodePath : "";
+                const CHAR * szLossy = ( wrnLossy == errT ) ? szLossyUnicodePath : "";
 
                 OSStrCbFormatA( rgchBuf, sizeof(rgchBuf), " (%x,%hs%hs,%u)", (PROCID)plrcreatedb->le_procid, szName, szLossy, (USHORT)plrcreatedb->dbid );
                 OSStrCbAppendA( szLR, cbLR, rgchBuf );
@@ -7631,7 +7631,7 @@ VOID LrToSz(
                 ERR errT = ErrDownConvertName( (WCHAR*)wszName, szName, sizeof(szName) );
                 Assert( errT >= JET_errSuccess );
 
-                CHAR * szLossy = ( wrnLossy == errT ) ? szLossyUnicodePath : "";
+                const CHAR * szLossy = ( wrnLossy == errT ) ? szLossyUnicodePath : "";
 
                 OSStrCbFormatA( rgchBuf, sizeof(rgchBuf), " (%x,%hs%hs,%u)", (PROCID)plrattachdb->le_procid, szName, szLossy, (USHORT) plrattachdb->dbid );
                 OSStrCbAppendA( szLR, cbLR, rgchBuf );
@@ -7680,7 +7680,7 @@ VOID LrToSz(
                 ERR errT = ErrDownConvertName( (WCHAR*)wszName, szName, sizeof(szName) );
                 Assert( errT >= JET_errSuccess );
 
-                CHAR * szLossy = ( wrnLossy == errT ) ? szLossyUnicodePath : "";
+                const CHAR * szLossy = ( wrnLossy == errT ) ? szLossyUnicodePath : "";
 
                 OSStrCbFormatA( rgchBuf, sizeof(rgchBuf), " (%x,%hs%hs,%u)", (PROCID)plrdetachdb->le_procid, szName, szLossy, (USHORT)plrdetachdb->dbid );
             }
