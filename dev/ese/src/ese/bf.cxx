@@ -5206,12 +5206,12 @@ void BFRemoveUndoInfo( RCE* const prce, const LGPOS lgposModify )
 
 typedef CTable< DWORD_PTR, CPagePointer >   CReferencedPages;
 
-inline INT CReferencedPages::CKeyEntry:: Cmp( const DWORD_PTR& dw ) const
+template<> inline INT CReferencedPages::CKeyEntry:: Cmp( const DWORD_PTR& dw ) const
 {
     return (INT)( DwPage() - dw );
 }
 
-inline INT CReferencedPages::CKeyEntry:: Cmp( const CReferencedPages::CKeyEntry& keyentry ) const
+template<> inline INT CReferencedPages::CKeyEntry:: Cmp( const CReferencedPages::CKeyEntry& keyentry ) const
 {
     return Cmp( keyentry.DwPage() );
 }

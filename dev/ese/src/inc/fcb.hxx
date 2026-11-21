@@ -1230,30 +1230,30 @@ private:
 
 //  FCB hash-table functions (must appear after FCB is defined)
 
-inline FCBHash::NativeCounter FCBHash::CKeyEntry::Hash( const FCBHashKey &key )
+template<> inline FCBHash::NativeCounter FCBHash::CKeyEntry::Hash( const FCBHashKey &key )
 {
     return FCBHash::NativeCounter( UiHashIfmpPgnoFDP( key.m_ifmp, key.m_pgnoFDP ) );
 }
 
-inline FCBHash::NativeCounter FCBHash::CKeyEntry::Hash() const
+template<> inline FCBHash::NativeCounter FCBHash::CKeyEntry::Hash() const
 {
     Assert( pfcbNil != m_entry.m_pfcb );
     return FCBHash::NativeCounter( UiHashIfmpPgnoFDP( m_entry.m_pfcb->Ifmp(), m_entry.m_pgnoFDP ) );
 }
 
-inline BOOL FCBHash::CKeyEntry::FEntryMatchesKey( const FCBHashKey &key ) const
+template<> inline BOOL FCBHash::CKeyEntry::FEntryMatchesKey( const FCBHashKey &key ) const
 {
     //  NOTE: evaluate the local pgnoFDP before faulting in the cache-line for the FCB to compare IFMPs
     Assert( pfcbNil != m_entry.m_pfcb );
     return m_entry.m_pgnoFDP == key.m_pgnoFDP && m_entry.m_pfcb->Ifmp() == key.m_ifmp;
 }
 
-inline void FCBHash::CKeyEntry::SetEntry( const FCBHashEntry &src )
+template<> inline void FCBHash::CKeyEntry::SetEntry( const FCBHashEntry &src )
 {
     m_entry = src;
 }
 
-inline void FCBHash::CKeyEntry::GetEntry( FCBHashEntry * const pdst ) const
+template<> inline void FCBHash::CKeyEntry::GetEntry( FCBHashEntry * const pdst ) const
 {
     *pdst = m_entry;
 }

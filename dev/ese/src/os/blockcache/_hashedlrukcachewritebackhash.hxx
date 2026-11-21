@@ -222,17 +222,17 @@ class CSlabWriteBackEntry
 
 typedef CDynamicHashTable<CSlabWriteBackKey, CSlabWriteBackEntry> CSlabWriteBackHash;
 
-INLINE typename CSlabWriteBackHash::NativeCounter CSlabWriteBackHash::CKeyEntry::Hash( _In_ const CSlabWriteBackKey& key )
+template<> INLINE typename CSlabWriteBackHash::NativeCounter CSlabWriteBackHash::CKeyEntry::Hash( _In_ const CSlabWriteBackKey& key )
 {
     return CSlabWriteBackHash::NativeCounter( key.UiHash() );
 }
 
-INLINE typename CSlabWriteBackHash::NativeCounter CSlabWriteBackHash::CKeyEntry::Hash() const
+template<> INLINE typename CSlabWriteBackHash::NativeCounter CSlabWriteBackHash::CKeyEntry::Hash() const
 {
     return CSlabWriteBackHash::NativeCounter( m_entry.UiHash() );
 }
 
-INLINE BOOL CSlabWriteBackHash::CKeyEntry::FEntryMatchesKey( _In_ const CSlabWriteBackKey& key ) const
+template<> INLINE BOOL CSlabWriteBackHash::CKeyEntry::FEntryMatchesKey( _In_ const CSlabWriteBackKey& key ) const
 {
     if ( m_entry.IbSlab() != key.IbSlab() )
     {
@@ -242,12 +242,12 @@ INLINE BOOL CSlabWriteBackHash::CKeyEntry::FEntryMatchesKey( _In_ const CSlabWri
     return fTrue;
 }
 
-INLINE void CSlabWriteBackHash::CKeyEntry::SetEntry( _In_ const CSlabWriteBackEntry& entry )
+template<> INLINE void CSlabWriteBackHash::CKeyEntry::SetEntry( _In_ const CSlabWriteBackEntry& entry )
 {
     m_entry = entry;
 }
 
-INLINE void CSlabWriteBackHash::CKeyEntry::GetEntry( _In_ CSlabWriteBackEntry* const pentry ) const
+template<> INLINE void CSlabWriteBackHash::CKeyEntry::GetEntry( _In_ CSlabWriteBackEntry* const pentry ) const
 {
     *pentry = m_entry;
 }

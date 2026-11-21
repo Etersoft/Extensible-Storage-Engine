@@ -2194,17 +2194,17 @@ void TFileSystemFilter<I>::TermFilePathTable()
     }
 }
 
-INLINE typename CFilePathHash::NativeCounter CFilePathHash::CKeyEntry::Hash( const CFilePathHashKey& key )
+template<> INLINE typename CFilePathHash::NativeCounter CFilePathHash::CKeyEntry::Hash( const CFilePathHashKey& key )
 {
     return CFilePathHash::NativeCounter( key.UiHash() );
 }
 
-INLINE typename CFilePathHash::NativeCounter CFilePathHash::CKeyEntry::Hash() const
+template<> INLINE typename CFilePathHash::NativeCounter CFilePathHash::CKeyEntry::Hash() const
 {
     return CFilePathHash::NativeCounter( m_entry.UiHash() );
 }
 
-INLINE BOOL CFilePathHash::CKeyEntry::FEntryMatchesKey( const CFilePathHashKey& key ) const
+template<> INLINE BOOL CFilePathHash::CKeyEntry::FEntryMatchesKey( const CFilePathHashKey& key ) const
 {
     if ( m_entry.UiHash() != key.UiHash() )
     {
@@ -2219,12 +2219,12 @@ INLINE BOOL CFilePathHash::CKeyEntry::FEntryMatchesKey( const CFilePathHashKey& 
     return fTrue;
 }
 
-INLINE void CFilePathHash::CKeyEntry::SetEntry( const CFilePathHashEntry& entry )
+template<> INLINE void CFilePathHash::CKeyEntry::SetEntry( const CFilePathHashEntry& entry )
 {
     m_entry = entry;
 }
 
-INLINE void CFilePathHash::CKeyEntry::GetEntry( CFilePathHashEntry * const pentry ) const
+template<> INLINE void CFilePathHash::CKeyEntry::GetEntry( CFilePathHashEntry * const pentry ) const
 {
     *pentry = m_entry;
 }

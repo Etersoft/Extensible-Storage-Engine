@@ -3739,31 +3739,31 @@ _ErrMovePrev( CLock* const plock )
                                                                         \
 typedef CApproximateIndex< CKey, CEntry, OffsetOfIC > Typedef;          \
                                                                         \
-inline ULONG_PTR Typedef::CBucketTable::CKeyEntry::                     \
+template<> inline ULONG_PTR Typedef::CBucketTable::CKeyEntry::                     \
 Hash( const CBucket::ID& id )                                           \
 {                                                                       \
     return id;                                                          \
 }                                                                       \
                                                                         \
-inline ULONG_PTR Typedef::CBucketTable::CKeyEntry::                     \
+template<> inline ULONG_PTR Typedef::CBucketTable::CKeyEntry::                     \
 Hash() const                                                            \
 {                                                                       \
     return m_entry.m_id;                                                \
 }                                                                       \
                                                                         \
-inline BOOL Typedef::CBucketTable::CKeyEntry::                          \
+template<> inline BOOL Typedef::CBucketTable::CKeyEntry::                          \
 FEntryMatchesKey( const CBucket::ID& id ) const                         \
 {                                                                       \
     return m_entry.m_id == id;                                          \
 }                                                                       \
                                                                         \
-inline void Typedef::CBucketTable::CKeyEntry::                          \
+template<> inline void Typedef::CBucketTable::CKeyEntry::                          \
 SetEntry( const CBucket& bucket )                                       \
 {                                                                       \
     m_entry = bucket;                                                   \
 }                                                                       \
                                                                         \
-inline void Typedef::CBucketTable::CKeyEntry::                          \
+template<> inline void Typedef::CBucketTable::CKeyEntry::                          \
 GetEntry( CBucket* const pbucket ) const                                \
 {                                                                       \
     *pbucket = m_entry;                                                 \
@@ -5899,8 +5899,8 @@ SOMEONEPOST_CHECKIN RedBlackTree renames to match style of collection.hxx
             const CObject* PnodeRoot() const { return NodeToCObject( m_pnodeRoot ); }
         o is calling the CObject * Pnode here ... I think in various places it's pic vs. pentry ...
  o consider
-    static RedBlackTreeNode* ICToNode( typename BaseType::InvasiveContext* pic ) { return (RedBlackTreeNode*) ( ( (BYTE*) pic ) - OffsetOfRedBlackTreeIC() ); }
-    static const RedBlackTreeNode* ICToNode( const typename BaseType::InvasiveContext* const pic ) { return ICToNode( const_cast<BaseType::InvasiveContext*>( pic ) ); }
+    static RedBlackTreeNode* ICToNode( BaseType::InvasiveContext* pic ) { return (RedBlackTreeNode*) ( ( (BYTE*) pic ) - OffsetOfRedBlackTreeIC() ); }
+    static const RedBlackTreeNode* ICToNode( const BaseType::InvasiveContext* const pic ) { return ICToNode( const_cast<BaseType::InvasiveContext*>( pic ) ); }
  o try to move RedBlackTreeColor into InvasiveRedBlackTree
  o errDuplicateEntry -> errKeyDuplicate
  o fix comment style
@@ -6835,8 +6835,8 @@ public:
     void SetData( const DATA& data )            { m_data = data; }
 
 private:
-    static CRedBlackTreeNode* ICToNode( typename BaseType::InvasiveContext* pic ) { return (CRedBlackTreeNode*) ( ( (BYTE*) pic ) - OffsetOfRedBlackTreeIC() ); }
-    static const CRedBlackTreeNode* ICToNode( const typename BaseType::InvasiveContext* const pic ) { return ICToNode( const_cast<BaseType::InvasiveContext*>( pic ) ); }
+    static CRedBlackTreeNode* ICToNode( BaseType::InvasiveContext* pic ) { return (CRedBlackTreeNode*) ( ( (BYTE*) pic ) - OffsetOfRedBlackTreeIC() ); }
+    static const CRedBlackTreeNode* ICToNode( const BaseType::InvasiveContext* const pic ) { return ICToNode( const_cast<BaseType::InvasiveContext*>( pic ) ); }
 
 private:    // member variables
     typename BaseType::InvasiveContext  m_icRedBlackTree;

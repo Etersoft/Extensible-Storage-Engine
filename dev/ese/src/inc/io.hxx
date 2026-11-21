@@ -363,27 +363,27 @@ INLINE CIOThreadInfoTable::NativeCounter IOThreadInfoTableHashIoContext( DWORD_P
     return iocontext / 32;
 }
 
-inline CIOThreadInfoTable::NativeCounter CIOThreadInfoTable::CKeyEntry::Hash( const CIOThreadInfoTableKey &key )
+template<> inline CIOThreadInfoTable::NativeCounter CIOThreadInfoTable::CKeyEntry::Hash( const CIOThreadInfoTableKey &key )
 {
     return IOThreadInfoTableHashIoContext( key.m_iocontext );
 }
 
-inline CIOThreadInfoTable::NativeCounter CIOThreadInfoTable::CKeyEntry::Hash() const
+template<> inline CIOThreadInfoTable::NativeCounter CIOThreadInfoTable::CKeyEntry::Hash() const
 {
     return IOThreadInfoTableHashIoContext( m_entry.m_iocontext );
 }
 
-inline BOOL CIOThreadInfoTable::CKeyEntry::FEntryMatchesKey( const CIOThreadInfoTableKey &key ) const
+template<> inline BOOL CIOThreadInfoTable::CKeyEntry::FEntryMatchesKey( const CIOThreadInfoTableKey &key ) const
 {
     return m_entry.m_iocontext == key.m_iocontext;
 }
 
-inline void CIOThreadInfoTable::CKeyEntry::SetEntry( const CIOThreadInfoTableEntry &src )
+template<> inline void CIOThreadInfoTable::CKeyEntry::SetEntry( const CIOThreadInfoTableEntry &src )
 {
     m_entry = src;
 }
 
-inline void CIOThreadInfoTable::CKeyEntry::GetEntry( CIOThreadInfoTableEntry * const pdst ) const
+template<> inline void CIOThreadInfoTable::CKeyEntry::GetEntry( CIOThreadInfoTableEntry * const pdst ) const
 {
     *pdst = m_entry;
 }

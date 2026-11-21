@@ -88,17 +88,17 @@ class CCacheThreadLocalStorageEntry
 
 typedef CDynamicHashTable<CCacheThreadLocalStorageKey, CCacheThreadLocalStorageEntry> CCacheThreadLocalStorageHash;
 
-INLINE typename CCacheThreadLocalStorageHash::NativeCounter CCacheThreadLocalStorageHash::CKeyEntry::Hash( _In_ const CCacheThreadLocalStorageKey& key )
+template<> INLINE typename CCacheThreadLocalStorageHash::NativeCounter CCacheThreadLocalStorageHash::CKeyEntry::Hash( _In_ const CCacheThreadLocalStorageKey& key )
 {
     return CCacheThreadLocalStorageHash::NativeCounter( key.UiHash() );
 }
 
-INLINE typename CCacheThreadLocalStorageHash::NativeCounter CCacheThreadLocalStorageHash::CKeyEntry::Hash() const
+template<> INLINE typename CCacheThreadLocalStorageHash::NativeCounter CCacheThreadLocalStorageHash::CKeyEntry::Hash() const
 {
     return CCacheThreadLocalStorageHash::NativeCounter( m_entry.UiHash() );
 }
 
-INLINE BOOL CCacheThreadLocalStorageHash::CKeyEntry::FEntryMatchesKey( _In_ const CCacheThreadLocalStorageKey& key ) const
+template<> INLINE BOOL CCacheThreadLocalStorageHash::CKeyEntry::FEntryMatchesKey( _In_ const CCacheThreadLocalStorageKey& key ) const
 {
     if ( m_entry.UiHash() != key.UiHash() )
     {
@@ -113,12 +113,12 @@ INLINE BOOL CCacheThreadLocalStorageHash::CKeyEntry::FEntryMatchesKey( _In_ cons
     return fTrue;
 }
 
-INLINE void CCacheThreadLocalStorageHash::CKeyEntry::SetEntry( _In_ const CCacheThreadLocalStorageEntry& entry )
+template<> INLINE void CCacheThreadLocalStorageHash::CKeyEntry::SetEntry( _In_ const CCacheThreadLocalStorageEntry& entry )
 {
     m_entry = entry;
 }
 
-INLINE void CCacheThreadLocalStorageHash::CKeyEntry::GetEntry( _In_ CCacheThreadLocalStorageEntry* const pentry ) const
+template<> INLINE void CCacheThreadLocalStorageHash::CKeyEntry::GetEntry( _In_ CCacheThreadLocalStorageEntry* const pentry ) const
 {
     *pentry = m_entry;
 }

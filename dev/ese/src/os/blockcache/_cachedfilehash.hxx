@@ -100,17 +100,17 @@ class CCachedFileEntry
 
 typedef CDynamicHashTable<CCachedFileKey, CCachedFileEntry> CCachedFileHash;
 
-INLINE typename CCachedFileHash::NativeCounter CCachedFileHash::CKeyEntry::Hash( _In_ const CCachedFileKey& key )
+template<> INLINE typename CCachedFileHash::NativeCounter CCachedFileHash::CKeyEntry::Hash( _In_ const CCachedFileKey& key )
 {
     return CCachedFileHash::NativeCounter( key.UiHash() );
 }
 
-INLINE typename CCachedFileHash::NativeCounter CCachedFileHash::CKeyEntry::Hash() const
+template<> INLINE typename CCachedFileHash::NativeCounter CCachedFileHash::CKeyEntry::Hash() const
 {
     return CCachedFileHash::NativeCounter( m_entry.UiHash() );
 }
 
-INLINE BOOL CCachedFileHash::CKeyEntry::FEntryMatchesKey( _In_ const CCachedFileKey& key ) const
+template<> INLINE BOOL CCachedFileHash::CKeyEntry::FEntryMatchesKey( _In_ const CCachedFileKey& key ) const
 {
     if ( m_entry.UiHash() != key.UiHash() )
     {
@@ -135,12 +135,12 @@ INLINE BOOL CCachedFileHash::CKeyEntry::FEntryMatchesKey( _In_ const CCachedFile
     return fTrue;
 }
 
-INLINE void CCachedFileHash::CKeyEntry::SetEntry( _In_ const CCachedFileEntry& entry )
+template<> INLINE void CCachedFileHash::CKeyEntry::SetEntry( _In_ const CCachedFileEntry& entry )
 {
     m_entry = entry;
 }
 
-INLINE void CCachedFileHash::CKeyEntry::GetEntry( _In_ CCachedFileEntry* const pentry ) const
+template<> INLINE void CCachedFileHash::CKeyEntry::GetEntry( _In_ CCachedFileEntry* const pentry ) const
 {
     *pentry = m_entry;
 }

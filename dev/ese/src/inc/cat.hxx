@@ -1096,13 +1096,13 @@ class CATHashEntry
 
 typedef CDynamicHashTable< CATHashKey, CATHashEntry > CATHash;
 
-INLINE CATHash::NativeCounter CATHash::CKeyEntry::Hash( const CATHashKey &key )
+template<> INLINE CATHash::NativeCounter CATHash::CKeyEntry::Hash( const CATHashKey &key )
 {
     Assert( key.m_uiHashIfmpName == UiHashIfmpName( key.m_ifmp, key.m_pszName ) );
     return CATHash::NativeCounter( key.m_uiHashIfmpName );
 }
 
-INLINE CATHash::NativeCounter CATHash::CKeyEntry::Hash() const
+template<> INLINE CATHash::NativeCounter CATHash::CKeyEntry::Hash() const
 {
     Assert( pfcbNil != m_entry.m_pfcb );
     Assert( ptdbNil != m_entry.m_pfcb->Ptdb() );
@@ -1114,7 +1114,7 @@ INLINE CATHash::NativeCounter CATHash::CKeyEntry::Hash() const
     return CATHash::NativeCounter( m_entry.m_uiHashIfmpName );
 }
 
-INLINE BOOL CATHash::CKeyEntry::FEntryMatchesKey( const CATHashKey &key ) const
+template<> INLINE BOOL CATHash::CKeyEntry::FEntryMatchesKey( const CATHashKey &key ) const
 {
     Assert( key.m_uiHashIfmpName == UiHashIfmpName( key.m_ifmp, key.m_pszName ) );
     Assert( pfcbNil != m_entry.m_pfcb );
@@ -1135,12 +1135,12 @@ INLINE BOOL CATHash::CKeyEntry::FEntryMatchesKey( const CATHashKey &key ) const
     return fFalse;
 }
 
-INLINE void CATHash::CKeyEntry::SetEntry( const CATHashEntry &src )
+template<> INLINE void CATHash::CKeyEntry::SetEntry( const CATHashEntry &src )
 {
     m_entry = src;
 }
 
-INLINE void CATHash::CKeyEntry::GetEntry( CATHashEntry * const pdst ) const
+template<> INLINE void CATHash::CKeyEntry::GetEntry( CATHashEntry * const pdst ) const
 {
     *pdst = m_entry;
 }

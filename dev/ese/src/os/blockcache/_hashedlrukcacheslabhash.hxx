@@ -196,17 +196,17 @@ class CCachedBlockSlabEntry
 
 typedef CDynamicHashTable<CCachedBlockSlabKey, CCachedBlockSlabEntry> CCachedBlockSlabHash;
 
-INLINE typename CCachedBlockSlabHash::NativeCounter CCachedBlockSlabHash::CKeyEntry::Hash( _In_ const CCachedBlockSlabKey& key )
+template<> INLINE typename CCachedBlockSlabHash::NativeCounter CCachedBlockSlabHash::CKeyEntry::Hash( _In_ const CCachedBlockSlabKey& key )
 {
     return CCachedBlockSlabHash::NativeCounter( key.UiHash() );
 }
 
-INLINE typename CCachedBlockSlabHash::NativeCounter CCachedBlockSlabHash::CKeyEntry::Hash() const
+template<> INLINE typename CCachedBlockSlabHash::NativeCounter CCachedBlockSlabHash::CKeyEntry::Hash() const
 {
     return CCachedBlockSlabHash::NativeCounter( m_entry.UiHash() );
 }
 
-INLINE BOOL CCachedBlockSlabHash::CKeyEntry::FEntryMatchesKey( _In_ const CCachedBlockSlabKey& key ) const
+template<> INLINE BOOL CCachedBlockSlabHash::CKeyEntry::FEntryMatchesKey( _In_ const CCachedBlockSlabKey& key ) const
 {
     if ( m_entry.UiHash() != key.UiHash() )
     {
@@ -221,12 +221,12 @@ INLINE BOOL CCachedBlockSlabHash::CKeyEntry::FEntryMatchesKey( _In_ const CCache
     return fTrue;
 }
 
-INLINE void CCachedBlockSlabHash::CKeyEntry::SetEntry( _In_ const CCachedBlockSlabEntry& entry )
+template<> INLINE void CCachedBlockSlabHash::CKeyEntry::SetEntry( _In_ const CCachedBlockSlabEntry& entry )
 {
     m_entry = entry;
 }
 
-INLINE void CCachedBlockSlabHash::CKeyEntry::GetEntry( _In_ CCachedBlockSlabEntry* const pentry ) const
+template<> INLINE void CCachedBlockSlabHash::CKeyEntry::GetEntry( _In_ CCachedBlockSlabEntry* const pentry ) const
 {
     *pentry = m_entry;
 }

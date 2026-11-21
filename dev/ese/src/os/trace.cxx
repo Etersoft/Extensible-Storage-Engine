@@ -275,12 +275,12 @@ class COSThreadInfo
 
 typedef CTable< DWORD, COSThreadInfo > COSThreadTable;
 
-inline INT COSThreadTable::CKeyEntry:: Cmp( const DWORD& tid ) const
+template<> inline INT COSThreadTable::CKeyEntry:: Cmp( const DWORD& tid ) const
 {
     return m_tid - tid;
 }
 
-inline INT COSThreadTable::CKeyEntry:: Cmp( const COSThreadTable::CKeyEntry& keyentry ) const
+template<> inline INT COSThreadTable::CKeyEntry:: Cmp( const COSThreadTable::CKeyEntry& keyentry ) const
 {
     return Cmp( keyentry.m_tid );
 }

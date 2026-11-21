@@ -484,27 +484,27 @@ inline BFHash::NativeCounter HashIfmpPgno( const IFMP ifmp, const PGNO pgno )
     return BFHash::NativeCounter( pgno + ( ifmp << 13 ) + ( pgno >> 17 ) );
 }
 
-inline BFHash::NativeCounter BFHash::CKeyEntry::Hash( const IFMPPGNO& ifmppgno )
+template<> inline BFHash::NativeCounter BFHash::CKeyEntry::Hash( const IFMPPGNO& ifmppgno )
 {
     return HashIfmpPgno( ifmppgno.ifmp, ifmppgno.pgno );
 }
 
-inline BFHash::NativeCounter BFHash::CKeyEntry::Hash() const
+template<> inline BFHash::NativeCounter BFHash::CKeyEntry::Hash() const
 {
     return HashIfmpPgno( m_entry.pbf->ifmp, m_entry.pgno );
 }
 
-inline BOOL BFHash::CKeyEntry::FEntryMatchesKey( const IFMPPGNO& ifmppgno ) const
+template<> inline BOOL BFHash::CKeyEntry::FEntryMatchesKey( const IFMPPGNO& ifmppgno ) const
 {
     return m_entry.pgno == ifmppgno.pgno && m_entry.pbf->ifmp == ifmppgno.ifmp;
 }
 
-inline void BFHash::CKeyEntry::SetEntry( const PGNOPBF& pgnopbf )
+template<> inline void BFHash::CKeyEntry::SetEntry( const PGNOPBF& pgnopbf )
 {
     m_entry = pgnopbf;
 }
 
-inline void BFHash::CKeyEntry::GetEntry( PGNOPBF* const ppgnopbf ) const
+template<> inline void BFHash::CKeyEntry::GetEntry( PGNOPBF* const ppgnopbf ) const
 {
     *ppgnopbf = m_entry;
 }
