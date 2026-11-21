@@ -25301,7 +25301,7 @@ BOOL FBFICacheRemapPage( __inout PBF pbf, IFileAPI* const pfapi )
     const CPAGE::PGHDR * const ppghdrPre    = (CPAGE::PGHDR*)pbf->pv;
     const XECHECKSUM xechkCheckPre          = ppghdrPre->checksum;  // Don't need full 4 part checksum on large pages b/c change in last 1/2 page trickles up to change primary checksum
     const DBTIME dbtimeCheckPre             = ppghdrPre->dbtimeDirtied;
-    const PGNO pgnoCheckPre                 = ( pbf->icbPage <= icbPage8KB ) ? pbf->pgno : ( ((CPAGE::PGHDR2 *)ppghdrPre)->pgno );
+    const PGNO pgnoCheckPre                 = ( pbf->icbPage <= icbPage8KB ) ? pbf->pgno : (PGNO)( ((CPAGE::PGHDR2 *)ppghdrPre)->pgno );
     Assert( pgnoCheckPre == pbf->pgno );    //  for > 8 KB pages, the pgno off the pghdr2 should match the BF pgno!
 
     Assert( g_rgcbPageSize[pbf->icbPage] % OSMemoryPageCommitGranularity() == 0 );  //  ensure 100% coverage of page by the blocks
@@ -25480,7 +25480,7 @@ BOOL FBFICacheRemapPage( __inout PBF pbf, IFileAPI* const pfapi )
     else
     {
         const CPAGE::PGHDR * const ppghdrPost = (CPAGE::PGHDR*)pbf->pv;
-        const PGNO pgnoCheckPost = ( pbf->icbPage <= icbPage8KB ) ? pbf->pgno : ( ((CPAGE::PGHDR2 *)ppghdrPost)->pgno );
+        const PGNO pgnoCheckPost = ( pbf->icbPage <= icbPage8KB ) ? pbf->pgno : (PGNO)( ((CPAGE::PGHDR2 *)ppghdrPost)->pgno );
 
         BOOL fMarkersSame = fTrue;
         for ( INT iosmmpage2 = 0; iosmmpage2 < cosmmpg; iosmmpage2++ )

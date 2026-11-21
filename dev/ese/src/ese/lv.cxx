@@ -1288,7 +1288,7 @@ INLINE ERR ErrRECISetLid(
     Assert( lid > lidMin );
     Assert( lid.FLidObeysCurrFormat( pfucb ) );
 
-    UnalignedLittleEndian< _LID64 >     lidT    = lid;
+    UnalignedLittleEndian< _LID64 >     lidT    = (_LID64)lid;
     DATA                                dataLV;
 
     dataLV.SetPv( &lidT );
