@@ -889,7 +889,7 @@ private:
 
     void FTLIResetWriteBuffering( void );
     INT IFTLIGetFlushBuffer();
-    static ERR ErrFTLFlushBuffer( __inout void * const pvFlushBufferContext, __in_bcount(cbBuffer) const BYTE * const rgbBuffer, _In_ const ULONG cbBuffer );
+    static ERR __stdcall ErrFTLFlushBuffer( __inout void * const pvFlushBufferContext, __in_bcount(cbBuffer) const BYTE * const rgbBuffer, _In_ const ULONG cbBuffer );
     ERR ErrFTLIFlushBuffer( __in_bcount(cbBuffer) const BYTE * rgbBuffer, _In_ const INT cbBuffer, const BOOL fForceTerm );
     static void FTLFlushBufferComplete( const ERR           err,
                                         IFileAPI* const     pfapi,
