@@ -1581,6 +1581,9 @@ HandleError:
     return err;
 }
 
+template ERR ErrDIRDelta<LONG>( FUCB *pfucb, INT cbOffset, const LONG delta, LONG *const pOldValue, DIRFLAG dirflag );
+template ERR ErrDIRDelta<LONGLONG>( FUCB *pfucb, INT cbOffset, const LONGLONG delta, LONGLONG *const pOldValue, DIRFLAG dirflag );
+
 
 //  ****************************************************************
 //  STATISTICAL ROUTINES

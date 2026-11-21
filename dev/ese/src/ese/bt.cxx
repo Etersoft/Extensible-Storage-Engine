@@ -5658,6 +5658,9 @@ HandleError:
     return err;
 }
 
+template ERR ErrBTDelta<LONG>( FUCB *pfucb, INT cbOffset, const LONG delta, LONG *const pOldValue, DIRFLAG dirflag );
+template ERR ErrBTDelta<LONGLONG>( FUCB *pfucb, INT cbOffset, const LONGLONG delta, LONGLONG *const pOldValue, DIRFLAG dirflag );
+
 //  inserts key and data into tree
 //  if inserted node does not fit into leaf page, split page and insert
 //  if tree does not allow duplicates,

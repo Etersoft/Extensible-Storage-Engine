@@ -300,3 +300,12 @@ INLINE BOOL FOSEventTraceAnyKeywordEnabled( const ULONGLONG ullKeywordMask )
 
     return ( ( ullKeywordMask & p->MatchAnyKeyword ) != 0 );
 }
+
+template BOOL FOSEventTraceEnabled< _etguidCacheRequestPage >();
+template BOOL FOSEventTraceEnabled< _etguidCacheMemoryUsage >();
+template BOOL FOSEventTraceEnabled< _etguidInstStationId >();
+template BOOL FOSEventTraceEnabled< _etguidDiskStationId >();
+template BOOL FOSEventTraceEnabled< _etguidFileStationId >();
+template BOOL FOSEventTraceEnabled< _etguidSysStationId >();
+template BOOL FOSEventTraceEnabled< _etguidIsamDbfilehdrInfo >();
+template BOOL FOSEventTraceEnabled< _etguidFmpStationId >();

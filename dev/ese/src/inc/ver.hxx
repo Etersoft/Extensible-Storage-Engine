@@ -1480,8 +1480,8 @@ template< typename TDelta>
 TDelta DeltaVERGetDelta ( const FUCB * pfucb, const BOOKMARK& bookmark, INT cbOffset );
 
 // Explicitly instantiatiate the only allowed legal instances of this template
-template LONG DeltaVERGetDelta<LONG>( const FUCB * pfucb, const BOOKMARK& bookmark, INT cbOffset );
-template LONGLONG DeltaVERGetDelta<LONGLONG>( const FUCB * pfucb, const BOOKMARK& bookmark, INT cbOffset );
+extern template LONG DeltaVERGetDelta<LONG>( const FUCB * pfucb, const BOOKMARK& bookmark, INT cbOffset );
+extern template LONGLONG DeltaVERGetDelta<LONGLONG>( const FUCB * pfucb, const BOOKMARK& bookmark, INT cbOffset );
 
 BOOL    FVERCheckUncommittedFreedSpace(
     const FUCB      * pfucb,

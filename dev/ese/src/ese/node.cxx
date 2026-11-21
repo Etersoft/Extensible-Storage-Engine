@@ -2052,6 +2052,9 @@ HandleError:
     return err;
 }
 
+template ERR ErrNDDelta<LONG>( FUCB * const pfucb, CSR * const pcsr, const INT cbOffset, const LONG tDelta, LONG * const pOldValue, const DIRFLAG   dirflag, const RCEID rceid );
+template ERR ErrNDDelta<LONGLONG>( FUCB * const pfucb, CSR * const pcsr, const INT cbOffset, const LONGLONG tDelta, LONGLONG * const pOldValue, const DIRFLAG   dirflag, const RCEID rceid );
+
 
 //  ================================================================
 ERR ErrNDFlagDelete(

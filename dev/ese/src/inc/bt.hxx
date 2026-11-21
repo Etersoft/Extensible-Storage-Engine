@@ -171,8 +171,8 @@ ERR ErrBTDelta(
         DIRFLAG         dirflag );
 
 // Explicitly instantiatiate the only allowed legal instances of this template
-template ERR ErrBTDelta<LONG>( FUCB *pfucb, INT cbOffset, const LONG delta, LONG *const pOldValue, DIRFLAG dirflag );
-template ERR ErrBTDelta<LONGLONG>( FUCB *pfucb, INT cbOffset, const LONGLONG delta, LONGLONG *const pOldValue, DIRFLAG dirflag );
+extern template ERR ErrBTDelta<LONG>( FUCB *pfucb, INT cbOffset, const LONG delta, LONG *const pOldValue, DIRFLAG dirflag );
+extern template ERR ErrBTDelta<LONGLONG>( FUCB *pfucb, INT cbOffset, const LONGLONG delta, LONGLONG *const pOldValue, DIRFLAG dirflag );
 
 ERR ErrBTInsert( FUCB *pfucb, const KEY& key, const DATA& data, DIRFLAG dirflags, RCE *prcePrimary = prceNil );
 
