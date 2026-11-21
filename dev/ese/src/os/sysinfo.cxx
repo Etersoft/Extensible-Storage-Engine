@@ -1208,7 +1208,7 @@ ERR ErrUtilSystemSlConfiguration(
 
 #ifdef ENABLE_WINPRIV_DOWNGRADE_WINDOW_CHECK
 
-#include "NTSecAPI.h" // for NTSTATUS typedef
+#include "ntsecapi.h" // for NTSTATUS typedef
 
 // Exchange doesn't have ntdef.h available?
 
