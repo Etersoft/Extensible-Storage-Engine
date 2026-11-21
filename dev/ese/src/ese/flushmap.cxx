@@ -3214,7 +3214,7 @@ HandleError:
     return err;
 }
 
-INLINE FMPGNO CFlushMap::FmpgnoGetFmPgnoFromDbPgno( _In_ const PGNO pgno )
+INLINE_EMIT FMPGNO CFlushMap::FmpgnoGetFmPgnoFromDbPgno( _In_ const PGNO pgno )
 {
     Assert( pgno <= pgnoSysMax );
 

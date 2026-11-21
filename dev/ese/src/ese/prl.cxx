@@ -682,7 +682,7 @@ void PagePatching::RecalcPatchRequestListState()
 }
 
 //  ================================================================
-INLINE BOOL PagePatching::FIsPatchableError( const ERR err )
+INLINE_EMIT BOOL PagePatching::FIsPatchableError( const ERR err )
 //  ================================================================
 // 
 // This determines the policy for correctable / patchable errors.

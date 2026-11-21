@@ -206,7 +206,7 @@ ERR ErrOSEventTraceInit()
 }
 
 
-INLINE BOOL FOSEventTraceEnabled()
+INLINE_EMIT BOOL FOSEventTraceEnabled()
 {
 #ifdef ESENT
     return !g_fDisableTracingForced && Microsoft_Windows_ESE_Context.IsEnabled == EVENT_CONTROL_CODE_ENABLE_PROVIDER;

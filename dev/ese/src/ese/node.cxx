@@ -508,6 +508,9 @@ VOID NDIGetKeydataflags( const CPAGE& cpage, INT iline, KEYDATAFLAGS * pkdf, _Ou
 }
 #pragma warning(pop)
 
+template VOID NDIGetKeydataflags<pgnbcChecked>( const CPAGE& cpage, INT iline, KEYDATAFLAGS * pkdf, _Out_opt_ ERR * perrNoEnforce );
+template VOID NDIGetKeydataflags<pgnbcNoChecks>( const CPAGE& cpage, INT iline, KEYDATAFLAGS * pkdf, _Out_opt_ ERR * perrNoEnforce );
+
 
 ERR ErrNDIGetKeydataflags( const CPAGE& cpage, INT iline, KEYDATAFLAGS * pkdf )
 {
@@ -2253,7 +2256,7 @@ ERR ErrNDDelete( FUCB * pfucb, CSR * pcsr, const DIRFLAG dirflag )
 
 //  ================================================================
 //  Get persisted flag out of nodeRootField enum
-LOCAL_BROKEN INLINE BYTE BNDIGetPersistedNrfFlag( _In_range_(noderfSpaceHeader, noderfIsamAutoInc) NodeRootField noderf )
+LOCAL_BROKEN INLINE_EMIT BYTE BNDIGetPersistedNrfFlag( _In_range_(noderfSpaceHeader, noderfIsamAutoInc) NodeRootField noderf )
 //  ================================================================
 {
     Assert( noderf > 0 );

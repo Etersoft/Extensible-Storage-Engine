@@ -377,7 +377,7 @@ FMP::~FMP()
 /*              FMP Routines                                      */
 /******************************************************************/
 
-INLINE IFMP FMP::IfmpMinInUse()
+INLINE_EMIT IFMP FMP::IfmpMinInUse()
 {
 #ifdef DEBUG
     if ( !( ( ( s_ifmpMinInUse == g_ifmpMax ) && ( s_ifmpMacInUse == 0 ) ) || FMP::FAllocatedFmp( s_ifmpMinInUse ) ) )
@@ -389,7 +389,7 @@ INLINE IFMP FMP::IfmpMinInUse()
 #endif
     return s_ifmpMinInUse;
 }
-INLINE IFMP FMP::IfmpMacInUse()
+INLINE_EMIT IFMP FMP::IfmpMacInUse()
 {
 #ifdef DEBUG
     if ( !( ( ( s_ifmpMinInUse == g_ifmpMax ) && ( s_ifmpMacInUse == 0 ) ) || FMP::FAllocatedFmp( s_ifmpMinInUse ) ) )

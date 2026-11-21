@@ -5804,7 +5804,7 @@ inline ULONG_PTR UlParam( const ULONG paramid )
 {
     return (ULONG_PTR)Param( pinstNil, paramid )->Value();
 }
-inline ULONG_PTR UlParam( const INST* const pinst, const ULONG paramid )
+INLINE_EMIT ULONG_PTR UlParam( const INST* const pinst, const ULONG paramid )
 {
     return (ULONG_PTR)Param( pinst, paramid )->Value();
 }

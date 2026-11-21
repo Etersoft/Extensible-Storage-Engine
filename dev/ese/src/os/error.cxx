@@ -37,7 +37,7 @@ const WCHAR wszNewLine[]        = L"\r\n";
 enum { cchPtrHexWidth = sizeof( void* ) * 8 / 4 };
 
 
-__forceinline CErrFrameSimple * PefLastThrow()
+INLINE_EMIT CErrFrameSimple * PefLastThrow()
 {
     return Postls() ? ( &(Postls()->m_efLastErr) ) : NULL;
 }
