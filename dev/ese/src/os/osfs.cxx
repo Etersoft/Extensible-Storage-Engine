@@ -3632,7 +3632,7 @@ GetStateFolder(
 #endif
 
 template< typename Ret >
-INLINE Ret HandleFailedWithGLE()
+INLINE Ret WINAPI HandleFailedWithGLE()
 {
     SetLastError( ErrorThunkNotSupported() );
     return Ret( INVALID_HANDLE_VALUE );
