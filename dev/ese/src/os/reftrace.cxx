@@ -10,8 +10,8 @@
 #include <intsafe.h>
 #pragma prefast(pop)
 
-REF_TRACE_LOG * g_rgprtlFixed[(LONG_PTR)ostrlMaxFixed];
-C_ASSERT( _countof(g_rgprtlFixed) >= (ULONG_PTR)ostrlMaxFixed );
+REF_TRACE_LOG * g_rgprtlFixed[costrlFixed];
+C_ASSERT( _countof(g_rgprtlFixed) >= costrlFixed );
 
 REF_TRACE_LOG * PrtlOSTraceRefLogIGetFixedLog( POSTRACEREFLOG ptracelog )
 {

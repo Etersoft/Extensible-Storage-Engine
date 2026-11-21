@@ -252,7 +252,8 @@ const char* OSFormatRawDataParam(
 typedef VOID *  POSTRACEREFLOG;
 
 #define ostrlSystemFixed            ((POSTRACEREFLOG)(0x0)) //  A basic ref log for system, w/ 16 bytes extra info.
-#define ostrlMaxFixed               ((POSTRACEREFLOG)(0x1))
+#define costrlFixed                 0x1
+#define ostrlMaxFixed               ((POSTRACEREFLOG)(costrlFixed))
 
 enum sysosirtl
 {
