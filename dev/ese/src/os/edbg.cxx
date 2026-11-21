@@ -1294,7 +1294,7 @@ void EDBGDeprecatedSetGlobalPageSize( _In_ const ULONG cbPage )
     CallS( SetParam( pinstNil, ppibNil, JET_paramDatabasePageSize, cbPage, NULL ) );
 }
 
-#include "..\ese\PageSizeClean.hxx"
+#include "../ese/PageSizeClean.hxx"
 
 //  ================================================================
 

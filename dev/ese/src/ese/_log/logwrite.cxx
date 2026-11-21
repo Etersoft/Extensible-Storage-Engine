@@ -3,7 +3,7 @@
 
 #include "logstd.hxx"
 
-#include "..\PageSizeClean.hxx"
+#include "../PageSizeClean.hxx"
 
 #ifdef PERFMON_SUPPORT
 

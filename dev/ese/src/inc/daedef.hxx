@@ -5522,7 +5522,7 @@ extern INST **  g_rgpinst;
 
 extern IFileSystemConfiguration* const g_pfsconfigGlobal;
 
-#include "os\perfmon.hxx"
+#include "os/perfmon.hxx"
 #include "perfctrs.hxx"
 
 

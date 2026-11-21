@@ -225,7 +225,7 @@ const INT rankRwlPostTasks                  = 9;
 
 #include "_reftrace.hxx"
 
-#include "blockcache\_blockcache.hxx"
+#include "blockcache/_blockcache.hxx"
 
 //** INTERNAL OS PROTOTYPES THAT ARE NOT IN HEADERS **************************
 
