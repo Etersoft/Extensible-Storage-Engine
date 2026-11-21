@@ -25053,7 +25053,7 @@ void BFIAsyncWriteHandoff(  const ERR           err,
                 Expected( !( tc.etc.iorReason.Iorf() & iorfForeground ) );  // today we don't mark ErrBFFlush foreground, even though it usually is technically foreground IO
 
                 // not under PERFOpt because OSTrace from cBFPagesFlushedContextFlush is needed.
-                PERFZeroDisabledAndDiscouraged( cBFPagesFlushedContextFlush.Inc( PinstFromIfmp( pbf->ifmp ), pbf->tce ) );
+                PERFOpt( cBFPagesFlushedContextFlush.Inc( PinstFromIfmp( pbf->ifmp ), pbf->tce ) );
                 break;
 
             case iorpBFFilthyFlush:
