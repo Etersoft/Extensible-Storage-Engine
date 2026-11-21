@@ -16598,7 +16598,7 @@ VOID BTIChangeKeyOfPagePointer( FUCB *pfucb, CSR *pcsr, const KEY& key )
     Assert( sizeof( PGNO ) == pfucb->kdfCurr.data.Cb() );
     Assert( !pfucb->kdfCurr.key.FNull() );
 
-    LittleEndian<PGNO>  le_pgno = *((UnalignedLittleEndian< PGNO > *) pfucb->kdfCurr.data.Pv() );
+    LittleEndian<PGNO>  le_pgno = (PGNO)*((UnalignedLittleEndian< PGNO > *) pfucb->kdfCurr.data.Pv() );
     Assert( le_pgno != pgnoNull );
 
     //  delete node and re-insert with given key
