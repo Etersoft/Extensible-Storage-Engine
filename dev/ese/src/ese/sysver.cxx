@@ -99,7 +99,7 @@ constexpr FormatVersions g_rgfmtversEngine[] = {
     { JET_efvOptionallyUniqueIndices, /* 9600 */        { 1568,290,600 }, { 8,130,280 }, { 3,0,0 } }, // [2022/07/14]
 };
 
-constexpr INT g_cfmtversEngine = std::size( g_rgfmtversEngine );
+constexpr INT g_cfmtversEngine = _countof( g_rgfmtversEngine );
 constexpr INT g_ifmtversLastFeature = g_cfmtversEngine - 1;
 
 constexpr int IfmtVersSorted()
