@@ -82,6 +82,10 @@ BOOL g_fProcessorSupportsCRC32 = fFalse;
 #define COMPUTE_CRC_SIZE 4
 #endif
 
+#ifdef __clang__
+#pragma clang attribute push( __attribute__(( target( "sse4.2" ) )), apply_to = function )
+#endif  //  __clang__
+
 ULONG
 ProcessorComputeCRC32(
     _In_reads_bytes_(Length) const  BYTE * Buffer,
@@ -116,6 +120,11 @@ ProcessorComputeCRC32(
 
     return crc;
 }
+
+#ifdef __clang__
+#pragma clang attribute pop
+#endif  //  __clang__
+
 #endif // #if defined (_M_AMD64) || defined (_M_IX86)
 
 void
