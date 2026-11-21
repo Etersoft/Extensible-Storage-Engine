@@ -1073,7 +1073,7 @@ public:
         return m_iDumpVerbosityLevel;
     }
 
-    SIGNATURE SignLog() const
+    const SIGNATURE& SignLog() const
     {
         Assert( m_fSignLogSet );
         return m_signLog;
