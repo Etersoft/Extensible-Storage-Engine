@@ -68,6 +68,7 @@ class PdbfilehdrReadOnly : public PdbfilehdrLocked
 public:
     PdbfilehdrReadOnly(DbfilehdrLock * const plock);
     PdbfilehdrReadOnly(PdbfilehdrReadOnly& rhs);
+    PdbfilehdrReadOnly(PdbfilehdrReadOnly&& rhs);
     ~PdbfilehdrReadOnly();
 };
 
@@ -79,6 +80,7 @@ class PdbfilehdrReadWrite : public PdbfilehdrLocked
 public:
     PdbfilehdrReadWrite(DbfilehdrLock * const plock);
     PdbfilehdrReadWrite(PdbfilehdrReadWrite& rhs);
+    PdbfilehdrReadWrite(PdbfilehdrReadWrite&& rhs);
     ~PdbfilehdrReadWrite();
 
     DBFILEHDR * operator->();

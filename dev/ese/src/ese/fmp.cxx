@@ -173,6 +173,11 @@ PdbfilehdrReadOnly::PdbfilehdrReadOnly(PdbfilehdrReadOnly& rhs) :
 {
 }
 
+PdbfilehdrReadOnly::PdbfilehdrReadOnly(PdbfilehdrReadOnly&& rhs) :
+    PdbfilehdrLocked(rhs)
+{
+}
+
 PdbfilehdrReadOnly::~PdbfilehdrReadOnly()
 {
     if ( Plock() )
@@ -193,6 +198,11 @@ PdbfilehdrReadWrite::PdbfilehdrReadWrite(DbfilehdrLock * const plock) :
 }
 
 PdbfilehdrReadWrite::PdbfilehdrReadWrite(PdbfilehdrReadWrite& rhs) :
+    PdbfilehdrLocked(rhs)
+{
+}
+
+PdbfilehdrReadWrite::PdbfilehdrReadWrite(PdbfilehdrReadWrite&& rhs) :
     PdbfilehdrLocked(rhs)
 {
 }
