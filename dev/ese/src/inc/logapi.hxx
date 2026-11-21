@@ -1666,8 +1666,8 @@ class LRCREATEDB
         INLINE BOOL FSparseEnabledFile() const                  { return !!( m_fLRCreateDbFlags & fLRCreateDbSparseEnabledFile ); }
         INLINE VOID SetFSparseEnabledFile()                     { m_fLRCreateDbFlags = BYTE( m_fLRCreateDbFlags | fLRCreateDbSparseEnabledFile ); }
 
-        INLINE USHORT UsVersion() const                     { return ( FVersionInfo() ? ( (VersionInfo *)m_rgb )->mle_usVersion : 0 ); }
-        INLINE USHORT UsUpdateMajor() const                     { return ( FVersionInfo() ? ( (VersionInfo *)m_rgb )->mle_usUpdateMajor : 0 ); }
+        INLINE USHORT UsVersion() const                     { return ( FVersionInfo() ? (USHORT)( (VersionInfo *)m_rgb )->mle_usVersion : 0 ); }
+        INLINE USHORT UsUpdateMajor() const                     { return ( FVersionInfo() ? (USHORT)( (VersionInfo *)m_rgb )->mle_usUpdateMajor : 0 ); }
 
         INLINE VOID GetNames( __out_bcount(cbAttach-sizeof(ATTACHINFO)) CHAR * const szNames )
                                                             { memcpy( szNames, (CHAR *)( (CHAR *)m_rgb + ( FVersionInfo() ? sizeof(VersionInfo) : 0 ) ), min( CbPath(), cbAttach-sizeof( ATTACHINFO ) ) ); }
