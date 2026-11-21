@@ -2499,6 +2499,8 @@ VOID CResource::UnitTest()
 }
 #endif // RTM
 
+#ifdef ENABLE_JET_UNIT_TEST
+
 //  ================================================================
 template< INT T_cLookasideEntries >
 class CResourceTestFixture : public JetTestFixture
@@ -2675,6 +2677,7 @@ class CResourceTestFixture : public JetTestFixture
             CHECK( pv3 == pv );
         }
 };
+#endif // ENABLE_JET_UNIT_TEST
 
 #ifdef ENABLE_JET_UNIT_TEST
 
