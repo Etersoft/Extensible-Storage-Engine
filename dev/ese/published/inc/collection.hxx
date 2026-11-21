@@ -2478,9 +2478,9 @@ ErrInit(    const CKey      dkeyPrecision,
 
     //  init our parameters
 
-    const CBucket::ID cbucketHashMin = ( dblSpeedSizeTradeoff == 99.9 ) ?
-                                        CBucket::ID( 64 ) :  //  MAXIMUM_PROCESSORS for largest OS
-                                        CBucket::ID( ( 1.0 - dblSpeedSizeTradeoff ) * OSSyncGetProcessorCount() );
+    const typename CBucket::ID cbucketHashMin = ( dblSpeedSizeTradeoff == 99.9 ) ?
+                                        typename CBucket::ID( 64 ) :  //  MAXIMUM_PROCESSORS for largest OS
+                                        typename CBucket::ID( ( 1.0 - dblSpeedSizeTradeoff ) * OSSyncGetProcessorCount() );
 
     CKey maskKey;
     for (   m_shfKeyPrecision = 0, maskKey = 0;
@@ -2494,17 +2494,17 @@ ErrInit(    const CKey      dkeyPrecision,
     {
     }
     for (   m_shfBucketHash = 0, m_maskBucketPtr = 0;
-            cbucketHashMin > CBucket::ID( 1 ) << m_shfBucketHash && m_shfBucketHash < sizeof( CBucket::ID ) * 8;
-            m_maskBucketPtr |= CBucket::ID( 1 ) << m_shfBucketHash++ )
+            cbucketHashMin > typename CBucket::ID( 1 ) << m_shfBucketHash && m_shfBucketHash < sizeof( typename CBucket::ID ) * 8;
+            m_maskBucketPtr |= typename CBucket::ID( 1 ) << m_shfBucketHash++ )
     {
     }
 
-    m_maskBucketKey = CBucket::ID( maskKey >> m_shfKeyUncertainty );
+    m_maskBucketKey = typename CBucket::ID( maskKey >> m_shfKeyUncertainty );
 
-    m_shfFillMSB = sizeof( CBucket::ID ) * 8 - m_shfKeyPrecision + m_shfKeyUncertainty - m_shfBucketHash;
+    m_shfFillMSB = sizeof( typename CBucket::ID ) * 8 - m_shfKeyPrecision + m_shfKeyUncertainty - m_shfBucketHash;
     m_shfFillMSB = max( m_shfFillMSB, 0 );
 
-    m_maskBucketID = ( ~CBucket::ID( 0 ) ) >> m_shfFillMSB;
+    m_maskBucketID = ( ~typename CBucket::ID( 0 ) ) >> m_shfFillMSB;
 
     //  if our parameters leave us with too much or too little precision for
     //  our bucket IDs, fail.  "too much" precision would allow our bucket IDs
@@ -2515,21 +2515,21 @@ ErrInit(    const CKey      dkeyPrecision,
     //  NOTE:  we check for hash efficiency in the worst case so that we don't
     //  suddenly return errInvalidParameter on some new monster machine
 
-    const CBucket::ID cbucketHashMax = CBucket::ID( sizeof( void* ) * 8 );  //  MAXIMUM_PROCESSORS
+    const typename CBucket::ID cbucketHashMax = typename CBucket::ID( sizeof( void* ) * 8 );  //  MAXIMUM_PROCESSORS
 
     LONG shfBucketHashMax;
     for (   shfBucketHashMax = 0;
-            cbucketHashMax > CBucket::ID( 1 ) << shfBucketHashMax && shfBucketHashMax < sizeof( CBucket::ID ) * 8;
+            cbucketHashMax > typename CBucket::ID( 1 ) << shfBucketHashMax && shfBucketHashMax < sizeof( typename CBucket::ID ) * 8;
             shfBucketHashMax++ )
     {
     }
 
     LONG shfFillMSBMin;
-    shfFillMSBMin = sizeof( CBucket::ID ) * 8 - m_shfKeyPrecision + m_shfKeyUncertainty - shfBucketHashMax;
+    shfFillMSBMin = sizeof( typename CBucket::ID ) * 8 - m_shfKeyPrecision + m_shfKeyUncertainty - shfBucketHashMax;
     shfFillMSBMin = max( shfFillMSBMin, 0 );
 
     if (    shfFillMSBMin < 0 ||
-            shfFillMSBMin > LONG( sizeof( CBucket::ID ) * 8 - shfBucketHashMax ) )
+            shfFillMSBMin > LONG( sizeof( typename CBucket::ID ) * 8 - shfBucketHashMax ) )
     {
         return ERR::errInvalidParameter;
     }
@@ -2729,9 +2729,9 @@ template< class CKey, class CEntry, PfnOffsetOf OffsetOfIC >
 inline CKey CApproximateIndex< CKey, CEntry, OffsetOfIC >::
 KeyInsertLeast() const
 {
-    const CBucket::ID cBucketHash = 1 << m_shfBucketHash;
+    const typename CBucket::ID cBucketHash = 1 << m_shfBucketHash;
 
-    CBucket::ID idFirstLeast = m_idRangeLast - m_didRangeMost;
+    typename CBucket::ID idFirstLeast = m_idRangeLast - m_didRangeMost;
     idFirstLeast = idFirstLeast + ( cBucketHash - idFirstLeast % cBucketHash ) % cBucketHash;
 
     return _KeyFromId( idFirstLeast );
@@ -2745,9 +2745,9 @@ template< class CKey, class CEntry, PfnOffsetOf OffsetOfIC >
 inline CKey CApproximateIndex< CKey, CEntry, OffsetOfIC >::
 KeyInsertMost() const
 {
-    const CBucket::ID cBucketHash = 1 << m_shfBucketHash;
+    const typename CBucket::ID cBucketHash = 1 << m_shfBucketHash;
 
-    CBucket::ID idLastMost = m_idRangeFirst + m_didRangeMost;
+    typename CBucket::ID idLastMost = m_idRangeFirst + m_didRangeMost;
     idLastMost = idLastMost - ( idLastMost + 1 ) % cBucketHash;
 
     return _KeyFromId( idLastMost );
@@ -3200,8 +3200,8 @@ _IdFromKeyPtr( const CKey& key, CEntry* const pentry ) const
     //  an entry due to a key change yet we need some property of the entry
     //  over which we can reproducibly hash
 
-    const CBucket::ID   iBucketKey      = CBucket::ID( key >> m_shfKeyUncertainty );
-    const CBucket::ID   iBucketPtr      = CBucket::ID( LONG_PTR( pentry ) / LONG_PTR( sizeof( CEntry ) ) );
+    const typename CBucket::ID   iBucketKey      = typename CBucket::ID( key >> m_shfKeyUncertainty );
+    const typename CBucket::ID   iBucketPtr      = typename CBucket::ID( LONG_PTR( pentry ) / LONG_PTR( sizeof( CEntry ) ) );
 
     return ( ( iBucketKey & m_maskBucketKey ) << m_shfBucketHash ) + ( iBucketPtr & m_maskBucketPtr );
 }
@@ -3230,7 +3230,7 @@ template< class CKey, class CEntry, PfnOffsetOf OffsetOfIC >
 inline typename CApproximateIndex< CKey, CEntry, OffsetOfIC >::CBucket::ID CApproximateIndex< CKey, CEntry, OffsetOfIC >::
 _DeltaId( const typename CBucket::ID id, const LONG did ) const
 {
-    return ( id + CBucket::ID( did ) ) & m_maskBucketID;
+    return ( id + typename CBucket::ID( did ) ) & m_maskBucketID;
 }
 
 //  performs a wrap-around insensitive subtraction of two bucket IDs
@@ -3247,7 +3247,7 @@ _SubId( const typename CBucket::ID id1, const typename CBucket::ID id2 ) const
 
     //  munge the result back into the same scale as the bucket IDs
 
-    return CBucket::ID( ( lid1 - lid2 ) >> m_shfFillMSB );
+    return typename CBucket::ID( ( lid1 - lid2 ) >> m_shfFillMSB );
 }
 
 //  performs a wrap-around insensitive comparison of two bucket IDs
@@ -3287,8 +3287,8 @@ _FExpandIdRange( const typename CBucket::ID idNew )
     //  fetch the current ID range
 
     const LONG          cidRange    = m_cidRange;
-    const CBucket::ID   idFirst     = m_idRangeFirst;
-    const CBucket::ID   idLast      = m_idRangeLast;
+    const typename CBucket::ID   idFirst     = m_idRangeFirst;
+    const typename CBucket::ID   idLast      = m_idRangeLast;
     const LONG          didRange    = _SubId( idLast, idFirst );
 
     COLLAssert( didRange >= 0 );
@@ -3327,8 +3327,8 @@ _FExpandIdRange( const typename CBucket::ID idNew )
     //  idFirst == idLast.  we have added special logic to handle these
     //  cases correctly
 
-    const CBucket::ID   idFirstMic  = _DeltaId( idFirst, -( m_didRangeMost - didRange + 1 ) );
-    const CBucket::ID   idLastMax   = _DeltaId( idLast, m_didRangeMost - didRange + 1 );
+    const typename CBucket::ID   idFirstMic  = _DeltaId( idFirst, -( m_didRangeMost - didRange + 1 ) );
+    const typename CBucket::ID   idLastMax   = _DeltaId( idLast, m_didRangeMost - didRange + 1 );
 
     //  if the new bucket ID is already part of this ID range, no change
     //  is needed
@@ -3352,8 +3352,8 @@ _FExpandIdRange( const typename CBucket::ID idNew )
 
     //  compute the new ID range including this new bucket ID
 
-    CBucket::ID idFirstNew  = idFirst;
-    CBucket::ID idLastNew   = idLast;
+    typename CBucket::ID idFirstNew  = idFirst;
+    typename CBucket::ID idLastNew   = idLast;
 
     if ( _CmpId( idFirstMic, idNew ) < 0 && _CmpId( idNew, idFirst ) < 0 )
     {
@@ -5023,7 +5023,7 @@ template< class CKey, class CEntry >
 inline typename CTable< CKey, CEntry >::ERR CTable< CKey, CEntry >::
 ErrLoad( const size_t centry, const CEntry* const rgentry )
 {
-    CArray< CKeyEntry >::ERR    err         = CArray< CKeyEntry >::ERR::errSuccess;
+    typename CArray< CKeyEntry >::ERR    err         = CArray< CKeyEntry >::ERR::errSuccess;
     size_t                      ientry      = 0;
     size_t                      ientryMin   = Size();
     size_t                      ientryMax   = Size() + centry;
@@ -5069,7 +5069,7 @@ template< class CKey, class CEntry >
 inline typename CTable< CKey, CEntry >::ERR CTable< CKey, CEntry >::
 ErrCloneArray(  const CArray< CEntry >& array )
 {
-    CArray< CKeyEntry >::ERR    err             = CArray< CKeyEntry >::ERR::errSuccess;
+    typename CArray< CKeyEntry >::ERR    err             = CArray< CKeyEntry >::ERR::errSuccess;
     const CArray< CKeyEntry >&  arrayKeyEntry   = reinterpret_cast< const CArray< CKeyEntry >& >( array );
 
     if ( ( err = m_arrayKeyEntry.ErrClone( arrayKeyEntry ) ) != CArray< CKeyEntry >::ERR::errSuccess )
@@ -5121,7 +5121,7 @@ template< class CKey, class CEntry >
 inline void CTable< CKey, CEntry >::
 Clear()
 {
-    CArray< CKeyEntry >::ERR err = m_arrayKeyEntry.ErrSetCapacity(0);
+    typename CArray< CKeyEntry >::ERR err = m_arrayKeyEntry.ErrSetCapacity(0);
     COLLAssert( err == CArray< CKeyEntry >::ERR::errSuccess );
 }
 
