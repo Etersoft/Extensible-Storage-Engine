@@ -21354,6 +21354,8 @@ extern UINT g_wAssertAction;
 extern BOOL g_fOverrideEnforceFailure;
 extern VOID (*g_pfnReportEnforceFailure)( const WCHAR * wszContext, const CHAR* szMessage, const WCHAR* wszIssueSource );
 
+#ifdef DEBUGGER_EXTENSION
+
 extern "C" {
 
 //  ================================================================
@@ -21681,6 +21683,8 @@ JET_ERR JET_API YouHaveBadSymbols(
 #endif  //  DEBUG
 
 } // extern "C"
+
+#endif  //  DEBUGGER_EXTENSION
 
 
 //  post-terminate edbg subsystem
