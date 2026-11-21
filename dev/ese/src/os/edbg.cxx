@@ -20404,8 +20404,8 @@ void COSDisk::Dump( CPRINTF* pcprintf, DWORD_PTR dwOffset ) const
                         INT( 2 * sizeof( pointer ) - 4 ), \
                         __int64( OffsetOf( CLASS, submember ) ), \
                         __int64( sizeof( (pointer)->member->submember ) ), \
-                        unsigned __int64( (pointer)->member->submember ), \
-                        unsigned __int64( (pointer)->member->submember )
+                        (unsigned __int64)( (pointer)->member->submember ), \
+                        (unsigned __int64)( (pointer)->member->submember )
 
         #define SUB_OBJ_FORMAT_POINTER_TYPE_DML( CLASS, pointer, member, SUBMEMBERCLASSSZ, submember, offset )  \
                         "\t%*.*s &lt;0x%0*I64X,%3I64u&gt;:  <link cmd=\"dt %ws!%hs 0x%I64x\">0x%I64X</link>\n", \
@@ -20417,8 +20417,8 @@ void COSDisk::Dump( CPRINTF* pcprintf, DWORD_PTR dwOffset ) const
                         __int64( sizeof( (pointer)->member->submember ) ), \
                         WszUtilImageName(), \
                         SUBMEMBERCLASSSZ, \
-                        unsigned __int64( (pointer)->member->submember ), \
-                        unsigned __int64( (pointer)->member->submember )
+                        (unsigned __int64)( (pointer)->member->submember ), \
+                        (unsigned __int64)( (pointer)->member->submember )
 
         (*pcprintf)( SUB_OBJ_FORMAT_UINT( COSDisk::IOQueue, this, m_pIOQueue, m_cDispatchPass, dwOffset, "\n" ) );
         (*pcprintf)( SUB_OBJ_FORMAT_UINT( COSDisk::IOQueue, this, m_pIOQueue, m_cDispatchContinues, dwOffset, "\n" ) );
