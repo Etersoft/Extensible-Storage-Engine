@@ -1019,6 +1019,10 @@ inline LONG lParityMask( const __m128i dq )
     return lParityMask( _mm_cvtsi128_si32( dq4 ) );
 }
 
+#ifdef __clang__
+#pragma clang attribute push( __attribute__(( target( "popcnt" ) )), apply_to = function )
+#endif  //  __clang__
+
 //  ================================================================
 inline LONG lParityMaskPopcnt( const __m128i dq )
 //  ================================================================
@@ -1055,6 +1059,10 @@ inline LONG lParityMaskPopcnt( const LONG dw )
     INT popcnt = (INT) _mm_popcnt_u32( dw );
     return -(popcnt & 0x01);
 }
+
+#ifdef __clang__
+#pragma clang attribute pop
+#endif  //  __clang__
 
 //  A table containing 3-bit parity values for a byte.
 //  Contains 6-bits of data (r and r') required to compute an ECC checksum for a byte.

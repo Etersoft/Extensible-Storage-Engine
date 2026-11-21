@@ -25,6 +25,11 @@ inline XECHECKSUM MakeChecksumFromECCXORAndPgno(
 #include <intrin.h>
 #include <emmintrin.h>
 
+#ifdef __clang__
+//  this file is only used when the processor has AVX2, see the comment above
+#pragma clang attribute push( __attribute__(( target( "avx2,popcnt" ) )), apply_to = function )
+#endif  //  __clang__
+
 typedef unsigned __int64 XECHECKSUM;
 
 typedef XECHECKSUM  (*PFNCHECKSUMNEWFORMAT)( const unsigned char * const, const ULONG, const ULONG, BOOL );
@@ -329,7 +334,11 @@ Start:
     const ULONG xor = dwAcc;
     return MakeChecksumFromECCXORAndPgno( ecc, xor, pgno );
 }
-    
+
+#ifdef __clang__
+#pragma clang attribute pop
+#endif  //  __clang__
+
 #else
 
 //  ================================================================
