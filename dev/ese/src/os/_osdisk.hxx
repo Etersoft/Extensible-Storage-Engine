@@ -410,7 +410,7 @@ typedef struct _IOREQCHUNK
 
     BYTE                    rgbReserved[32-sizeof(DWORD)-sizeof(DWORD)-sizeof(struct _IOREQCHUNK *)];
 
-    IOREQ                   rgioreq[];
+    IOREQ                   rgioreq[0];
 } IOREQCHUNK;
 
 

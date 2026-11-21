@@ -278,7 +278,7 @@ class CDynamicHashTable
 
                 //  array of entries (it will contain 'load-factor' entries)
 
-                CKeyEntry           m_rgEntry[];
+                CKeyEntry           m_rgEntry[0];
 
             public:
 
