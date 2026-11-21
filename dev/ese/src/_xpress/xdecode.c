@@ -1,6 +1,12 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
+//  clang does not know the Microsoft assembler syntax of the x86 version, use the C code
+
+#ifdef __clang__
+#define NOASM 1
+#endif
+
 #include "xprs.h"
 
 #define ALLOCATE_ON_STACK       1
