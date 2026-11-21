@@ -638,12 +638,12 @@ class EMPTY_BASES LittleEndian : public COperatorOverloads< LittleEndian<T> >, p
     public:
         LittleEndian< T >() = default;
         LittleEndian< T >( const LittleEndian< T >& le_t );
-        LittleEndian< T >( const T& t );
+        LittleEndian< T >( T t );
 
         operator T() const;
 
         LittleEndian< T >& operator=( const LittleEndian< T >& le_t );
-        LittleEndian< T >& operator=( const T& t );
+        LittleEndian< T >& operator=( T t );
 
     private:
         T m_t;
@@ -660,7 +660,7 @@ inline LittleEndian< T >::LittleEndian( const LittleEndian< T >& le_t )
 }
 
 template< class T >
-inline LittleEndian< T >::LittleEndian( const T& t )
+inline LittleEndian< T >::LittleEndian( T t )
     :   m_t( ReverseBytesOnBE( t ) )
 {
 }
@@ -680,7 +680,7 @@ inline LittleEndian< T >& LittleEndian< T >::operator=( const LittleEndian< T >&
 }
 
 template< class T >
-inline LittleEndian< T >& LittleEndian< T >::operator=( const T& t )
+inline LittleEndian< T >& LittleEndian< T >::operator=( T t )
 {
     m_t = ReverseBytesOnBE( t );
 
