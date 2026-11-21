@@ -80,44 +80,92 @@ extern INT NtstatusThunkNotSupported();
 //  FunctionLoader() error thunk implementations, see NTOSFunc* macros for usage and meaning.
 //
 
-template< typename... Args >
-INLINE VOID VoidWithGLE( Args... )
+//  The thunks are objects that convert to a pointer to a function with whatever
+//  calling convention the replaced function has.  A plain function template
+//  would only match functions with the default calling convention, which is not
+//  what the Windows API functions use on x86.
+
+template< typename Ret, typename... Args >
+using PfnCdecl_ = Ret ( __cdecl * )( Args... );
+
+#ifdef _M_IX86
+template< typename Ret, typename... Args >
+using PfnStdcall_ = Ret ( __stdcall * )( Args... );
+#endif  //  _M_IX86
+
+#ifdef _M_IX86
+#define OS_FAILURE_THUNK_CONVERSIONS()                                                                  \
+    template< typename Ret, typename... Args >                                                          \
+    operator PfnStdcall_< Ret, Args... >() const                                                        \
+    {                                                                                                   \
+        return &CallStdcall< Ret, Args... >;                                                            \
+    }
+#define OS_FAILURE_THUNK_STDCALL( BODY )                                                                \
+    template< typename Ret, typename... Args >                                                          \
+    static Ret __stdcall CallStdcall( Args... )                                                         \
+    BODY
+#else   //  !_M_IX86
+#define OS_FAILURE_THUNK_CONVERSIONS()
+#define OS_FAILURE_THUNK_STDCALL( BODY )
+#endif  //  _M_IX86
+
+#define OS_FAILURE_THUNK( NAME, BODY )                                                                  \
+                                                                                                        \
+struct COSFailureThunk_##NAME                                                                           \
+{                                                                                                       \
+    template< typename Ret, typename... Args >                                                          \
+    static Ret __cdecl CallCdecl( Args... )                                                             \
+    BODY                                                                                                \
+                                                                                                        \
+    OS_FAILURE_THUNK_STDCALL( BODY )                                                                    \
+                                                                                                        \
+    template< typename Ret, typename... Args >                                                          \
+    operator PfnCdecl_< Ret, Args... >() const                                                          \
+    {                                                                                                   \
+        return &CallCdecl< Ret, Args... >;                                                              \
+    }                                                                                                   \
+                                                                                                        \
+    OS_FAILURE_THUNK_CONVERSIONS()                                                                      \
+};                                                                                                      \
+                                                                                                        \
+static const COSFailureThunk_##NAME NAME;
+
+OS_FAILURE_THUNK( VoidWithGLE,
 {
     SetLastError( ErrorThunkNotSupported() );
-}
+} )
 
-template< typename Ret, typename... Args >
-INLINE Ret NtstatusFailed( Args... )
+OS_FAILURE_THUNK( NtstatusFailed,
 {
     return Ret( NtstatusThunkNotSupported() );
-}
+} )
 
-template< typename Ret, typename... Args >
-INLINE Ret FFailedWithGLE( Args... )
+OS_FAILURE_THUNK( FFailedWithGLE,
 {
     SetLastError( ErrorThunkNotSupported() );
     return Ret( fFalse );
-}
+} )
 
-template< typename Ret, typename... Args >
-INLINE Ret ErrorFailed( Args... )
+OS_FAILURE_THUNK( ErrorFailed,
 {
     return Ret( ErrorThunkNotSupported() );
-}
+} )
 
-template< typename Ret, typename... Args >
-INLINE Ret PnullFailedWithGLE( Args... )
+OS_FAILURE_THUNK( PnullFailedWithGLE,
 {
     SetLastError( ErrorThunkNotSupported() );
     return Ret( NULL );
-}
+} )
 
-template< typename Ret, typename... Args >
-INLINE Ret CFailedWithGLE( Args... )
+OS_FAILURE_THUNK( CFailedWithGLE,
 {
     SetLastError( ErrorThunkNotSupported() );
     return Ret( 0 );
-}
+} )
+
+#undef OS_FAILURE_THUNK
+#undef OS_FAILURE_THUNK_CONVERSIONS
+#undef OS_FAILURE_THUNK_STDCALL
 
 
 #ifdef DEBUG
