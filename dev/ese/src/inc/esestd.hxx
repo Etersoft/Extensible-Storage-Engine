@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "esecompat.hxx"
+
 #define _CRT_RAND_S
 #include <stdlib.h>
 #include <string.h>
