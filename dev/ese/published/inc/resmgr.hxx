@@ -4106,6 +4106,12 @@ DECLARE_APPROXIMATE_INDEX( Typedef::TICK, CResource, Typedef::CInvasiveContext::
                                                                                                                                 \
 DECLARE_APPROXIMATE_INDEX( Typedef::TICK, Typedef::CHistory, Typedef::CHistory::OffsetOfAIIC, Typedef##__m_aiHistoryLRU );      \
                                                                                                                                 \
+template<> inline ULONG_PTR Typedef::CHistoryTable::CKeyEntry::                                                                  \
+Hash( const CKey& key )                                                                                                         \
+{                                                                                                                               \
+    return key.Hash();                                                                                                          \
+}                                                                                                           \
+                                                                                                                                \
 template<> inline ULONG_PTR Typedef::CHistoryTable::CKeyEntry::                                                                            \
 Hash() const                                                                                                                    \
 {                                                                                                                               \
@@ -4128,13 +4134,8 @@ template<> inline void Typedef::CHistoryTable::CKeyEntry::                      
 GetEntry( Typedef::CHistoryEntry* const phe ) const                                                                             \
 {                                                                                                                               \
     *phe = m_entry;                                                                                                             \
-}                                                                                                                               \
-                                                                                                                                \
-template<> inline ULONG_PTR Typedef::CHistoryTable::CKeyEntry::                                                                  \
-Hash( const CKey& key )                                                                                                         \
-{                                                                                                                               \
-    return key.Hash();                                                                                                          \
 }
+
 
 
 NAMESPACE_END( RESMGR )
