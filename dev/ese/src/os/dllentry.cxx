@@ -7,6 +7,12 @@
 #define _DECL_DLLMAIN
 #include <process.h>
 
+#if defined( __clang__ ) && !defined( _DLL )
+//  without the DLL runtime of MSVC (/MD) there is no _CRT_INIT(), the CRT of
+//  the DLL is not initialized from here
+#define _CRT_INIT( hinstDLL, fdwReason, lpvReserved )   TRUE
+#endif  //  __clang__ && !_DLL
+
 
 //  OS Layer Init / Term functions
 
@@ -27,7 +33,9 @@ volatile DWORD  g_tidDLLEntryPoint;
 
 extern "C" {
 
+#ifndef __clang__
     void __cdecl __security_init_cookie(void);
+#endif  //  !__clang__
 
 
     DECLSPEC_NOINLINE BOOL WINAPI DLLEntryPoint_( void* hinstDLL, DWORD fdwReason, LPVOID lpvReserved )
@@ -126,7 +134,9 @@ extern "C" {
         if ( fdwReason == DLL_PROCESS_ATTACH )
         {
             //  init /GS cookie
+#ifndef __clang__
             __security_init_cookie();
+#endif  //  !__clang__
         }
 
         return DLLEntryPoint_( hinstDLL, fdwReason, lpvReserved );
