@@ -8126,7 +8126,7 @@ public:
         // nothing should happen.
     }
 
-    static JET_ERR PfnWrapper( JET_SNT snt, JET_SNP snp, void * pv, void * pvContext )
+    static JET_ERR JET_API PfnWrapper( JET_SNT snt, JET_SNP snp, void * pv, void * pvContext )
     {
         const InitCallbackWrapper * const pInitCallbackWrapper = (InitCallbackWrapper*)pvContext;
         Assert( NULL != pInitCallbackWrapper );
