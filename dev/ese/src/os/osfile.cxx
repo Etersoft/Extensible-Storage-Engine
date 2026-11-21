@@ -645,7 +645,7 @@ ERR COSFile::ErrPath( _Out_bytecap_c_(cbOSFSAPI_MAX_PATHW) WCHAR* const wszAbsPa
 }
 
 template< typename Ret, typename Arg1, typename Arg2 >
-INLINE Ret CbFailedWithGLE( Arg1, Arg2 )
+INLINE Ret WINAPI CbFailedWithGLE( Arg1, Arg2 )
 {
     SetLastError( ErrorThunkNotSupported() );
     return Ret( INVALID_FILE_SIZE );
