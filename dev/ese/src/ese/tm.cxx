@@ -632,7 +632,7 @@ struct TM_REC_CTRL_DEFAULT
     }
 };
 
-JET_ERR ErrRecoveryControlDefaultCallback(
+JET_ERR JET_API ErrRecoveryControlDefaultCallback(
     _In_ JET_SNP    snp,
     _In_ JET_SNT    snt,
     __in_opt void * pvData,             // depends on the snp, snt
