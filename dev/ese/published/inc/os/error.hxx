@@ -32,7 +32,14 @@ BOOL IsDebuggerAttached();
 //  Build Options
 //
 
+//  clang provides the compiler exceptions (__try / __except) only for some of
+//  the targets, there they are enabled with USE_COMPILER_EXCEPTIONS
+
+#include <excpt.h>
+
+#if !defined( __clang__ ) || defined( USE_COMPILER_EXCEPTIONS )
 #define ENABLE_EXCEPTIONS           //  enable exception handling
+#endif
 
 #ifdef DEBUG
 
