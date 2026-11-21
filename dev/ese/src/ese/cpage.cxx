@@ -1397,7 +1397,7 @@ DWORD_PTR*      CPAGE::rgdwHintCache            = NULL;
 
 
 //  ================================================================
-INLINE ULONG CPAGE::CbPage() const
+INLINE_EMIT ULONG CPAGE::CbPage() const
 //  ================================================================
 {
 //  try this ... for now this should work same as CbPage() as there is no differences yet
@@ -1406,7 +1406,7 @@ INLINE ULONG CPAGE::CbPage() const
 }
 
 //  ================================================================
-INLINE ULONG CPAGE::CbBuffer() const
+INLINE_EMIT ULONG CPAGE::CbBuffer() const
 //  ================================================================
 {
     return m_platchManager->CbBuffer( m_bfl );

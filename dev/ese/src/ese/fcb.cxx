@@ -280,7 +280,7 @@ INLINE BOOL FCB::FLockTry_( FCB::LOCK_TYPE lt)
     return fRetval;
 }
 
-INLINE VOID FCB::Unlock_( FCB::LOCK_TYPE lt)
+INLINE_EMIT VOID FCB::Unlock_( FCB::LOCK_TYPE lt)
 {
     if ( !FNeedLock_() )
     {

@@ -49,3 +49,13 @@ constexpr const T& OSFlatten_( const T& t, long )
 #endif
 
 #endif  //  __clang__
+
+//  MSVC emits every inline function (/Zc:inline-), and the code relies on that when an
+//  inline function is defined in one source file, but called from another one.  Other
+//  compilers have to be told to emit such functions.
+
+#ifdef __clang__
+#define INLINE_EMIT     inline __attribute__(( used ))
+#else
+#define INLINE_EMIT     inline
+#endif

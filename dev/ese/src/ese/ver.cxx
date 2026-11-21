@@ -5486,7 +5486,7 @@ LOCAL VOID VERIRemoveCallback( const RCE * const prce )
 }
 
 
-INLINE VOID VER::IncrementCAsyncCleanupDispatched()
+INLINE_EMIT VOID VER::IncrementCAsyncCleanupDispatched()
 {
     PERFOpt( cVERAsyncCleanupDispatched.Inc( m_pinst ) );
 }

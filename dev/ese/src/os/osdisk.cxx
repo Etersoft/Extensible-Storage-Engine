@@ -220,7 +220,7 @@ volatile DWORD  g_cioreqrespoolleak = 0;
 
 //  frees an IOREQ
 
-INLINE void OSDiskIIOREQFree( IOREQ* pioreq )
+INLINE_EMIT void OSDiskIIOREQFree( IOREQ* pioreq )
 {
 
     Assert( NULL == pioreq->pioreqIorunNext );  // should already be de-linked ...

@@ -75,7 +75,7 @@ LOCAL INLINE BOOL FSortIDEquals(
 
 //  ================================================================
 //  ================================================================
-INLINE VOID WszCATFormatSortID(
+INLINE_EMIT VOID WszCATFormatSortID(
     _In_ const SORTID & sortID,
     __out_ecount( cch ) WCHAR * wsz,
     _In_ INT cch )

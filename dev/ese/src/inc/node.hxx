@@ -72,6 +72,8 @@ ERR     ErrNDGet                    ( FUCB *pfucb, const CSR *pcsr );
 VOID    NDGet                       ( FUCB *pfucb, const CSR *pcsr );
 template< PageNodeBoundsChecking pgnbc = pgnbcNoChecks >
 VOID    NDIGetKeydataflags          ( const CPAGE& cpage, INT iline, KEYDATAFLAGS * pkdf, _Out_opt_ ERR * perrNoEnforce = NULL );
+extern template VOID NDIGetKeydataflags<pgnbcChecked>( const CPAGE& cpage, INT iline, KEYDATAFLAGS * pkdf, _Out_opt_ ERR * perrNoEnforce );
+extern template VOID NDIGetKeydataflags<pgnbcNoChecks>( const CPAGE& cpage, INT iline, KEYDATAFLAGS * pkdf, _Out_opt_ ERR * perrNoEnforce );
 ERR     ErrNDIGetKeydataflags       ( const CPAGE& cpage, INT iline, KEYDATAFLAGS * pkdf );
 
 
