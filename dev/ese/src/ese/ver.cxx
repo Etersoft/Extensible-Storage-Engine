@@ -5540,8 +5540,8 @@ VOID VERIWaitForTasks( VER *pver, FCB *pfcb, BOOL fInRollback, BOOL fHaveRceClea
         pver->m_critRCEClean.FEnter( cmsecInfiniteNoDeadlock );
     }
     (void)pver->m_rectaskbatcher.ErrPostAllPending();
-    fHaveRceCleanLock ? 0 : pver->m_critRCEClean.Leave();
-    fInRollback ? FOSSetCleanupState( fCleanUpStateSavedSavedSaved ) : 0;
+    if ( !fHaveRceCleanLock ) { pver->m_critRCEClean.Leave(); }
+    if ( fInRollback ) { FOSSetCleanupState( fCleanUpStateSavedSavedSaved ); }
 
     pfcb->WaitForTasksToComplete();
     Assert( pfcb->CTasksActive() == 0 );
