@@ -161,11 +161,12 @@ ULONG ChecksumOldFormatSSE2( const unsigned char * const pb, const ULONG cb )
         pow += cm128is;
     }
 
-    ulChecksum  ^=
-          owChecksum.m128i_i32[0]
-        ^ owChecksum.m128i_i32[1]
-        ^ owChecksum.m128i_i32[2]
-        ^ owChecksum.m128i_i32[3];
+    //  collapse the four dwords of the accumulator
+
+    owChecksum  = _mm_xor_si128( owChecksum, _mm_srli_si128( owChecksum, 8 ) );
+    owChecksum  = _mm_xor_si128( owChecksum, _mm_srli_si128( owChecksum, 4 ) );
+
+    ulChecksum  ^= _mm_cvtsi128_si32( owChecksum );
 
     return ulChecksum;
 
