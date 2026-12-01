@@ -22,7 +22,17 @@
 #include <algorithm>
 #include <functional>
 #include <memory>
-using namespace std;
+using std::binary_search;
+using std::copy_backward;
+using std::distance;
+using std::find;
+using std::find_if;
+using std::for_each;
+using std::is_same;
+using std::lower_bound;
+using std::mem_fn;
+using std::sort;
+using std::unique_ptr;
 
 // some security macros taken from exwarning.h
 
