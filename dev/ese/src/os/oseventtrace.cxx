@@ -285,7 +285,7 @@ INLINE BOOL FOSEventTraceKeywordEnabled()
     return ( etguid & p->MatchAnyKeyword );
 }
 
-INLINE BOOL FOSEventTraceAnyKeywordEnabled( const ULONGLONG ullKeywordMask )
+INLINE_EMIT BOOL FOSEventTraceAnyKeywordEnabled( const ULONGLONG ullKeywordMask )
 {
     if ( g_fDisableTracingForced )
     {
