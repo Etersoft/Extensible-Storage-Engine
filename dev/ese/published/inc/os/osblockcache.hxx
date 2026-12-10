@@ -949,8 +949,11 @@ class CCachedBlockSlot : public CCachedBlock
         }
 
         CCachedBlockSlot( _In_ const CCachedBlockSlot& other )
+            :   CCachedBlock( other ),
+                m_le_ibSlab( other.m_le_ibSlab ),
+                m_le_chno( other.m_le_chno ),
+                m_le_slno( other.m_le_slno )
         {
-            memcpy( this, &other, sizeof( *this ) );
         }
 
         QWORD IbSlab() const { return m_le_ibSlab; }
