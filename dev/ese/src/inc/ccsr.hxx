@@ -1184,6 +1184,8 @@ VOID CSR::Reset()
 template <typename TAlloc>
 class CSRArray : public FixedArray<CSR, TAlloc>
 {
+    using FixedArray = COLL::FixedArray<CSR, TAlloc>;
+
 public:
     using FixedArray::FixedArray; // inherit base constructor
 
@@ -1197,9 +1199,9 @@ public:
     const CSRArray& operator=( FixedArray&& rhs ) { return static_cast<const CSRArray&>( FixedArray::operator=( std::move( rhs ) ) ); }
     ~CSRArray()
     {
-        if ( m_fOwnsArray )
+        if ( this->m_fOwnsArray )
         {
-            for ( int i = 0; i < CItems(); i++ )
+            for ( int i = 0; i < this->CItems(); i++ )
             {
                 ( *this )[ i ].ReleasePage();
             }
