@@ -1292,6 +1292,7 @@ std::string DumpBBTBuff( const BBTBuff& bbtBuff, INT level, INT ib /* = 0 */ )
 {
     std::string str;
     char buff[ 256 ];
+    DWORD dwException = 0;
 
     str.reserve( 4096 );    // just get some initial size going
 
@@ -1302,7 +1303,7 @@ std::string DumpBBTBuff( const BBTBuff& bbtBuff, INT level, INT ib /* = 0 */ )
     str.append( DumpBBTBuffHeader( bbtBuff.m_pHeader ) );
     str += '\n';
 
-    __try
+    TRY
     {
         SkipListLink linkCurr = ( ib == 0 ) ? RgSkipListLinksHead( bbtBuff.m_pHeader )[ 0 ] : SkipListLink::FromInt( ib );
         while ( !linkCurr.FNull() )
@@ -1341,11 +1342,12 @@ std::string DumpBBTBuff( const BBTBuff& bbtBuff, INT level, INT ib /* = 0 */ )
             linkCurr = linkNext;
         }
     }
-    __except ( EXCEPTION_EXECUTE_HANDLER )
+    EXCEPT( ( dwException = ExceptionId( ExceptionInfo() ), efaExecuteHandler ) )
     {
-        sprintf_s( buff, sizeof( buff ), "\n ---- Encountered expcetion: 0x%x ----\n", GetExceptionCode() );
+        sprintf_s( buff, sizeof( buff ), "\n ---- Encountered expcetion: 0x%x ----\n", dwException );
         str.append( buff );
     }
+    ENDEXCEPT
 
     return str;
 
