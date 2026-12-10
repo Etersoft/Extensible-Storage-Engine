@@ -119,7 +119,12 @@ typedef uint64_t                        UINT64;
 //
 typedef intptr_t                        INT_PTR;
 typedef uintptr_t                       UINT_PTR;
+#if defined( _WIN32 ) && !defined( _WIN64 )
+//  32-bit Windows headers derive these from "long", match them
+typedef unsigned long                   SIZE_T;
+#else
 typedef uintptr_t                       SIZE_T;
+#endif
 
 //  Idealized machine word types
 //
@@ -186,10 +191,19 @@ typedef UINT32                         ULONG32;      // Not really derived from 
 typedef UINT64                         ULONG64;
 typedef UINT64                         ULONGLONG;
 typedef UINT64 *                       PULONGLONG;
+#if defined( _WIN32 ) && !defined( _WIN64 )
+typedef long                           LONG_PTR;
+#else
 typedef INT_PTR                        LONG_PTR;     // Not really derived from "long" type.
+#endif
 typedef INT_PTR                        SIGNED_PTR;
+#if defined( _WIN32 ) && !defined( _WIN64 )
+typedef unsigned long                  DWORD_PTR;
+typedef unsigned long                  ULONG_PTR;
+#else
 typedef UINT_PTR                       DWORD_PTR;    // Not really derived from "long" type.
 typedef UINT_PTR                       ULONG_PTR;    // Not really derived from "long" type.
+#endif
 typedef UINT_PTR                       UNSIGNED_PTR;
 
 typedef long                           LONG;         // Note the problematic "long" derived type.
