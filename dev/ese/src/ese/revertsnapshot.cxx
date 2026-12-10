@@ -1690,6 +1690,10 @@ JETUNITTEST( FRBSCheckForDbConsistency, Test )
     SIGGetSignature( &sigRBSHdrFlush );
 
     SIGNATURE signDbHdrFlushFromDb, sigRBSHdrFlushFromDb, signDbHdrFlushFromRBS, signRBSHdrFlushFromRBS;
+    SIGResetSignature( &signDbHdrFlushFromDb );
+    SIGResetSignature( &sigRBSHdrFlushFromDb );
+    SIGResetSignature( &signDbHdrFlushFromRBS );
+    SIGResetSignature( &signRBSHdrFlushFromRBS );
     CHECK( FRBSCheckForDbConsistency( &signDbHdrFlushFromDb, &sigRBSHdrFlushFromDb, &signDbHdrFlushFromRBS, &signRBSHdrFlushFromRBS ) == fFalse );
 
     UtilMemCpy( &signDbHdrFlushFromDb, &signDbHdrFlush, sizeof( SIGNATURE ) );
