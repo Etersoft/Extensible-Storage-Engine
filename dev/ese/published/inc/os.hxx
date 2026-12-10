@@ -101,7 +101,7 @@ typedef unsigned char INST;
 #include "edbg.hxx"
 #include "perfmon.hxx"
 #include "oseventtrace.hxx"
-#include "eseeventtrace.g.hxx"
+#include "EseEventTrace.g.hxx"
 #include "hapublish.hxx"
 
 // -----------------------------------------------------------------------------
