@@ -3812,6 +3812,12 @@ const DWORD CSemaphore::_DwOSTimeout( const INT cmsecTimeout )
     }
 }
 
+//  how long a waiter may wait before new contexts leave the available counts to
+//  the waiters
+
+const DWORD cmsecSemaphoreStarve = 10;
+const INT cSemaphoreStarveLost = 2;
+
 //  attempts to acquire a count from the semaphore, returning fFalse if unsuccessful
 //  in the time permitted
 
@@ -3820,18 +3826,41 @@ const BOOL CSemaphore::_FAcquire( const DWORD dwTimeout )
     const DWORD dwStart = DwOSSyncITickTime();
     DWORD dwRemaining = dwTimeout;
 
-    //  try forever until we successfully change the state of the semaphore
+    //  a context that has not waited yet may take a count that is available,
+    //  even if others are already waiting for it:  the waiters wake up slowly.
+    //  but a context that releases and acquires in a loop would then always
+    //  take the count back before a waiter wakes up, so once a waiter has
+    //  waited too long or was woken and found the count taken too often, new
+    //  contexts leave the counts to the waiters
+
+    BOOL fNew = fTrue;
+    BOOL fStarving = fFalse;
+    BOOL fWoken = fFalse;
+    INT cLost = 0;
+
+    //  we are now waiting on the semaphore
 
     State().IncWait();
+
+    //  try forever until we successfully change the state of the semaphore
+
     OSSYNC_FOREVER
     {
         //  read the current state of the semaphore
 
         const CSemaphoreState stateCur = (CSemaphoreState&) State();
 
-        //  see if we have an available count
+        //  we were woken, but another context has taken the count already
 
-        if ( stateCur.CAvail() > 0 )
+        if ( fWoken && stateCur.CAvail() <= 0 )
+        {
+            cLost++;
+        }
+        fWoken = fFalse;
+
+        //  see if we have an available count we may take
+
+        if ( stateCur.CAvail() > 0 && ( !fNew || State().CStarving() == 0 ) )
         {
             //  we ourselves are waiting on the semaphore, so there had better be at least
             //  one waiter in the state
@@ -3839,8 +3868,9 @@ const BOOL CSemaphore::_FAcquire( const DWORD dwTimeout )
             OSSYNCAssert( stateCur.CWait() > 0 );
 
             //  try to atomically acquire the semaphore and decrement the number of waiters
+            //  (and of the starving ones)
 
-            const CSemaphoreState stateNew( stateCur.CAvail() - 1, stateCur.CWait() - 1 );
+            const CSemaphoreState stateNew( stateCur.CAvail() - 1, stateCur.LWaitAndStarving() - 1 - ( fStarving ? CSemaphoreState::lWaitStarving : 0 ) );
 
             if ( State().FChange( stateCur, stateNew ) )
             {
@@ -3870,11 +3900,25 @@ const BOOL CSemaphore::_FAcquire( const DWORD dwTimeout )
 
             dwRemaining = dwTimeout - dwElapsed;
 
+            //  we waited too long or lost the count too often, make new
+            //  contexts leave the counts to us.  the time alone is not enough:
+            //  a context that holds the count for less than it releases and
+            //  acquires it many times while we wait
+
+            if ( !fStarving && ( dwElapsed >= cmsecSemaphoreStarve || cLost >= cSemaphoreStarveLost ) )
+            {
+                fStarving = fTrue;
+                State().IncStarving();
+            }
+
             //  wait for the semaphore counter value to change
             //
             //  NOTE:  we may have exited the wait due to a spurious OS level wake up,
             //  so the state machine ensures that the available count is re-checked on
-            //  each iteration
+            //  each iteration.  a count that we leave to the waiters was released
+            //  after they started to wait, so one of them has been woken for it
+
+            fNew = fFalse;
 
             if ( !_FWait( stateCur.CAvail(), dwRemaining ) )
             {
@@ -3882,9 +3926,24 @@ const BOOL CSemaphore::_FAcquire( const DWORD dwTimeout )
 
                 break;
             }
+
+            fWoken = fTrue;
         }
     }
+
+    if ( fStarving )
+    {
+        State().DecStarving();
+    }
+
     State().DecWait();
+
+    //  we may have been woken for a count we leave now, pass the wakeup on
+
+    if ( State().CAvail() > 0 && State().CWait() > 0 )
+    {
+        WakeByAddressSingle( (void*)State().GetAvailAddress() );
+    }
 
     return fFalse;
 }
@@ -3918,7 +3977,7 @@ void CSemaphore::ReleaseAllWaiters()
             //  attempt to change the semaphore to have an available count equal
             //  to the number of waiters
 
-            const CSemaphoreState stateNew( stateCur.CWait(), stateCur.CWait() );
+            const CSemaphoreState stateNew( stateCur.CWait(), stateCur.LWaitAndStarving() );
 
             if ( State().FChange( stateCur, stateNew ) )
             {

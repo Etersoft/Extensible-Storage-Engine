@@ -2051,11 +2051,20 @@ class CSemaphoreState
         const BOOL FDecAvail();
         void IncWait();
         void DecWait();
+        void IncStarving();
+        void DecStarving();
 
         //    accessors
 
         const INT CAvail() const { return m_cAvail; }
-        const INT CWait() const { return m_cWait; }
+
+        //      the starving waiters are counted in the high word of the wait count
+
+        enum { lWaitStarving = 0x10000 };
+
+        const INT CWait() const { return m_cWait & ( lWaitStarving - 1 ); }
+        const INT CStarving() const { return m_cWait / lWaitStarving; }
+        const INT LWaitAndStarving() const { return m_cWait; }
         volatile LONG * GetAvailAddress() { return &m_cAvail; }
 
         //    debugging support
@@ -2140,6 +2149,20 @@ __forceinline void CSemaphoreState::IncWait()
 __forceinline void CSemaphoreState::DecWait()
 {
     AtomicDecrement( (LONG*)&m_cWait );
+}
+
+//  atomically increment the number of starving waiters
+
+__forceinline void CSemaphoreState::IncStarving()
+{
+    AtomicExchangeAdd( (LONG*)&m_cWait, lWaitStarving );
+}
+
+//  atomically decrement the number of starving waiters
+
+__forceinline void CSemaphoreState::DecStarving()
+{
+    AtomicExchangeAdd( (LONG*)&m_cWait, -lWaitStarving );
 }
 
 
