@@ -1268,21 +1268,21 @@ std::string DumpBBTBuffHeader( const BBTBuffHeader* pHeader )
     std::string str = "";
     char buff[ 256 ];
 
-    sprintf_s( buff, FORMAT_UINT( BBTBuffHeader, pHeader, nVersion, 0 ) );
+    sprintf_s( buff, sizeof( buff ), FORMAT_UINT( BBTBuffHeader, pHeader, nVersion, 0 ) );
     str.append( buff );
 
-    sprintf_s( buff, FORMAT_UINT( BBTBuffHeader, pHeader, cMaxPages, 0 ) );
+    sprintf_s( buff, sizeof( buff ), FORMAT_UINT( BBTBuffHeader, pHeader, cMaxPages, 0 ) );
     str.append( buff );
 
-    sprintf_s( buff, FORMAT_( BBTBuffHeader, pHeader, le_ibMicFree, 0 ) );
+    sprintf_s( buff, sizeof( buff ), FORMAT_( BBTBuffHeader, pHeader, le_ibMicFree, 0 ) );
     str.append( buff );
-    sprintf_s( buff, "%d (0x%X)\n", pHeader->le_ibMicFree->ToInt(), pHeader->le_ibMicFree->ToInt() );
-    str.append( buff );
-
-    sprintf_s( buff, FORMAT_INT( BBTBuffHeader, pHeader, le_cbFree, 0 ) );
+    sprintf_s( buff, sizeof( buff ), "%d (0x%X)\n", pHeader->le_ibMicFree->ToInt(), pHeader->le_ibMicFree->ToInt() );
     str.append( buff );
 
-    sprintf_s( buff, FORMAT_UINT( BBTBuffHeader, pHeader, le_cNodes, 0 ) );
+    sprintf_s( buff, sizeof( buff ), FORMAT_INT( BBTBuffHeader, pHeader, le_cbFree, 0 ) );
+    str.append( buff );
+
+    sprintf_s( buff, sizeof( buff ), FORMAT_UINT( BBTBuffHeader, pHeader, le_cNodes, 0 ) );
     str.append( buff );
 
     return str;
@@ -1297,7 +1297,7 @@ std::string DumpBBTBuff( const BBTBuff& bbtBuff, INT level, INT ib /* = 0 */ )
 
     int pgnoFirst = bbtBuff.Pcsr( 0 )->Pgno();
     int pgnoLast = bbtBuff.Pcsr( bbtBuff.Cpg() - 1 )->Pgno();
-    sprintf_s( buff, "BBT Buffer Superpage spanning pgnos [%d (0x%x), %d (0x%x)]\n\n", pgnoFirst, pgnoFirst, pgnoLast, pgnoLast );
+    sprintf_s( buff, sizeof( buff ), "BBT Buffer Superpage spanning pgnos [%d (0x%x), %d (0x%x)]\n\n", pgnoFirst, pgnoFirst, pgnoLast, pgnoLast );
     str.append( buff );
     str.append( DumpBBTBuffHeader( bbtBuff.m_pHeader ) );
     str += '\n';
@@ -1311,7 +1311,7 @@ std::string DumpBBTBuff( const BBTBuff& bbtBuff, INT level, INT ib /* = 0 */ )
             str.append( bbtBuff.PnodeCurr() == pnodeCurr ? "-->" : "   " );
             str.append( level == 0 && pnodeCurr->FDuplicateNext0() ? "D " : "  " );
             str.append( pnodeCurr->Key().ToString() );
-            sprintf_s( buff, ", Op( %d ), Level( %d ), Cb( %d ), Data( %d ) ",
+            sprintf_s( buff, sizeof( buff ), ", Op( %d ), Level( %d ), Cb( %d ), Data( %d ) ",
                 pnodeCurr->Opcode(),
                 pnodeCurr->Level(),
                 pnodeCurr->Cb(),
@@ -1322,13 +1322,13 @@ std::string DumpBBTBuff( const BBTBuff& bbtBuff, INT level, INT ib /* = 0 */ )
             if ( level == 0 )
             {
                 linkNext = pnodeCurr->LinkNext0();
-                sprintf_s( buff, "Link( %d ), Prev0( %d ), Next0( %d ): ", linkCurr.ToInt(), pnodeCurr->LinkPrev0().ToInt(), linkNext.ToInt() );
+                sprintf_s( buff, sizeof( buff ), "Link( %d ), Prev0( %d ), Next0( %d ): ", linkCurr.ToInt(), pnodeCurr->LinkPrev0().ToInt(), linkNext.ToInt() );
             }
             else
             {
                 int maxLevel = min( level, pnodeCurr->Level() );
                 linkNext = pnodeCurr->RgLinksNext()[ maxLevel ];
-                sprintf_s( buff, "Link( %d ), Next%d( %d ): ", linkCurr.ToInt(), maxLevel, linkNext.ToInt() );
+                sprintf_s( buff, sizeof( buff ), "Link( %d ), Next%d( %d ): ", linkCurr.ToInt(), maxLevel, linkNext.ToInt() );
             }
             str.append( buff );
 
@@ -1343,7 +1343,7 @@ std::string DumpBBTBuff( const BBTBuff& bbtBuff, INT level, INT ib /* = 0 */ )
     }
     __except ( EXCEPTION_EXECUTE_HANDLER )
     {
-        sprintf_s( buff, "\n ---- Encountered expcetion: 0x%x ----\n", GetExceptionCode() );
+        sprintf_s( buff, sizeof( buff ), "\n ---- Encountered expcetion: 0x%x ----\n", GetExceptionCode() );
         str.append( buff );
     }
 

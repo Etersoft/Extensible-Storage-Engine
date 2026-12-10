@@ -1279,7 +1279,7 @@ INLINE std::string DATA::ToString()
 
     for ( int i = 0; i < Cb(); i++ )
     {
-        sprintf_s( hex, "%02x ", pb[ i ] );
+        sprintf_s( hex, sizeof( hex ), "%02x ", pb[ i ] );
         str.append( hex );
     }
 
