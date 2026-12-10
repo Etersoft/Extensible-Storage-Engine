@@ -446,6 +446,12 @@ struct BBTBuffChangeContext
     SkipListLink        linkCurr;
 };
 
+class BBTBuff;
+
+// Debug extensions that need to inspect private state.
+std::string DumpBBTBuff( const BBTBuff& bbtBuff, INT level, INT ib = 0 );
+LOCAL ERR ErrEDBGDumpBBTBuff_( BBTBuff* pBBTBuffDebuggee, INT level );
+
 class BBTBuff
 {
     // Companion classes for transacted writing.
@@ -455,8 +461,8 @@ class BBTBuff
     friend class DbTimeGuard;
 
     // Debug extensions that need to inspect private state.
-    friend std::string DumpBBTBuff( const BBTBuff& bbtBuff, INT level, INT ib = 0 );
-    friend LOCAL ERR ErrEDBGDumpBBTBuff_( BBTBuff* pBBTBuffDebuggee, INT level );
+    friend std::string DumpBBTBuff( const BBTBuff& bbtBuff, INT level, INT ib );
+    friend ERR ErrEDBGDumpBBTBuff_( BBTBuff* pBBTBuffDebuggee, INT level );
 
 private:
     BBTBuffHeader*  m_pHeader           = NULL;
