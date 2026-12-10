@@ -68,7 +68,7 @@ LONG LOSStrLengthA(
     _In_ PCSTR const sz,
     _In_ ULONG cchMax )
 {
-    SIZE_T cchLength;
+    size_t cchLength;
     SIZE_T cchMaxUsed;
     HRESULT hr;
     
@@ -103,7 +103,7 @@ LONG LOSStrLengthW(
     _In_ PCWSTR const wsz,
     _In_ ULONG cchMax )
 {
-    SIZE_T cchLength;
+    size_t cchLength;
     SIZE_T cchMaxUsed;
     HRESULT hr;
     
@@ -138,7 +138,7 @@ LONG LOSStrLengthUnalignedW(
     _In_ const UnalignedLittleEndian< WCHAR > * wsz,
     _In_ ULONG cchMax )
 {
-    SIZE_T cchLength;
+    size_t cchLength;
     SIZE_T cchMaxUsed;
     HRESULT hr;
 
@@ -546,7 +546,7 @@ ERR ErrOSSTRAsciiToUnicode(
     _Out_opt_z_cap_post_count_(cwchOut, *pcwchRequired) PWSTR const     pwszOut,
     const SIZE_T            cwchOut,       //  pass in 0 to only return output buffer size in
                                            // pcwchRequired, JET_errBufferTooSmall will be returned.
-    SIZE_T * const          pcwchRequired,
+    size_t * const          pcwchRequired,
     const OSSTR_CONVERSION  osstrConversion )
 {
 
@@ -667,7 +667,7 @@ ERR ErrOSSTRUnicodeToAscii(
     _Out_opt_z_cap_post_count_(cchOut, *pcchRequired) PSTR const                pszOut,
     const SIZE_T            cchOut,          //  pass in 0 to only return output buffer
                                              // size in pcchRequired, JET_errBufferTooSmall will be returned.
-    SIZE_T * const          pcchRequired,
+    size_t * const          pcchRequired,
     const OSSTR_LOSSY       fLossy,          // CAUTION: setting this will allow return JET_errSuccess
                                              // if chars were translated to '?'
     const OSSTR_CONVERSION  osstrConversion )
@@ -802,7 +802,7 @@ ERR ErrOSSTRAsciiToUnicodeM(
     _In_ PCSTR const               szzMultiIn,
     __out_ecount_z(cchMax) WCHAR * wszNew,
     ULONG                          cchMax,
-    SIZE_T * const                 pcchActual,
+    size_t * const                 pcchActual,
     const OSSTR_CONVERSION         osstrConversion )
 {
     ERR             err             = JET_errSuccess;
@@ -823,7 +823,7 @@ ERR ErrOSSTRAsciiToUnicodeM(
 
     while( szCurrent[0] != '\0' )
     {
-        SIZE_T cchCurrent;
+        size_t cchCurrent;
 
         err = ErrOSSTRAsciiToUnicode(
             szCurrent,
@@ -895,7 +895,7 @@ ERR ErrOSSTRUnicodeToAsciiM(
     _In_ PCWSTR const             wszzMultiIn,
     __out_ecount_z(cchMax) CHAR * szNew,
     ULONG                         cchMax,
-    SIZE_T * const                pcchActual,
+    size_t * const                pcchActual,
     const OSSTR_CONVERSION        osstrConversion )
 {
     ERR             err             = JET_errSuccess;
@@ -916,7 +916,7 @@ ERR ErrOSSTRUnicodeToAsciiM(
 
     while( wszCurrent[0] != L'\0' )
     {
-        SIZE_T cchCurrent;
+        size_t cchCurrent;
 
         err = ErrOSSTRUnicodeToAscii(
             wszCurrent,
