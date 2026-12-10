@@ -125,6 +125,7 @@ class TJournalEntryBase : public TJournalEntry<T>
 
 typedef __success( return >= 0 ) LONG NTSTATUS;
 
+extern "C"
 NTSTATUS
 NTAPI
 RtlGetCompressionWorkSpaceSize(
@@ -135,6 +136,7 @@ RtlGetCompressionWorkSpaceSize(
 
 static NTOSFuncNtStd( g_pfnRtlGetCompressionWorkSpaceSize, g_mwszzNtdllLibs, RtlGetCompressionWorkSpaceSize, oslfExpectedOnWin5x );
 
+extern "C"
 NTSTATUS
 NTAPI
 RtlCompressBuffer(
@@ -150,6 +152,7 @@ RtlCompressBuffer(
 
 static NTOSFuncNtStd( g_pfnRtlCompressBuffer, g_mwszzNtdllLibs, RtlCompressBuffer, oslfExpectedOnWin5x );
 
+extern "C"
 NTSTATUS
 NTAPI
 RtlDecompressBufferEx(
