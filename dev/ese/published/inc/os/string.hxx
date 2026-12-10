@@ -168,7 +168,7 @@ ERR ErrOSSTRAsciiToUnicode(
     _In_ PCSTR const       pszIn,
     _Out_opt_z_cap_post_count_(cwchOut, *pcwchRequired) PWSTR const pwszOut,
     const SIZE_T           cwchOut,
-    SIZE_T * const         pcwchRequired = NULL,
+    size_t * const         pcwchRequired = NULL,
     const OSSTR_CONVERSION osstrConversion = OSSTR_CONTEXT_DEPENDENT_CONVERSION
     );
 
@@ -178,7 +178,7 @@ ERR ErrOSSTRUnicodeToAscii(
     _In_ PCWSTR const      pwszIn,
     _Out_opt_z_cap_post_count_(cchOut, *pcchRequired) PSTR const        pwszOut,
     const SIZE_T           cchOut,
-    SIZE_T * const         pcchRequired = NULL,
+    size_t * const         pcchRequired = NULL,
     const OSSTR_LOSSY      fLossy = OSSTR_NOT_LOSSY,
     const OSSTR_CONVERSION osstrConversion = OSSTR_CONTEXT_DEPENDENT_CONVERSION
     );
@@ -187,7 +187,7 @@ ERR ErrOSSTRAsciiToUnicodeM(
     _In_ PCSTR const       szzMultiIn,
     __out_ecount_z(cchMax) WCHAR * wszNew,
     ULONG                  cchMax,
-    SIZE_T * const         pcchActual,
+    size_t * const         pcchActual,
     const OSSTR_CONVERSION osstrConversion = OSSTR_CONTEXT_DEPENDENT_CONVERSION
     );
 
@@ -195,7 +195,7 @@ ERR ErrOSSTRUnicodeToAsciiM(
     _In_ PCWSTR const      wszzMultiIn,
     __out_ecount_z(cchMax) CHAR * szNew,
     ULONG                  cchMax,
-    SIZE_T * const         pcchActual,
+    size_t * const         pcchActual,
     const OSSTR_CONVERSION osstrConversion = OSSTR_CONTEXT_DEPENDENT_CONVERSION
     );
 
