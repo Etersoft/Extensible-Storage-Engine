@@ -4702,7 +4702,7 @@ ErrAppendEntry( const CEntry& entry )
 //  removes the last entry of the array, returns false IFF the array is already empty
 
 template< class CEntry >
-inline typename bool CArray< CEntry >::
+inline bool CArray< CEntry >::
 FRemoveLastEntry()
 {
     if ( Size() == 0 )
@@ -4719,7 +4719,7 @@ FRemoveLastEntry()
 //  sets the array size to zero
 
 template< class CEntry >
-inline typename void CArray< CEntry >::
+inline void CArray< CEntry >::
 Clear()
 {
     const ERR err = ErrSetSize( 0 );
