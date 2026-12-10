@@ -309,3 +309,6 @@ template BOOL FOSEventTraceEnabled< _etguidFileStationId >();
 template BOOL FOSEventTraceEnabled< _etguidSysStationId >();
 template BOOL FOSEventTraceEnabled< _etguidIsamDbfilehdrInfo >();
 template BOOL FOSEventTraceEnabled< _etguidFmpStationId >();
+
+// Used to down sample the cache trace if only the keyword BFRESMGRSUBSAMPLED is set.
+template BOOL FOSEventTraceKeywordEnabled< _etguidKeywordBFRESMGRSUBSAMPLED >();
