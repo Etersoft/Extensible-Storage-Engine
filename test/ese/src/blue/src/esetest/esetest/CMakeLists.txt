@@ -6,12 +6,12 @@ add_library(esetestlib
     dev.cxx
     esetest.cxx
     esetest_static.cxx
-    Disk.cxx
+    disk.cxx
     EtwCollection.cxx
-    EventLog.cxx
+    eventlog.cxx
     PerfCollection.cxx
-    PerfCtr.cxx
-    PerfReporting.cxx
+    perfctr.cxx
+    perfreporting.cxx
 )
 
 add_dependencies(esetestlib
