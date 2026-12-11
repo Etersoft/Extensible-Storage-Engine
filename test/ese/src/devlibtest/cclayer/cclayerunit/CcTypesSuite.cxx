@@ -87,10 +87,15 @@ ERR CcBasicStructImplicitZeroInit::ErrTest()
     ( (volatile ULONG*)&sMostInit.ulOne )[0] += 0;
     ( (volatile ULONG*)&sZero.ulOne )[0] += 0;
 
+    //  reading the uninitialized structure is undefined, only MSVC leaves the
+    //  trashed stack in it, clang folds the reads to anything
+
+#if defined(_MSC_VER) && !defined(__clang__)
     TestCheck( sUninit.ulOne != 0 );
     TestCheck( sUninit.qwTwo != 0 );
     TestCheck( sUninit.lZero != 0 );
     TestCheck( sUninit.lZeroToo != 0 );
+#endif
 
     TestCheck( sHalfInit.ulOne == 1 );
     TestCheck( sHalfInit.qwTwo == 2 );
@@ -134,14 +139,20 @@ ERR CcBasicArrayImplicitZeroInit::ErrTest()
     ULONG   rgulImplZerosV2[10] = { 0x1, 0x2, 0x0, };       // some previous coders though the last thing was repeated ... fall back to this if the above doesn't hold everywhere.
     ULONG   rgulImplOnes[10] = { 0x1, 0x2, 0x7F7F7F7F, };
 
+    TestCheck( sizeof(rgul) == 120 );
+
+    //  reading the uninitialized variables is undefined, only MSVC leaves the
+    //  trashed stack in them, clang folds the reads to anything
+
+#if defined(_MSC_VER) && !defined(__clang__)
     TestCheck( ul != 0 );
 
-    TestCheck( sizeof(rgul) == 120 );
     TestCheck( !FTestMemForUlong( rgul, sizeof(rgul), 0 ) );
 #ifdef _WIN64
     TestCheck( FTestMemForUlong( rgul, sizeof(rgul), 0xfe000012 ) );    //  one of the known patterns used in BstfTrashTestStackWithPattern()
 #else
     TestCheck( FTestMemForUlong( rgul, sizeof(rgul), 0xfe000034 ) );    //  one of the known patterns used in BstfTrashTestStackWithPattern()
+#endif
 #endif
 
     TestCheck( !FTestMemForByte( rgulOneTwoThree, sizeof(rgulOneTwoThree), 0xFF ) );
