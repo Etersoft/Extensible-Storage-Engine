@@ -1757,7 +1757,7 @@ void PageEvictionEmulator::DumpHistogram_( CPerfectHistogramStats& histogram,
 }
 
 
-inline bool PageEvictionEmulator::FSamplePage( const IFMPPGNO& ifmppgno )
+bool PageEvictionEmulator::FSamplePage( const IFMPPGNO& ifmppgno )
 {
     if ( m_dwSamplingRatio == 1 )
     {
