@@ -4268,7 +4268,7 @@ INLINE LONG COSDisk::IOQueue::CioVIPList() const
 
 //  returns the count of IOREQs enqueued in the I/O "Slace" Read Queue
 
-INLINE LONG COSDisk::IOQueue::CioMetedReadQueue() const
+INLINE_EMIT LONG COSDisk::IOQueue::CioMetedReadQueue() const
 {
     return m_qMetedAsyncReadIo.CioEnqueued();
 }
@@ -7543,7 +7543,7 @@ void FlightConcurrentMetedOps( INT cioOpsMax, INT cioLowThreshold, TICK dtickSta
     }
 }
     
-INLINE LONG COSDisk::CioAllowedMetedOps( _In_ const LONG cioWaitingQ ) const
+INLINE_EMIT LONG COSDisk::CioAllowedMetedOps( _In_ const LONG cioWaitingQ ) const
 {
     Assert( FIOThread() ); // "locking" for m_cioAsyncReadDispatching (ALSO FIOThread() set in COSDisk::Dump() debugger extension briefly).
 

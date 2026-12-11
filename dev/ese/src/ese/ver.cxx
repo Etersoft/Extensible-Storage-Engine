@@ -723,7 +723,7 @@ INLINE CReaderWriterLock& VER::RwlRCEChain( UINT ui )
     return m_rgrceheadHashTable[ ui ].rwl;
 }
 
-INLINE RCE *VER::GetChain( UINT ui ) const
+INLINE_EMIT RCE *VER::GetChain( UINT ui ) const
 {
     Assert( m_frceHashTableInited );
     Assert( ui < m_crceheadHashTable );

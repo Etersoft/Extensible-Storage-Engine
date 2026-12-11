@@ -7147,7 +7147,7 @@ void BFICacheTerm()
     }
 }
 
-INLINE INT CbBFISize( ICBPage icb )
+INLINE_EMIT INT CbBFISize( ICBPage icb )
 {
     return g_rgcbPageSize[icb];
 }
@@ -13962,7 +13962,7 @@ inline ICBPage IcbBFIBufferSize( _In_ const INT cbSize )
     return icbPageInvalid;
 }
 
-inline _Ret_range_( icbPageInvalid, icbPageBiggest ) ICBPage IcbBFIPageSize( _In_ const INT cbSize )
+INLINE_EMIT _Ret_range_( icbPageInvalid, icbPageBiggest ) ICBPage IcbBFIPageSize( _In_ const INT cbSize )
 {
     switch( cbSize )
     {
