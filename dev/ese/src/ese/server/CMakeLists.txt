@@ -20,7 +20,7 @@ add_custom_command(
         ${ESE_DEV}/src/ese/esent.def
 )
 
-if (CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
+if (MSVC)
     # Using Microsoft Visual C++
 
     # See documentation for C2712
@@ -41,7 +41,7 @@ set_target_properties(ese
     DEFINE_SYMBOL "ESE"
 )
 
-if (CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
+if (MSVC)
     # Using Microsoft Visual C++
     target_link_options(ese PRIVATE
         /ENTRY:"DLLEntryPoint"

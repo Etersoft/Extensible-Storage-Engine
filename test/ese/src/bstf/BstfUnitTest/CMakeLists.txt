@@ -6,7 +6,7 @@ add_library(BstfUnitTest
     BstfUnitTest.cxx
 )
 
-if (CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
+if (MSVC)
     # using Visual Studio C++
 
     add_compile_options(
