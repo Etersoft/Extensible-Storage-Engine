@@ -73,7 +73,7 @@ inline BOOL FGetBit( const void * const pv, const INT ibitOffset )
 }
 
 //  ================================================================
-inline void SetBit( void * const pv, const INT ibitOffset )
+INLINE_EMIT void SetBit( void * const pv, const INT ibitOffset )
 //  ================================================================
 {
     unsigned char * const   pb      = (unsigned char *)pv;
@@ -85,7 +85,7 @@ inline void SetBit( void * const pv, const INT ibitOffset )
 }
 
 //  ================================================================
-inline void FlipBit( void * const pv, const INT ibitOffset )
+INLINE_EMIT void FlipBit( void * const pv, const INT ibitOffset )
 //  ================================================================
 {
     unsigned char * const   pb      = (unsigned char *)pv;

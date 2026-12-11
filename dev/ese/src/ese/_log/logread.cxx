@@ -664,12 +664,12 @@ VOID LogPrereaderBase::LGPDBDisable( const DBID dbid )
     Assert( !FLGPDBEnabled( dbid ) );
 }
 
-INLINE BOOL LogPrereaderBase::FLGPEnabled() const
+INLINE_EMIT BOOL LogPrereaderBase::FLGPEnabled() const
 {
     return m_rgArrayPagerefs != NULL;
 }
 
-INLINE BOOL LogPrereaderBase::FLGPDBEnabled( const DBID dbid ) const
+INLINE_EMIT BOOL LogPrereaderBase::FLGPDBEnabled( const DBID dbid ) const
 {
     if ( !FLGPEnabled() )
     {
@@ -857,7 +857,7 @@ HandleError:
     return err;
 }
 
-INLINE size_t LogPrereaderBase::CpgLGPIGetArrayPgnosSize( const DBID dbid ) const
+INLINE_EMIT size_t LogPrereaderBase::CpgLGPIGetArrayPgnosSize( const DBID dbid ) const
 {
     Assert( FLGPEnabled() );
 

@@ -1252,7 +1252,7 @@ INLINE USHORT CPAGE::TAG::FFlags( _In_ const CPAGE * const pPage, _In_ const BOO
 //
 //  This sets the ib in a tag. The flags are left unchanged
 //
-INLINE VOID CPAGE::TAG::SetIb( _In_ CPAGE * const pPage, _In_ USHORT ib )
+INLINE_EMIT VOID CPAGE::TAG::SetIb( _In_ CPAGE * const pPage, _In_ USHORT ib )
 {
     const BOOL fSmallFormat = pPage->FSmallPageFormat();
 
@@ -1286,7 +1286,7 @@ INLINE VOID CPAGE::TAG::SetIb( _In_ CPAGE * const pPage, _In_ USHORT ib )
 //
 //  Sets the cb in a tag. The flags are left unchanged
 //
-INLINE VOID CPAGE::TAG::SetCb( _In_ CPAGE * const pPage, _In_ USHORT cb )
+INLINE_EMIT VOID CPAGE::TAG::SetCb( _In_ CPAGE * const pPage, _In_ USHORT cb )
 {
     const BOOL fSmallFormat = pPage->FSmallPageFormat();
 
@@ -1688,7 +1688,7 @@ INLINE_EMIT INT CPAGE::CbPageData() const
 }
 
 //  ================================================================
-INLINE INT CPAGE::CbContiguousBufferFree_( ) const
+INLINE_EMIT INT CPAGE::CbContiguousBufferFree_( ) const
 //  ================================================================
 //
 //  Returns the number of bytes available at the end of the last line
@@ -1704,7 +1704,7 @@ INLINE INT CPAGE::CbContiguousBufferFree_( ) const
 }
 
 //  ================================================================
-INLINE INT CPAGE::CbContiguousFree_( ) const
+INLINE_EMIT INT CPAGE::CbContiguousFree_( ) const
 //  ================================================================
 //
 //  Returns the number of bytes available at the end of the last line
@@ -1793,7 +1793,7 @@ INLINE VOID CPAGE::CopyData_( TAG * ptag, const DATA * rgdata, INT cdata )
 
 
 //  ================================================================
-INLINE CPAGE::TAG * CPAGE::PtagFromItag_( INT itag ) const
+INLINE_EMIT CPAGE::TAG * CPAGE::PtagFromItag_( INT itag ) const
 //  ================================================================
 //
 //  Turn an itag into a pointer to a tag.
@@ -6144,7 +6144,7 @@ INLINE VOID CPAGE::ZeroOutGaps_( const CHAR chZero )
 }
 
 //  ================================================================
-INLINE BOOL CPAGE::FRuntimeScrubbingEnabled_ ( ) const
+INLINE_EMIT BOOL CPAGE::FRuntimeScrubbingEnabled_ ( ) const
 //  ================================================================
 {
 #ifdef ENABLE_JET_UNIT_TEST
