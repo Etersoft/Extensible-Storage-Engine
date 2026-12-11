@@ -191,7 +191,7 @@ ERR ErrBFFTLInit( _In_ const void * const pvTraceDataLog, _In_ const DWORD grbit
 
                 for ( ULONG ifmp = 0; ifmp < cifmp; ifmp++ )
                 {
-                    pbfftlc->rgpgnoMax[ifmp] = max( (ULONG)pbfftlc->rgpgnoMax[ifmp], pPostProcessHeader->le_mpifmpcpg[ifmp] );
+                    pbfftlc->rgpgnoMax[ifmp] = max( (ULONG)pbfftlc->rgpgnoMax[ifmp], (ULONG)pPostProcessHeader->le_mpifmpcpg[ifmp] );
                 }
 
                 BFFTLITermFTLReader( pbfftlc );
@@ -473,11 +473,11 @@ ERR ErrBFFTLDumpStats( _In_ const BFFTLContext * pbfftlc, _In_ const DWORD grbit
     //  Dump the IFMP + cpgMax map
     //
     CFastTraceLog::BFFTLFilePostProcessHeader * pPostProcessHeader = (CFastTraceLog::BFFTLFilePostProcessHeader *)( pbfftlc->pftl->PvFTLPrivatePostHeader() );
-    wprintf( L"    Processed file that has %d | %d ifmps\n", pbfftlc->cIFMP, pPostProcessHeader->le_cifmp );
+    wprintf( L"    Processed file that has %d | %d ifmps\n", pbfftlc->cIFMP, (ULONG)pPostProcessHeader->le_cifmp );
     ULONG ifmp;
     for ( ifmp = 0; ifmp < pbfftlc->cIFMP && ifmp < _countof(pPostProcessHeader->le_mpifmpcpg); ifmp++ )
     {
-        wprintf( L"        [ifmp=%d].cpgMax = %d | %d\n", ifmp, pbfftlc->rgpgnoMax[ifmp], pPostProcessHeader->le_mpifmpcpg[ifmp] );
+        wprintf( L"        [ifmp=%d].cpgMax = %d | %d\n", ifmp, pbfftlc->rgpgnoMax[ifmp], (ULONG)pPostProcessHeader->le_mpifmpcpg[ifmp] );
     }
     if ( ifmp == _countof(pPostProcessHeader->le_mpifmpcpg) )
     {
