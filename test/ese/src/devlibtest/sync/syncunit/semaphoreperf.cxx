@@ -801,20 +801,20 @@ struct CSemaphoreFairnessTestContext
     HANDLE hThread;
     CSemaphore *pSemaphore;
     BOOL bAggressive;
-    volatile ULONG *pulExit;
-    volatile ULONG ulAcquire;
+    volatile LONG *plExit;
+    volatile LONG lAcquire;
 };
 
 static DWORD WINAPI FairnessTestThread( LPVOID pvContext )
 {
     CSemaphoreFairnessTestContext *pContext = (CSemaphoreFairnessTestContext*)pvContext;
 
-    while ( !InterlockedCompareExchange( pContext->pulExit, 0, 0 ) )
+    while ( !InterlockedCompareExchange( pContext->plExit, 0, 0 ) )
     {
         if ( pContext->bAggressive )
         {
             pContext->pSemaphore->Acquire();
-            InterlockedIncrement( &pContext->ulAcquire );
+            InterlockedIncrement( &pContext->lAcquire );
             Sleep(1);
             pContext->pSemaphore->Release();
         }
@@ -822,7 +822,7 @@ static DWORD WINAPI FairnessTestThread( LPVOID pvContext )
         {
             Sleep(1);
             pContext->pSemaphore->Acquire();
-            InterlockedIncrement( &pContext->ulAcquire );
+            InterlockedIncrement( &pContext->lAcquire );
             pContext->pSemaphore->Release();
         }
     }
@@ -848,7 +848,7 @@ ERR CSemaphoreFairnessTest::ErrTest()
 void CSemaphoreFairnessTest::TestCase( const LONG cThreads )
 {
     CSemaphore semaphore( CSyncBasicInfo( "CSemaphoreFairnessTest" ) );
-    volatile ULONG ulExit = 0;
+    volatile LONG lExit = 0;
 
     CSemaphoreFairnessTestContext *pContexts = new CSemaphoreFairnessTestContext[cThreads];
     for ( LONG i = 0; i < cThreads; i++ )
@@ -857,7 +857,7 @@ void CSemaphoreFairnessTest::TestCase( const LONG cThreads )
 
         memset( pContext, 0, sizeof(*pContext) );
         pContext->pSemaphore = &semaphore;
-        pContext->pulExit = &ulExit;
+        pContext->plExit = &lExit;
         pContext->bAggressive = i % 2;
         pContext->hThread = CreateThread( NULL, 0, FairnessTestThread, pContext, 0, NULL );
         TestAssert( pContext->hThread );
@@ -865,7 +865,7 @@ void CSemaphoreFairnessTest::TestCase( const LONG cThreads )
 
     semaphore.Release( 1 );
     Sleep( 3 * 1000 );
-    InterlockedExchange( &ulExit, 1 );
+    InterlockedExchange( &lExit, 1 );
 
     ULONG ulAcquireMin = ULONG_MAX;
     ULONG ulAcquireMax = 0;
@@ -876,17 +876,17 @@ void CSemaphoreFairnessTest::TestCase( const LONG cThreads )
         TestAssert( WaitForSingleObject( pContext->hThread, INFINITE ) == WAIT_OBJECT_0 );
         TestAssert( CloseHandle( pContext->hThread ) );
 
-        if ( pContext->ulAcquire < ulAcquireMin )
+        if ( (ULONG)pContext->lAcquire < ulAcquireMin )
         {
-            ulAcquireMin = pContext->ulAcquire;
+            ulAcquireMin = (ULONG)pContext->lAcquire;
         }
 
-        if ( pContext->ulAcquire > ulAcquireMax )
+        if ( (ULONG)pContext->lAcquire > ulAcquireMax )
         {
-            ulAcquireMax = pContext->ulAcquire;
+            ulAcquireMax = (ULONG)pContext->lAcquire;
         }
 
-        wprintf( L"\t%lu", pContext->ulAcquire );
+        wprintf( L"\t%lu", (ULONG)pContext->lAcquire );
     }
 
     wprintf( L"\n" );
