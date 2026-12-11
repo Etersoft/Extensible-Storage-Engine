@@ -163,6 +163,10 @@ if (CMAKE_CXX_COMPILER_ID STREQUAL "Clang" AND MSVC)
     # MSVC with /Zc:inline- has the inline operator delete( void* ) of the OS
     # layer in every object for the runtime to call, clang-cl does not
     add_compile_options($<$<COMPILE_LANGUAGE:CXX>:/Zc:sizedDealloc->)
+
+    # clang for the MSVC targets has __try / __except, the structured exceptions
+    # catch the faults in the functions called from the guarded code
+    add_compile_definitions(USE_COMPILER_EXCEPTIONS)
 elseif (CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
     add_compile_options($<$<COMPILE_LANGUAGE:CXX>:-fcheck-new>)
 endif()
