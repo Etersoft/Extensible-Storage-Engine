@@ -642,7 +642,7 @@ class CPAGE
         // Dump members of CPAGE class
         void    Dump ( CPRINTF* pcprintf, DWORD_PTR dwOffset = 0 ) const;
 
-        friend LOCAL VOID ::EDBGUpdatePgCounts(
+        friend VOID ::EDBGUpdatePgCounts(
             TREEINFO * const    rgtreeinfo,
             const BF * const    pbf,
             const CPAGE * const pcpage );
