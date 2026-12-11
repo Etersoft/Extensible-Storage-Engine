@@ -7523,7 +7523,7 @@ INLINE LONG COSDisk::CioDispatched() const
     return m_cioDispatching;
 }
 
-INLINE LONG COSDisk::CioUrgentEnqueued() const
+INLINE_EMIT LONG COSDisk::CioUrgentEnqueued() const
 {
     return m_pIOQueue->CioreqIOHeap() + m_pIOQueue->CioVIPList() + m_pIOQueue->CioWriteQueue();
 }
@@ -7557,7 +7557,7 @@ INLINE_EMIT LONG COSDisk::CioAllowedMetedOps( _In_ const LONG cioWaitingQ ) cons
                 1 : g_cioConcurrentMetedOpsMax );
 }
 
-INLINE LONG COSDisk::CioReadyMetedEnqueued() const
+INLINE_EMIT LONG COSDisk::CioReadyMetedEnqueued() const
 {
     Assert( FIOThread() ); // "locking" for m_cioAsyncReadDispatching
 
@@ -7568,7 +7568,7 @@ INLINE LONG COSDisk::CioReadyMetedEnqueued() const
     return min( cioWaitingQ, cioOpenSlots );
 }
 
-INLINE LONG COSDisk::CioAllEnqueued() const
+INLINE_EMIT LONG COSDisk::CioAllEnqueued() const
 {
     return m_pIOQueue->CioreqIOHeap() + m_pIOQueue->CioVIPList() + m_pIOQueue->CioMetedReadQueue() + m_pIOQueue->CioWriteQueue();
 }
