@@ -168,7 +168,7 @@ JET_ERR ErrExecutePersistedDatabaseUnitTests(
     jettest.cbStruct = sizeof(jettest);
     jettest.dbidTestOn = dbid;
 
-    jettest.szTestName = ( szTestToRun != NULL ? szTestToRun : "*" );
+    jettest.szTestName = (JET_PSTR)( szTestToRun != NULL ? szTestToRun : "*" );
     err = JetTestHook( opTestHookUnitTests2, &jettest );
     if ( err < JET_errSuccess )
     {
@@ -234,13 +234,13 @@ INT __cdecl main( INT argc, __in_ecount(argc) char * argv[] )
         // Asked for help, just print all the tests.
         PrintHelpEmbeddedUnitTest( argv[ 0 ] );
 
-        err = JetTestHook( opTestHookUnitTests, "-?" );
+        err = JetTestHook( opTestHookUnitTests, (JET_PVOID)"-?" );
     }
     else if ( ( 1 == argc )   // No arguments, execute all of the tests.
               || ( 2 == argc && 0 == strcmp( "*", argv[ 1 ] ) ) ) // Explicitly want all tests.
     {
         // Execute all of the tests.
-        err = JetTestHook( opTestHookUnitTests, "*" );
+        err = JetTestHook( opTestHookUnitTests, (JET_PVOID)"*" );
     }
     else if ( 0 == strcmp( "-database", argv[ 1 ] ) )
     {
