@@ -46,7 +46,7 @@
 #undef DEFINE_GUID
 #endif
 #endif
-#include <WinIoCtl.h>
+#include <winioctl.h>
 #ifndef ESE_FLAVOUR_IS_ESENT
 #pragma pop_macro( "DEFINE_GUID" )
 #endif

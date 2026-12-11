@@ -16,7 +16,7 @@
 
 #include <windows.h>
 #include <winnt.h>
-#include "NTSecAPI.h" // for NTSTATUS typedef
+#include "ntsecapi.h" // for NTSTATUS typedef
 
 #include "xp10.h"
 
