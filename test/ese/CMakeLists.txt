@@ -2,7 +2,7 @@
 # Licensed under the MIT License.
 
 # Test-specific compiler options
-if (CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
+if (MSVC)
     # Using Microsoft Visual C++
 
     # Suppress certain warnings by number

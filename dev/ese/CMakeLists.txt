@@ -22,12 +22,18 @@ set(MSVC_ESE_LINK_OPTIONS
     /MERGE:"_PAGE=PAGE"
     /DEBUGTYPE:CV,PDATA,FIXUP
     /MERGE:_TEXT=.text
-    /pdbcompress
-    /FULLBUILD
     /OSVERSION:6.0
     # LNK4199: on `eselibwithtests`, `link.exe` warns that there are no imports from `WER.DLL` (treated as error)
     /IGNORE:4010,4013,4037,4039,4065,4070,4078,4087,4089,4221,4198,4199
 )
+
+if (CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
+    # Options of link.exe that lld-link of clang-cl does not know
+    list(APPEND MSVC_ESE_LINK_OPTIONS
+        /pdbcompress
+        /FULLBUILD
+    )
+endif()
 
 add_compile_definitions(
     _ATL_STATIC_REGISTRY

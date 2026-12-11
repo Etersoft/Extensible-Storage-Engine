@@ -152,7 +152,7 @@ add_compile_definitions(
     OS_LAYER_USE_NEW_OVERRIDE
 )
 
-if (CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
+if (MSVC)
     # Using Microsoft Visual C++
 
     # The _HAS_STD_BYTE=0 came in along with the CMAKE_CXX_STANDARD 17 (and was <LanguageStandard>stdcpp17</LanguageStandard> change 
@@ -165,7 +165,6 @@ if (CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
     add_compile_options(
         /Oi # generate intrinsic functions
         /Ot
-        /GL # whole program optimization
         # IMPORTANT: `library.cxx` reference-compares the strings defined in
         # the shared header `osstd_.hxx`, and string pooling is necessary for
         # the comparison to succeed. Without string pooling, ese.dll will fail
@@ -188,11 +187,19 @@ if (CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
         /Z7
     )
 
-    # Should be used with /GL (see above)
-    add_link_options(
-        /LTCG # link-time generation
-        /INCREMENTAL:NO # incremental incompatible with /LTCG
-    )
+    if (CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
+        # Not for clang-cl, it takes these options but does no whole program
+        # optimization with them
+        add_compile_options(
+            /GL # whole program optimization
+        )
+
+        # Should be used with /GL (see above)
+        add_link_options(
+            /LTCG # link-time generation
+            /INCREMENTAL:NO # incremental incompatible with /LTCG
+        )
+    endif()
 endif()
 
 # Finally, in this project, we configure and build these subdirectories:

@@ -14,7 +14,7 @@ if (CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
 
     # warning: offsetof within non-standard-layout type 'IOREQ' is conditionally-supported
     add_compile_options(-Winvalid-offsetof)
-elseif (CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
+elseif (MSVC)
     # using Visual Studio C++
     set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /arch:AVX")
 endif()
