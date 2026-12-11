@@ -331,8 +331,8 @@ Start:
     // assemble final checksum
     //
     const ULONG ecc = p & 0xfc00fc00 & mask | q & 0x03000300 | q_ & 0x00e000e0 | r & 0x001f001f;
-    const ULONG xor = dwAcc;
-    return MakeChecksumFromECCXORAndPgno( ecc, xor, pgno );
+    const ULONG ulXor = dwAcc;
+    return MakeChecksumFromECCXORAndPgno( ecc, ulXor, pgno );
 }
 
 #ifdef __clang__
