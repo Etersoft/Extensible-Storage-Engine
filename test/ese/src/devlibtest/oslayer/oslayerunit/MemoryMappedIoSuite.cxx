@@ -66,7 +66,7 @@ ERR OSLayerErrMMIOReadFunctions::ErrTest()
     wprintf( L"\tTest Options: %d \n", fMmCopyInstead );
     srand( TickOSTimeCurrent() );
     
-    WCHAR * wszFileDat = fBigFileRandPage ? L".\\MappableBigFile.dat" : L".\\MappableFile.dat";
+    const WCHAR * wszFileDat = fBigFileRandPage ? L".\\MappableBigFile.dat" : L".\\MappableFile.dat";
     Call( ErrCreateIncrementFile( wszFileDat, fBigFileRandPage ) );
 
     wprintf( L"\tReopen file in mapped mode\n" );
