@@ -362,7 +362,7 @@ ErrGetWorstNextResource( CKey* const pkey )
 }
 
 template<class CKey, class CTimestamp>
-inline typename bool
+inline bool
 CBeladysResourceUtilityManager<CKey, CTimestamp>::
 FProcessing() const
 {
