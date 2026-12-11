@@ -13224,7 +13224,7 @@ ERR ErrAddReference(
         //  key does not yet exist, so add it now
         //
         CVersionStoreUsage  vsusage( cbSize );
-        CRedBlackTree<CKey, CVersionStoreUsage>::ERR errRBT = prbt->ErrInsert( key, vsusage );
+        typename CRedBlackTree<CKey, CVersionStoreUsage>::ERR errRBT = prbt->ErrInsert( key, vsusage );
         if ( CRedBlackTree<CKey, CVersionStoreUsage>::ERR::errSuccess == errRBT )
         {
             *pfEntryAdded = fTrue;
@@ -13384,7 +13384,7 @@ ERR ErrPrepareUsageArray(
 {
     ERR                 err                 = JET_errSuccess;
 
-    CArray<CEntry>::ERR errArray = rgUsage->ErrSetCapacity( cEntries );
+    typename CArray<CEntry>::ERR errArray = rgUsage->ErrSetCapacity( cEntries );
     if ( CArray<CEntry>::ERR::errSuccess != errArray )
     {
         Assert( errArray == CArray<CEntry>::ERR::errOutOfMemory );
@@ -19374,7 +19374,14 @@ VOID CDUMPA<DBFILEHDR>::Dump(
 
 HandleError:
 
-    fReadFromDisk ? VirtualFree( pdbfilehdr, 0, MEM_RELEASE ) : Unfetch( pdbfilehdr );
+    if ( fReadFromDisk )
+    {
+        VirtualFree( pdbfilehdr, 0, MEM_RELEASE );
+    }
+    else
+    {
+        Unfetch( pdbfilehdr );
+    }
     Unfetch( posf );
 }
 
@@ -19970,6 +19977,7 @@ DEBUG_EXT( EDBGBFOB0FindOldest )
     Unfetch( pfmp );
 }
 
+template<>
 VOID BFOB0::CBucketTable::Scan( CPRINTF * pcprintf, VOID * pv ) const
 {
     const IFMPGEN * pifmpgen                = (IFMPGEN *)pv;

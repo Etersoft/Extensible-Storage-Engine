@@ -10,6 +10,18 @@ extern PERFInstanceDelayedTotal<> cFMPagesDirty;
 extern PERFInstanceDelayedTotal<> cFMPagesTotal;
 
 
+#ifdef DEBUGGER_EXTENSION
+
+class CFlushMap;
+LOCAL VOID EDBGUpdateFlushMapMemoryUsage(
+    const CFlushMap* const pfm,
+    DWORD* const pcbfmdReserved,
+    DWORD* const pcbfmdCommitted,
+    DWORD* const pcbfmAllocated );
+
+#endif  // DEBUGGER_EXTENSION
+
+
 // Base class that implements a persisted version of the flush map for lost flush detection.
 class CFlushMap
 {
@@ -644,7 +656,7 @@ class CFlushMap
 #endif  // ENABLE_JET_UNIT_TEST
 
 #ifdef DEBUGGER_EXTENSION
-    friend LOCAL VOID EDBGUpdateFlushMapMemoryUsage(
+    friend VOID ::EDBGUpdateFlushMapMemoryUsage(
         const CFlushMap* const pfm,
         DWORD* const pcbfmdReserved,
         DWORD* const pcbfmdCommitted,
