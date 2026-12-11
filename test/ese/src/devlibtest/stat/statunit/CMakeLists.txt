@@ -7,7 +7,7 @@ add_executable(STATUNIT
     histoutil.cxx
     CompoundHistoSuite.cxx
     FixedLinearHistoSuite.cxx
-    functionalstatsuite.cxx
+    FunctionalStatSuite.cxx
     statbasic.cxx
     segmentedhisto.cxx
     linearhisto.cxx
