@@ -13,19 +13,21 @@ concurrency:
 
 jobs:
   windows:
-    name: windows ${{ matrix.tree }} ${{ matrix.arch }} ${{ matrix.config }}
+    name: windows ${{ matrix.tree }} ${{ matrix.compiler }} ${{ matrix.arch }} ${{ matrix.config }}
     runs-on: windows-2022
     timeout-minutes: 180
     strategy:
       fail-fast: false
       matrix:
         include:
-          # this branch
-          - { tree: master, repo: '', ref: '', arch: x64, config: Debug }
-          - { tree: master, repo: '', ref: '', arch: x64, config: Release }
+          # this branch, MSVC and clang-cl
+          - { tree: master, compiler: msvc, toolset: 'host=x64', repo: '', ref: '', arch: x64, config: Debug }
+          - { tree: master, compiler: msvc, toolset: 'host=x64', repo: '', ref: '', arch: x64, config: Release }
+          - { tree: master, compiler: clang-cl, toolset: 'ClangCL,host=x64', repo: '', ref: '', arch: x64, config: Debug }
+          - { tree: master, compiler: clang-cl, toolset: 'ClangCL,host=x64', repo: '', ref: '', arch: x64, config: Release }
           # upstream, to tell new failures from the existing ones
-          - { tree: upstream, repo: microsoft/Extensible-Storage-Engine, ref: main, arch: x64, config: Debug }
-          - { tree: upstream, repo: microsoft/Extensible-Storage-Engine, ref: main, arch: x64, config: Release }
+          - { tree: upstream, compiler: msvc, toolset: 'host=x64', repo: microsoft/Extensible-Storage-Engine, ref: main, arch: x64, config: Debug }
+          - { tree: upstream, compiler: msvc, toolset: 'host=x64', repo: microsoft/Extensible-Storage-Engine, ref: main, arch: x64, config: Release }
 
     steps:
       - uses: actions/checkout@v4
@@ -53,7 +55,7 @@ jobs:
         shell: pwsh
         # debug information in Release too, for the stacks of the failed tests
         run: >
-          cmake -B build -G "Visual Studio 17 2022" -A ${{ matrix.arch }} -T host=x64
+          cmake -B build -G "Visual Studio 17 2022" -A ${{ matrix.arch }} -T ${{ matrix.toolset }}
           "-DCMAKE_CXX_FLAGS_RELEASE=/O2 /Ob2 /DNDEBUG /Zi"
           "-DCMAKE_C_FLAGS_RELEASE=/O2 /Ob2 /DNDEBUG /Zi"
           "-DCMAKE_EXE_LINKER_FLAGS_RELEASE=/DEBUG /OPT:REF /OPT:ICF"
@@ -71,7 +73,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ese-windows-${{ matrix.tree }}-${{ matrix.arch }}-${{ matrix.config }}
+          name: ese-windows-${{ matrix.tree }}-${{ matrix.compiler }}-${{ matrix.arch }}-${{ matrix.config }}
           path: |
             build/bin/${{ matrix.config }}/*.dll
             build/bin/${{ matrix.config }}/*.exe
