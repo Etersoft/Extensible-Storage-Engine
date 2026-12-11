@@ -152,6 +152,15 @@ add_compile_definitions(
     OS_LAYER_USE_NEW_OVERRIDE
 )
 
+# The operator new of the OS layer returns NULL when it is out of memory, and
+# the code checks for it.  clang and GCC assume that new never returns NULL
+# and drop these checks, unless they are told to keep them
+if (CMAKE_CXX_COMPILER_ID STREQUAL "Clang" AND MSVC)
+    add_compile_options($<$<COMPILE_LANGUAGE:CXX>:/clang:-fcheck-new>)
+elseif (CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
+    add_compile_options($<$<COMPILE_LANGUAGE:CXX>:-fcheck-new>)
+endif()
+
 if (MSVC)
     # Using Microsoft Visual C++
 
