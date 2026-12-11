@@ -289,9 +289,9 @@ struct CDUMPMAP
 //  HACK: declare dummy instances of these classes to allow dumping them
 //
 typedef CDynamicHashTable<DWORD,DWORD>                  CDynamicHashTableEDBG;
-typedef CApproximateIndex<DWORD,DWORD,0>                CApproximateIndexEDBG;
-typedef CInvasiveList<DWORD,0>                          CInvasiveListEDBG;
-typedef CLRUKResourceUtilityManager<2,DWORD,0,DWORD>    CLRUKResourceUtilityManagerEDBG;
+typedef CApproximateIndex<DWORD,DWORD,nullptr>          CApproximateIndexEDBG;
+typedef CInvasiveList<DWORD,nullptr>                    CInvasiveListEDBG;
+typedef CLRUKResourceUtilityManager<2,DWORD,nullptr,DWORD> CLRUKResourceUtilityManagerEDBG;
 
 
 //  ****************************************************************
@@ -4732,12 +4732,12 @@ DEBUG_EXT( EDBGGlobal )
             const ULONG64 pvData = (ULONG64) pEG[i].pvData;
             if ( szDebuggerCommand == NULL )
             {
-                dprintf( "    %-16s 0x%N\n", szName, pEG[i].pvData );
+                dprintf( "    %-16s 0x%N\n", (const char *)szName, pEG[i].pvData );
             }
             else
             {
                 EDBGPrintfDml( "    %-16s <link cmd=\"%s poi(0x%p)\">0x%N</link>\n",
-                    szName, szDebuggerCommand, pvData, pEG[i].pvData );
+                    (const char *)szName, szDebuggerCommand, pvData, pEG[i].pvData );
             }
         }
     }
@@ -10255,7 +10255,7 @@ LOCAL VOID DumpFCB(
         dprintf("    ");
     }
 
-    CHAR *   szTableName  = ( ptdb && ptdb->SzTableName() ) ? ptdb->SzTableName() : "   ";
+    const CHAR *   szTableName  = ( ptdb && ptdb->SzTableName() ) ? ptdb->SzTableName() : "   ";
 
     if ( pfcb->ObjidFDP() == objidSystemRoot )
     {
@@ -11375,7 +11375,7 @@ void PrintAllThreadsErrs()
 
 #include "_testinjection.hxx"
 
-CHAR * SzFaultInjectionState( const JET_GRBIT grbit, const QWORD cEvals, const ULONG ulProb, QWORD cHits )
+const CHAR * SzFaultInjectionState( const JET_GRBIT grbit, const QWORD cEvals, const ULONG ulProb, QWORD cHits )
 {
     if ( grbit & JET_bitInjectionProbabilitySuppress )
     {
@@ -16880,7 +16880,8 @@ LOCAL ERR ErrEDBGDumpBBTBuff_( BBTBuff* pBBTBuffDebuggee, INT level )
     BBTBuff bbtBuffNew;
     BBTBuff::GetBBTBuffRoot( rgcsrNew[ 0 ], &line );
     BBTBuffHeader* pbbtHeader = BBTBuff::PBBTHeader( line );
-    bbtBuffNew.Load( NULL, ifmpNil, &rgcsrNew[ 0 ], CSRHeapArray( rgcsrNew.Subarray( 1 ) ), pbbtHeader, latchReadNoTouch );
+    CSRHeapArray rgcsrBBT( rgcsrNew.Subarray( 1 ) );
+    bbtBuffNew.Load( NULL, ifmpNil, &rgcsrNew[ 0 ], rgcsrBBT, pbbtHeader, latchReadNoTouch );
 
     if ( pBBTBuff->m_pnodeCurr != NULL )
     {
@@ -17006,6 +17007,7 @@ VOID CDUMPA<_STRUCT>::Dump(
 
 
 //  ================================================================
+template<>
 VOID CDUMPA<CPAGE>::Dump(
     PDEBUG_CLIENT pdebugClient,
     INT argc, const CHAR * const argv[]
@@ -17165,6 +17167,7 @@ HandleError:
 
 
 //  ================================================================
+template<>
 VOID CDUMPA<REC>::Dump(
     PDEBUG_CLIENT pdebugClient,
     INT argc, const CHAR * const argv[]
@@ -17237,6 +17240,7 @@ VOID CDUMPA<REC>::Dump(
 
 
 //  ================================================================
+template<>
 VOID CDUMPA<MEMPOOL>::Dump(
     PDEBUG_CLIENT pdebugClient,
     INT argc, const CHAR * const argv[]
@@ -19082,6 +19086,7 @@ const CHAR mpsplitopersz[ splitoperMax - splitoperMin ][ 64 ] =
 };
 
 //  ================================================================
+template<>
 VOID CDUMPA<SPLIT>::Dump(
     PDEBUG_CLIENT pdebugClient,
     INT argc, const CHAR * const argv[]
@@ -19136,6 +19141,7 @@ VOID CDUMPA<SPLIT>::Dump(
 
 // SPLITPATH dumping
 //  ================================================================
+template<>
 VOID CDUMPA<SPLITPATH>::Dump(
     PDEBUG_CLIENT pdebugClient,
     INT argc, const CHAR * const argv[]
@@ -19186,6 +19192,7 @@ const CHAR mpmergetypesz[ mergetypeMax - mergetypeMin ][ 32 ] =
 };
 
 //  ================================================================
+template<>
 VOID CDUMPA<MERGE>::Dump(
     PDEBUG_CLIENT pdebugClient,
     INT argc, const CHAR * const argv[]
@@ -19233,6 +19240,7 @@ VOID CDUMPA<MERGE>::Dump(
 
 // MERGEPATH dumping
 //  ================================================================
+template<>
 VOID CDUMPA<MERGEPATH>::Dump(
     PDEBUG_CLIENT pdebugClient,
     INT argc, const CHAR * const argv[]
@@ -19274,6 +19282,7 @@ VOID CDUMPA<MERGEPATH>::Dump(
 
 // DBFILEHDR dumping / "DBFILEHDR::Dump"
 //  ================================================================
+template<>
 VOID CDUMPA<DBFILEHDR>::Dump(
     PDEBUG_CLIENT pdebugClient,
     INT argc, const CHAR * const argv[]
@@ -19387,6 +19396,7 @@ HandleError:
 
 // TrxidStack dumping
 //  ================================================================
+template<>
 VOID CDUMPA<TrxidStack>::Dump(
     PDEBUG_CLIENT pdebugClient,
     INT argc, const CHAR * const argv[]
@@ -19738,6 +19748,7 @@ VOID CApproximateIndex< CKey, CEntry, OffsetOfIC >::Dump(
     (*pcprintf)( FORMAT_VOID( CApproximateIndex, this, m_bt, dwOffset ) );
 }
 
+template<>
 VOID CDUMPA<CDynamicHashTableEDBG>::Dump(
     PDEBUG_CLIENT pdebugClient,
     INT                     argc,
@@ -19767,6 +19778,7 @@ VOID CDUMPA<CDynamicHashTableEDBG>::Dump(
     }
 }
 
+template<>
 VOID CDUMPA<CApproximateIndexEDBG>::Dump(
     PDEBUG_CLIENT pdebugClient,
     INT                     argc,
@@ -19873,6 +19885,7 @@ VOID CLRUKResourceUtilityManager< m_Kmax, CResource, OffsetOfIC, CKey >::Dump(
 
 }
 
+template<>
 VOID CDUMPA<CLRUKResourceUtilityManagerEDBG>::Dump(
     PDEBUG_CLIENT pdebugClient,
     INT                     argc,
@@ -20927,6 +20940,7 @@ VOID DumpOneIOREQ(
     dprintf( FORMAT_UINT( IOREQ, pioreq, m_tickAlloc, dwOffset ) );
 }
 
+template<>
 VOID CDUMPA<IOREQ>::Dump(
     PDEBUG_CLIENT pdebugClient,
     INT argc, const CHAR * const argv[]
