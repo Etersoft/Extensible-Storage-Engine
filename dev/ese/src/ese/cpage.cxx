@@ -1676,7 +1676,7 @@ INLINE INT CPAGE::CbBufferData() const
 }
 
 //  ================================================================
-INLINE INT CPAGE::CbPageData() const
+INLINE_EMIT INT CPAGE::CbPageData() const
 //  ================================================================
 //
 //  Returns the size of the data space of the naturally sized page.
