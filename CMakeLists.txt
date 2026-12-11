@@ -157,6 +157,12 @@ add_compile_definitions(
 # and drop these checks, unless they are told to keep them
 if (CMAKE_CXX_COMPILER_ID STREQUAL "Clang" AND MSVC)
     add_compile_options($<$<COMPILE_LANGUAGE:CXX>:/clang:-fcheck-new>)
+
+    # with the sized deallocation clang-cl calls operator delete( void*, size_t )
+    # of the C runtime, which frees the memory of the OS layer heap with free();
+    # MSVC with /Zc:inline- has the inline operator delete( void* ) of the OS
+    # layer in every object for the runtime to call, clang-cl does not
+    add_compile_options($<$<COMPILE_LANGUAGE:CXX>:/Zc:sizedDealloc->)
 elseif (CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
     add_compile_options($<$<COMPILE_LANGUAGE:CXX>:-fcheck-new>)
 endif()
