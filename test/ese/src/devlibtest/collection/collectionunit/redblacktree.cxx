@@ -6,7 +6,17 @@
 
 using namespace std;
 
-_Rand_urng_from_func _ShuffleRandFunc;
+//  a uniform random bit generator over rand(), like the internal one of the MSVC library
+
+struct CRandUrng
+{
+    typedef unsigned int result_type;
+    static constexpr result_type (min)() { return 0; }
+    static constexpr result_type (max)() { return RAND_MAX; }
+    result_type operator()() { return (result_type)rand(); }
+};
+
+CRandUrng _ShuffleRandFunc;
 
 // node constructor zeroes members and sets the color to red
 CUnitTest( RedBlackTreeINodeConstructor, 0, "" );
