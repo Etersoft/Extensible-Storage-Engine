@@ -87,7 +87,8 @@ public:
         LINE line;
         BBTBuff::GetBBTBuffRoot( m_rgcsr[ 0 ], &line );
         m_pbbtHeader = BBTBuff::PBBTHeader( line );
-        m_bbtBuff.Load( NULL, ifmpNil, &m_rgcsr[ 0 ], CSRHeapArray( m_rgcsr.Subarray( 1 ) ), m_pbbtHeader, latchWrite );
+        CSRHeapArray rgcsrBBT( m_rgcsr.Subarray( 1 ) );
+        m_bbtBuff.Load( NULL, ifmpNil, &m_rgcsr[ 0 ], rgcsrBBT, m_pbbtHeader, latchWrite );
     }
 
     ERR ErrHotpointInsert( int iKeyStep, int cHotpoints, int level = -1 )
