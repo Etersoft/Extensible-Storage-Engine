@@ -13,9 +13,9 @@
 // Either ESE or ESENT.
 
 #ifdef BUILD_ENV_IS_NT
-#define MakeEseEtwSymbolName( name )        (Microsoft_Windows_##name##)
+#define MakeEseEtwSymbolName( name )        (Microsoft_Windows_##name)
 #else
-#define MakeEseEtwSymbolName( name )        (Microsoft_Exchange_##name##)
+#define MakeEseEtwSymbolName( name )        (Microsoft_Exchange_##name)
 #endif
 
 
