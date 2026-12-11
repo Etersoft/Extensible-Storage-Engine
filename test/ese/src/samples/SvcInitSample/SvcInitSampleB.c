@@ -46,7 +46,7 @@
 //  Service X's State and Config variables
 //
 static const WCHAR * const      g_wszDatabaseX = L".\\DirX\\SvcDbX.edb";
-CONN_DB_STATE                   g_dbStateSvcX;
+static CONN_DB_STATE            g_dbStateSvcX;
 static JET_SETSYSPARAM_W        g_rgsspAgreedUponGlobalParametersX[] = {
     //  The global param state now lives in the registry, for coordination with other services 
     //  and install / build / manifest decisions.
@@ -57,7 +57,7 @@ static JET_SETSYSPARAM_W        g_rgsspAgreedUponGlobalParametersX[] = {
 //  Service Y's State and Config variables
 //
 static const WCHAR * const      g_wszDatabaseY = L".\\DirY\\SvcDbY.edb";
-CONN_DB_STATE                   g_dbStateSvcY;
+static CONN_DB_STATE            g_dbStateSvcY;
 static JET_SETSYSPARAM_W            g_rgsspAgreedUponGlobalParametersY[] = {
     //  The global param state now lives in the registry, for coordination with other services 
     //  and install / build / manifest decisions.
@@ -69,7 +69,7 @@ static JET_SETSYSPARAM_W            g_rgsspAgreedUponGlobalParametersY[] = {
 //
 
 static const WCHAR * const      g_wszDatabaseZ = L".\\DirZ\\SvcDbZ.edb";
-CONN_DB_STATE                   g_dbStateSvcZ;
+static CONN_DB_STATE            g_dbStateSvcZ;
 static JET_SETSYSPARAM_W        g_rgsspDisagreeableGlobalParametersZ[] = {
     //  All these params conflict because we aren't setting the JET_paramConfigStoreSpec setting.
     { JET_paramConfiguration,           JET_configDynamicMediumMemory|JET_configMediumDiskFootprint, NULL,  JET_wrnNyi },
