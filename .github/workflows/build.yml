@@ -1,0 +1,80 @@
+name: build
+
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    name: windows ${{ matrix.tree }} ${{ matrix.arch }} ${{ matrix.config }}
+    runs-on: windows-2022
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # this branch
+          - { tree: master, repo: '', ref: '', arch: x64, config: Debug }
+          - { tree: master, repo: '', ref: '', arch: x64, config: Release }
+          # upstream, to tell new failures from the existing ones
+          - { tree: upstream, repo: microsoft/Extensible-Storage-Engine, ref: main, arch: x64, config: Debug }
+          - { tree: upstream, repo: microsoft/Extensible-Storage-Engine, ref: main, arch: x64, config: Release }
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ matrix.repo }}
+          ref: ${{ matrix.ref }}
+
+      - name: Get the CI scripts of this branch
+        if: matrix.ref != ''
+        uses: actions/checkout@v4
+        with:
+          path: ci
+          sparse-checkout: .github
+
+      - name: Set up the Windows SDK tools and Perl
+        shell: pwsh
+        run: |
+          $sdk = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\10.*" -Directory |
+                 Sort-Object Name | Select-Object -Last 1
+          "$($sdk.FullName)\x64" | Out-File -FilePath $env:GITHUB_PATH -Append
+          "C:\Strawberry\perl\bin" | Out-File -FilePath $env:GITHUB_PATH -Append
+          "PERL5LIB=" | Out-File -FilePath $env:GITHUB_ENV -Append
+
+      - name: Configure
+        shell: pwsh
+        # debug information in Release too, for the stacks of the failed tests
+        run: >
+          cmake -B build -G "Visual Studio 17 2022" -A ${{ matrix.arch }} -T host=x64
+          "-DCMAKE_CXX_FLAGS_RELEASE=/O2 /Ob2 /DNDEBUG /Zi"
+          "-DCMAKE_C_FLAGS_RELEASE=/O2 /Ob2 /DNDEBUG /Zi"
+          "-DCMAKE_EXE_LINKER_FLAGS_RELEASE=/DEBUG /OPT:REF /OPT:ICF"
+          "-DCMAKE_SHARED_LINKER_FLAGS_RELEASE=/DEBUG /OPT:REF /OPT:ICF"
+
+      - name: Build
+        shell: pwsh
+        run: cmake --build build --config ${{ matrix.config }} -- /m /nologo /v:minimal
+
+      - name: Run the unit tests
+        shell: pwsh
+        run: ./${{ matrix.ref != '' && 'ci/' || '' }}.github/run-unit-tests.ps1 -BinDir build/bin/${{ matrix.config }} -Arch ${{ matrix.arch }}
+
+      - name: Upload the binaries
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ese-windows-${{ matrix.tree }}-${{ matrix.arch }}-${{ matrix.config }}
+          path: |
+            build/bin/${{ matrix.config }}/*.dll
+            build/bin/${{ matrix.config }}/*.exe
+            build/bin/${{ matrix.config }}/*.log
+          if-no-files-found: warn
+
