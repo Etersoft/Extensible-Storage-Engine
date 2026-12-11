@@ -5051,7 +5051,7 @@ template< class CKey, class CEntry >
 inline typename CTable< CKey, CEntry >::ERR CTable< CKey, CEntry >::
 ErrClone( const CTable& table )
 {
-    CArray< CKeyEntry >::ERR err = CArray< CKeyEntry >::ERR::errSuccess;
+    typename CArray< CKeyEntry >::ERR err = CArray< CKeyEntry >::ERR::errSuccess;
 
     if ( ( err = m_arrayKeyEntry.ErrClone( table.m_arrayKeyEntry ) ) != CArray< CKeyEntry >::ERR::errSuccess )
     {
