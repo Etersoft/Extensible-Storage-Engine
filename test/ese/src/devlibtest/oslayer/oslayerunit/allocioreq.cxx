@@ -11,7 +11,7 @@ enum IOREASONPRIMARY : BYTE
     iorpOSUnitTest
 };
 
-DWORD g_cIOsCompleted = 0;
+volatile LONG g_cIOsCompleted = 0;
 void IOCompletion(
     const ERR                   err,
     IFileAPI* const             pfapi,

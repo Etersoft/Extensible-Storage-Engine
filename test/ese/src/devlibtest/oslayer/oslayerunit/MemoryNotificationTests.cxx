@@ -2,7 +2,7 @@
 // Licensed under the MIT License.
 #include "osunitstd.hxx"
 
-DWORD g_cNotifications = 0;
+volatile LONG g_cNotifications = 0;
 
 void NotificationCallback(
     const DWORD_PTR )
