@@ -1,9 +1,10 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 #include <algorithm>
-using namespace std;
 
 #include "collectionunittest.hxx"
+
+using namespace std;
 
 _Rand_urng_from_func _ShuffleRandFunc;
 
