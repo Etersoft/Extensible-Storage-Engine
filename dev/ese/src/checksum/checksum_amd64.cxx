@@ -784,8 +784,8 @@ Start:
     // assemble final checksum
     //
     const ULONG ecc = p & 0xffe0ffe0 & mask | r & 0x001f001f;
-    const ULONG xor = r2;
-    return MakeChecksumFromECCXORAndPgno( ecc, xor, pgno );
+    const ULONG ulXor = r2;
+    return MakeChecksumFromECCXORAndPgno( ecc, ulXor, pgno );
 }
 
 
@@ -970,8 +970,8 @@ Start:
     // assemble final checksum
     //
     const ULONG ecc = p & 0xffe0ffe0 & mask | r & 0x001f001f;
-    const ULONG xor = r2;
-    return MakeChecksumFromECCXORAndPgno( ecc, xor, pgno );
+    const ULONG ulXor = r2;
+    return MakeChecksumFromECCXORAndPgno( ecc, ulXor, pgno );
 }
 
 
@@ -1309,8 +1309,8 @@ Start:
     // assemble final checksum
     //
     const ULONG ecc = p & 0xfe00fe00 & mask | q & 0x01e001e0 | r & 0x001f001f;
-    const ULONG xor = dw0;
-    return MakeChecksumFromECCXORAndPgno( ecc, xor, pgno );
+    const ULONG ulXor = dw0;
+    return MakeChecksumFromECCXORAndPgno( ecc, ulXor, pgno );
 }
 
 template XECHECKSUM ChecksumNewFormatSSE2<ParityMaskFuncDefault>( const unsigned char * const pb, const ULONG cb, const ULONG pgno, BOOL fHeaderBlock );
