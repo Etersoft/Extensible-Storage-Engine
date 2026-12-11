@@ -123,7 +123,7 @@ VOID CancelTimerStress( PfnTimerTask pfnTask )
     Enforce( g_semStress.CAvail() <= 1 );
 }
 
-#include "NTSecAPI.h" // for NTSTATUS
+#include "ntsecapi.h" // for NTSTATUS
 
 NTSTATUS
 WINAPI
