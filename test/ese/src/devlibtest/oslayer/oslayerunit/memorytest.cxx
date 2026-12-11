@@ -68,6 +68,15 @@ HandleError:
 }
 #endif
 
+//  Writes a byte with its own value.  The compilers drop a store of the value
+//  that was just loaded, and only a fault in a called function is certain to
+//  reach the handler with the synchronous structured exceptions of clang.
+
+__declspec( noinline ) void TouchByte( volatile BYTE* const pb )
+{
+    *pb = *pb;
+}
+
 //  fFalse if writing to at least one byte does not AV (checks most, not all bytes).
 
 bool FAVdWritingToAddressRangeMost( void* pv, DWORD cb )
@@ -93,8 +102,7 @@ bool FAVdWritingToAddressRangeMost( void* pv, DWORD cb )
 
     TRY
     {
-        BYTE* pvByte = (BYTE*)pv + cb - 1;
-        memset( pvByte, *pvByte, 1 );
+        TouchByte( (BYTE*)pv + cb - 1 );
         fAVd = false;
     }
     EXCEPT( efaExecuteHandler )
@@ -114,8 +122,7 @@ bool FNotAVdWritingToAddressRangeAll( void* pv, DWORD cb )
     {
         TRY
         {
-            BYTE* pvByte = (BYTE*)pv + ib;
-            memset( pvByte, *pvByte, 1 );
+            TouchByte( (BYTE*)pv + ib );
         }
         EXCEPT( efaExecuteHandler )
         {
