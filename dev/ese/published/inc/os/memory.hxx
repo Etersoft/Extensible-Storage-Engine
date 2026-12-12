@@ -233,7 +233,7 @@ void* PvOSMemoryHeapAllocAlign_( const size_t cbSize, const size_t cbAlign, __in
 
 //  free the specified chunk of memory back to the process heap
 
-void OSMemoryHeapFree( void* const pv );
+__declspec( nothrow ) void OSMemoryHeapFree( void* const pv );
 void OSMemoryHeapFreeAlign( void* const pv );
 
 // Securely Zero the specified chunk of memory.
