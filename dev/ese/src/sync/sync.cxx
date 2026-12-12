@@ -4148,6 +4148,12 @@ class CPrintF
         CPrintF() {}
         virtual ~CPrintF() {}
 
+        //  the printers are allocated with LocalAlloc(), and the deleting
+        //  destructors must not refer to the global operator delete, which is
+        //  the one of the OS layer or of the C runtime, depending on the program
+
+        void operator delete( void* pv ) { LocalFree( pv ); }
+
     public:
         virtual void __cdecl operator()( const CHAR* szFormat, ... ) = 0;
 };
@@ -4923,6 +4929,11 @@ class CDUMP
 
         virtual ~CDUMP() {}
         virtual VOID Dump( PDEBUG_CLIENT, INT, const CHAR * const [] ) = 0;
+
+        //  the dumpers are static and never deleted, the deleting destructors
+        //  must not refer to the global operator delete, see CPrintF
+
+        void operator delete( void* ) {}
 };
 
 
