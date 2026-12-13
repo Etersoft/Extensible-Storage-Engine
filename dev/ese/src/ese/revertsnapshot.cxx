@@ -3638,7 +3638,7 @@ VOID RBSCleaner::ComputeFirstValidRBSGen()
     WCHAR       wszRBSAbsFilePath[ IFileSystemAPI::cchPathMax ];
     LONG        lRBSGenMax;
     LONG        lRBSGenMin;
-    LOGTIME     tmPrevRBSCreate;
+    LOGTIME     tmPrevRBSCreate = { 0 };
     RBSFILEHDR  rbsfilehdr;
     ERR         err = JET_errSuccess;
 
