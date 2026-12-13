@@ -1,7 +1,8 @@
 # Run the ESE unit test programs found in a build output directory.
 # Each program runs with a time limit, its output goes to <name>.log next to it.
 # The script fails if any program fails or times out. A failed program is run
-# again under cdb, if the Windows SDK has it, to show the stack.
+# again under cdb, if the Windows SDK has it, to show the stack, and the stacks
+# of a program that times out are shown before it is killed.
 
 param(
     [Parameter(Mandatory = $true)][string]$BinDir,
@@ -30,6 +31,12 @@ foreach ($name in $tests) {
     $proc = Start-Process -FilePath $exe -WorkingDirectory $BinDir -NoNewWindow -PassThru `
                           -RedirectStandardOutput $log -RedirectStandardError "$log.err"
     if (-not $proc.WaitForExit($TimeoutMinutes * 60 * 1000)) {
+        if ($cdb) {
+            # show where it hangs: the stacks of all its threads
+            Write-Host "::group::$name stacks"
+            & $cdb -pv -p $proc.Id -lines -y $BinDir -c '~*kn 40; q' 2>&1 | Select-Object -Last 400
+            Write-Host "::endgroup::"
+        }
         $proc.Kill()
         $result = 'timeout'
     } else {
