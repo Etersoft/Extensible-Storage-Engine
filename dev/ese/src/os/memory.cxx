@@ -4051,3 +4051,41 @@ void OSMemorySecureZero( PVOID pv, SIZE_T cnt )
     SecureZeroMemory( pv, cnt );
 }
 
+
+
+//  Global C++ Heap Allocation Operators, see memory.hxx
+
+#if defined( OS_LAYER_USE_NEW_OVERRIDE ) && defined( __clang__ )
+
+#pragma push_macro("new")
+#undef new
+
+void* __cdecl operator new( const size_t cbSize )
+{
+#ifdef MEM_CHECK
+    return g_fMemCheck?
+            PvOSMemoryHeapAlloc_( cbSize, SzNewFile(), UlNewLine() ):
+            PvOSMemoryHeapAlloc__( cbSize );
+#else  //  !MEM_CHECK
+    return PvOSMemoryHeapAlloc( cbSize );
+#endif  //  MEM_CHECK
+}
+
+void __cdecl operator delete( void* const pv )
+{
+    OSMemoryHeapFree( pv );
+}
+
+void* __cdecl operator new[]( size_t size )
+{
+    return operator new( size );
+}
+
+void __cdecl operator delete[]( void* p )
+{
+    operator delete( p );
+}
+
+#pragma pop_macro("new")
+
+#endif  //  OS_LAYER_USE_NEW_OVERRIDE && __clang__

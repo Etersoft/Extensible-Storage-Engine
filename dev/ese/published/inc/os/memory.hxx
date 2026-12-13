@@ -258,7 +258,16 @@ ULONG UlNewLine();
 
 #ifdef OS_LAYER_USE_NEW_OVERRIDE
 
+//  MSVC with /Zc:inline- emits the inline operators below in every object and
+//  the linker takes them for the whole program, so they replace the ones of the
+//  C runtime. clang emits an inline function only where it is not inlined, and
+//  a program would mix the operators of the OS layer with the ones of the C
+//  runtime: with clang they are defined once, in memory.cxx
+
 _Ret_maybenull_ _Post_writable_byte_size_(cbSize)
+#ifdef __clang__
+void* __cdecl operator new( const size_t cbSize );
+#else  //  !__clang__
 INLINE void* __cdecl operator new( const size_t cbSize )
 {
 #ifdef MEM_CHECK
@@ -269,6 +278,7 @@ INLINE void* __cdecl operator new( const size_t cbSize )
     return PvOSMemoryHeapAlloc( cbSize );
 #endif  //  MEM_CHECK
 }
+#endif  //  __clang__
 
 #ifdef MEM_CHECK
 BOOL FOSMemoryNewMemCheck_( __in_z const CHAR* const szFileName, const ULONG ulLine );
@@ -279,6 +289,19 @@ BOOL FOSMemoryNewMemCheck_( __in_z const CHAR* const szFileName, const ULONG ulL
 //
 #define new     ( g_fMemCheck && !FOSMemoryNewMemCheck_( __FILE__, __LINE__ ) ) ? NULL : new
 #endif  //  MEM_CHECK
+
+#ifdef __clang__
+
+void __cdecl operator delete( void* const pv );
+
+#pragma push_macro("new")
+#undef new
+_Ret_maybenull_ _Post_writable_byte_size_(size)
+void* __cdecl operator new[](size_t size);
+void __cdecl operator delete[](void* p);
+#pragma pop_macro("new")
+
+#else  //  !__clang__
 
 INLINE void __cdecl operator delete( void* const pv )
 {
@@ -291,6 +314,8 @@ _Ret_maybenull_ _Post_writable_byte_size_(size)
 inline void* __cdecl operator new[](size_t size) { return operator new(size); }
 inline void __cdecl operator delete[](void* p) { operator delete(p); }
 #pragma pop_macro("new")
+
+#endif  //  __clang__
 
 #endif // OS_LAYER_USE_NEW_OVERRIDE
 
