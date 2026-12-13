@@ -75,26 +75,22 @@ the existing ones, and runs the unit test programs of ESE with
 show the stack. Upstream does not build for Win32 with MSVC, so there is no
 Win32 build.
 
-Known failures of the unit tests with MSVC, all of them on upstream `main`
-too:
+The unit tests pass in Release with MSVC and with clang-cl. In Debug both
+fail the same test, which fails on upstream `main` too:
 
 | Test | Where |
 |------|-------|
-| oslayerunit `OSLayerNewCanTrackAllocLine` | Debug |
-| embeddedunittest `RBSCleanerRBSDisabledWithNoExistingGen` | Debug |
+| oslayerunit `OSLayerNewCanTrackAllocLine` | Debug, MSVC and clang-cl |
 
-The build with clang-cl is newer and still has failures of its own:
+Upstream `main` also fails embeddedunittest
+`RBSCleanerRBSDisabledWithNoExistingGen` in Debug: the snapshot cleaner read
+an uninitialized creation time, fixed here.
 
-| Test | Where |
-|------|-------|
-| oslayerunit `OSLayerNewCanTrackAllocLine` | Debug, as with MSVC |
-| oslayerunit `NormalizationTest` | Release |
-| RESMGREMULATORUNIT, heap corruption | Release |
-| embeddedunittest, does not finish in time | Debug and Release |
-| BookStoreSample, assertion in `ErrCATVerifyMSLocales()` | Debug |
-
-Most of them come from the operators new and delete of the OS layer: they
-are inline functions in `memory.hxx` that replace the global ones, MSVC with
-`/Zc:inline-` emits them in every object and the linker takes them for the
-whole program, while clang inlines them where it can, so a program built
-with clang-cl mixes them with the ones of the C runtime.
+clang optimizes on what the C++ standard leaves undefined where MSVC in
+practice does not, so the clang-cl build found engine bugs that MSVC hides:
+a signed overflow in the resource quota, a sort ID used out of its scope
+when an index is added to the catalog, the uninitialized creation time of
+the snapshot cleaner. The OS layer replaces the operators new and delete,
+and with clang they are defined once, in `memory.cxx`, not inline in
+`memory.hxx`: clang inlines them where it can, so the program mixed them
+with the ones of the C runtime.
