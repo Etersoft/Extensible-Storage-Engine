@@ -229,9 +229,10 @@ INLINE BOOL CQuota::FAcquire()
         //
         const LONG cQuotaFreeAI         = ( cQuotaFree - 1 ) & 0x7FFFFFFF;
 
-        //  compute start value relative to munged end value
+        //  compute start value relative to munged end value (in unsigned
+        //  arithmetic: with no available count it wraps to a negative value)
         //
-        const LONG cQuotaFreeBIExpected = cQuotaFreeAI + 1;
+        const LONG cQuotaFreeBIExpected = (LONG)( (ULONG)cQuotaFreeAI + 1 );
 
         //  validate transaction
         //
