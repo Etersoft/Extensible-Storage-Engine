@@ -2873,10 +2873,9 @@ ERR ErrCATAddTableIndex(
     }
 
     QWORD qwSortVersion = 0;
+    SORTID sortID;
     if( pidb->FLocalizedText() )
     {
-        SORTID sortID;
-
         Call( ErrNORMGetSortVersion( pidb->WszLocaleName(), &qwSortVersion, &sortID ) );
 
         rgdata[iMSO_Version].SetPv( &qwSortVersion );
