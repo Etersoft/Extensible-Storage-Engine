@@ -7,7 +7,6 @@ set(MSVC_ESE_LINK_OPTIONS
     /WX
     /VERSION:"6.0"
     /SECTION:"INIT,d"
-    /NODEFAULTLIB
     /DELAYLOAD:WER.DLL
     /DEBUG:FULL
     /MAP
@@ -32,6 +31,12 @@ if (CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
     list(APPEND MSVC_ESE_LINK_OPTIONS
         /pdbcompress
         /FULLBUILD
+    )
+
+    # Not for clang-cl either: there the C runtime libraries are given as
+    # default libraries, see the top CMakeLists.txt
+    list(APPEND MSVC_ESE_LINK_OPTIONS
+        /NODEFAULTLIB
     )
 endif()
 

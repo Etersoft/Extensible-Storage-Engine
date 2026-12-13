@@ -142,10 +142,20 @@ set(ESE_RELEASE_LIBRARIES
     optimized msvcprt
 )
 
-link_libraries(
-    ${ESE_DEBUG_LIBRARIES}
-    ${ESE_RELEASE_LIBRARIES}
-)
+if (CMAKE_CXX_COMPILER_ID STREQUAL "Clang" AND MSVC)
+    # With clang the operators new and delete of the OS layer are defined once,
+    # in its library (see memory.hxx).  The linker takes them from the first
+    # library that has them, and the C runtime has them too, so it is searched
+    # last, as default libraries
+    foreach (lib ucrt vcruntime msvcrt msvcprt)
+        add_link_options("/DEFAULTLIB:${lib}$<$<CONFIG:Debug>:d>.lib")
+    endforeach ()
+else ()
+    link_libraries(
+        ${ESE_DEBUG_LIBRARIES}
+        ${ESE_RELEASE_LIBRARIES}
+    )
+endif ()
 
 #  Global ESE project defines
 add_compile_definitions(
