@@ -29,6 +29,14 @@ LOCAL_BROKEN INT CdataNDIPrefixAndKeydataflagsToDataflags(
 //      Helpers
 //
 
+//  Reads a byte in a function of its own: clang catches with __except only the
+//  faults in the functions called from the guarded code, and drops an unused
+//  read in place
+NOINLINE BYTE ByteNDITestRead( const volatile BYTE * const pb )
+{
+    return *pb;
+}
+
 inline BYTE ByteRandNoFF()
 {
     return (BYTE) rand() % 255;
@@ -150,24 +158,24 @@ JETUNITTEST ( Node, TestTestPageAvsAboveAndBelow )
     BOOL fExcepted = fFalse;
 
     BYTE * pbPage = (BYTE*)cpageSmall.PvBuffer();
-    fExcepted = fFalse;  __try {  cAccum += pbPage[ -1 ];               } __except( efaExecuteHandler ){ fExcepted = fTrue; }  CHECK( fExcepted );    // under read AV
-    fExcepted = fFalse;  __try {  cAccum += pbPage[ 0 ];                } __except( efaExecuteHandler ){ fExcepted = fTrue; }  CHECK( !fExcepted );
-    fExcepted = fFalse;  __try {  cAccum += pbPage[ cbSmallPage - 1 ];  } __except( efaExecuteHandler ){ fExcepted = fTrue; }  CHECK( !fExcepted );
-    fExcepted = fFalse;  __try {  cAccum += pbPage[ cbSmallPage ];      } __except( efaExecuteHandler ){ fExcepted = fTrue; }  CHECK( fExcepted );    // over read AV
+    fExcepted = fFalse;  __try {  cAccum += ByteNDITestRead( &pbPage[ -1 ] );               } __except( efaExecuteHandler ){ fExcepted = fTrue; }  CHECK( fExcepted );    // under read AV
+    fExcepted = fFalse;  __try {  cAccum += ByteNDITestRead( &pbPage[ 0 ] );                } __except( efaExecuteHandler ){ fExcepted = fTrue; }  CHECK( !fExcepted );
+    fExcepted = fFalse;  __try {  cAccum += ByteNDITestRead( &pbPage[ cbSmallPage - 1 ] );  } __except( efaExecuteHandler ){ fExcepted = fTrue; }  CHECK( !fExcepted );
+    fExcepted = fFalse;  __try {  cAccum += ByteNDITestRead( &pbPage[ cbSmallPage ] );      } __except( efaExecuteHandler ){ fExcepted = fTrue; }  CHECK( fExcepted );    // over read AV
 
     // check way over and under - test page guarantees 64 KB of no-go zone.
-    fExcepted = fFalse;  __try {  cAccum += pbPage[ -32 * 1024 ];               } __except( efaExecuteHandler ){ fExcepted = fTrue; }  CHECK( fExcepted );    // way under read AV
-    fExcepted = fFalse;  __try {  cAccum += pbPage[ cbSmallPage + 32 * 1024 ];  } __except( efaExecuteHandler ){ fExcepted = fTrue; }  CHECK( fExcepted );    // way over read AV
+    fExcepted = fFalse;  __try {  cAccum += ByteNDITestRead( &pbPage[ -32 * 1024 ] );               } __except( efaExecuteHandler ){ fExcepted = fTrue; }  CHECK( fExcepted );    // way under read AV
+    fExcepted = fFalse;  __try {  cAccum += ByteNDITestRead( &pbPage[ cbSmallPage + 32 * 1024 ] );  } __except( efaExecuteHandler ){ fExcepted = fTrue; }  CHECK( fExcepted );    // way over read AV
 
     pbPage = (BYTE*)cpageLarge.PvBuffer();
-    fExcepted = fFalse;  __try {  cAccum += pbPage[ -1 ];               } __except( efaExecuteHandler ){ fExcepted = fTrue; }  CHECK( fExcepted );    // under read AV
-    fExcepted = fFalse;  __try {  cAccum += pbPage[ 0 ];                } __except( efaExecuteHandler ){ fExcepted = fTrue; }  CHECK( !fExcepted );
-    fExcepted = fFalse;  __try {  cAccum += pbPage[ cbLargePage - 1 ];  } __except( efaExecuteHandler ){ fExcepted = fTrue; }  CHECK( !fExcepted );
-    fExcepted = fFalse;  __try {  cAccum += pbPage[ cbLargePage ];      } __except( efaExecuteHandler ){ fExcepted = fTrue; }  CHECK( fExcepted );    // over read AV
+    fExcepted = fFalse;  __try {  cAccum += ByteNDITestRead( &pbPage[ -1 ] );               } __except( efaExecuteHandler ){ fExcepted = fTrue; }  CHECK( fExcepted );    // under read AV
+    fExcepted = fFalse;  __try {  cAccum += ByteNDITestRead( &pbPage[ 0 ] );                } __except( efaExecuteHandler ){ fExcepted = fTrue; }  CHECK( !fExcepted );
+    fExcepted = fFalse;  __try {  cAccum += ByteNDITestRead( &pbPage[ cbLargePage - 1 ] );  } __except( efaExecuteHandler ){ fExcepted = fTrue; }  CHECK( !fExcepted );
+    fExcepted = fFalse;  __try {  cAccum += ByteNDITestRead( &pbPage[ cbLargePage ] );      } __except( efaExecuteHandler ){ fExcepted = fTrue; }  CHECK( fExcepted );    // over read AV
 
     // check way over and under - test page guarantees 64 KB of no-go zone.
-    fExcepted = fFalse;  __try {  cAccum += pbPage[ -32 * 1024 ];               } __except( efaExecuteHandler ){ fExcepted = fTrue; }  CHECK( fExcepted );    // way under read AV
-    fExcepted = fFalse;  __try {  cAccum += pbPage[ cbLargePage + 32 * 1024 ];  } __except( efaExecuteHandler ){ fExcepted = fTrue; }  CHECK( fExcepted );    // way over read AV
+    fExcepted = fFalse;  __try {  cAccum += ByteNDITestRead( &pbPage[ -32 * 1024 ] );               } __except( efaExecuteHandler ){ fExcepted = fTrue; }  CHECK( fExcepted );    // way under read AV
+    fExcepted = fFalse;  __try {  cAccum += ByteNDITestRead( &pbPage[ cbLargePage + 32 * 1024 ] );  } __except( efaExecuteHandler ){ fExcepted = fTrue; }  CHECK( fExcepted );    // way over read AV
 
 // I do not know this is safe, but I think it is.  I think it is because we're not letting any exceptions go, and we're not 
 // creating any objects within the try clauses.
