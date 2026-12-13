@@ -1,4 +1,5 @@
-# Run the ESE unit test programs found in a build output directory.
+# Run the ESE unit test programs found in a build output directory, all of them
+# or the ones given with -Tests.
 # Each program runs with a time limit, its output goes to <name>.log next to it.
 # The script fails if any program fails or times out. A failed program is run
 # again under cdb, if the Windows SDK has it, to show the stack, and the stacks
@@ -7,20 +8,19 @@
 param(
     [Parameter(Mandatory = $true)][string]$BinDir,
     [string]$Arch = 'x64',
-    [int]$TimeoutMinutes = 30
-)
-
-$tests = @(
-    'SYNCUNIT', 'COLLECTIONUNIT', 'STATUNIT', 'oslayerunit', 'CcLayerUnit',
-    'IterQueryUnit', 'RESMGRUNIT', 'RESMGREMULATORUNIT', 'embeddedunittest',
-    'BookStoreSample'
+    [int]$TimeoutMinutes = 30,
+    [string[]]$Tests = @(
+        'SYNCUNIT', 'COLLECTIONUNIT', 'STATUNIT', 'oslayerunit', 'CcLayerUnit',
+        'IterQueryUnit', 'RESMGRUNIT', 'RESMGREMULATORUNIT', 'embeddedunittest',
+        'BookStoreSample'
+    )
 )
 
 $BinDir = (Resolve-Path $BinDir).Path
 $failed = @()
 $cdb = "${env:ProgramFiles(x86)}\Windows Kits\10\Debuggers\$(if ($Arch -eq 'Win32') { 'x86' } else { 'x64' })\cdb.exe"
 if (-not (Test-Path $cdb)) { $cdb = $null }
-foreach ($name in $tests) {
+foreach ($name in $Tests) {
     $exe = Join-Path $BinDir "$name.exe"
     if (-not (Test-Path $exe)) {
         Write-Host "::warning::$name.exe was not built"
