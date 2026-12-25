@@ -445,7 +445,7 @@ LOCAL VOID FLDNormalizeBinarySegment(
 }
 
 
-INLINE VOID FLDNormalizeFixedSegment(
+INLINE_EMIT VOID FLDNormalizeFixedSegment(
     const BYTE          *pbField,
     const ULONG         cbField,
     BYTE                *rgbSeg,

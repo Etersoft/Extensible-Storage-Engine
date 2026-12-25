@@ -1625,6 +1625,9 @@ INLINE VOID CPAGE::GetPtr_( INT itag, LINE * pline, _Out_opt_ ERR * perrNoEnforc
     }
 }
 
+template VOID CPAGE::GetPtr_< pgnbcChecked >( INT itag, LINE * pline, _Out_opt_ ERR * perrNoEnforce ) const;
+template VOID CPAGE::GetPtr_< pgnbcNoChecks >( INT itag, LINE * pline, _Out_opt_ ERR * perrNoEnforce ) const;
+
 
 //  ================================================================
 INLINE INT CPAGE::CbDataTotal_( const DATA * rgdata, INT cdata ) const

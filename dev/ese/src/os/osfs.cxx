@@ -3044,7 +3044,7 @@ INLINE OSDiskMappingMode GetDiskMappingMode()
     return g_diskMode;
 }
 
-INLINE void SetDiskMappingMode( const OSDiskMappingMode diskMode )
+INLINE_EMIT void SetDiskMappingMode( const OSDiskMappingMode diskMode )
 {
     g_diskMode = diskMode;
 }

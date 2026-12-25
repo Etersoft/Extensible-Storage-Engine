@@ -7,6 +7,10 @@
 #define dbidMax     dbidMax_YOU_MIGHT_THINK_YOU_WANT_DBIDMAX_BUT_YOU_COULD_BE_WRONG
 
 
+const ULONG CKVPStore::p_ulInternalMajorVersion;
+const ULONG CKVPStore::p_ulInternalMinorVersion;
+const ULONG CKVPStore::p_ulInternalUpdateVersion;
+
 //  ================================================================
 //  .Schema Versions
 //  ================================================================

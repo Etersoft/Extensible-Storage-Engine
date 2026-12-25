@@ -4,7 +4,7 @@
 #include "std.hxx"
 
 
-INLINE ERR ErrRECIGetRecord(
+INLINE_EMIT ERR ErrRECIGetRecord(
     FUCB    *pfucb,
     DATA    **ppdataRec,
     BOOL    fUseCopyBuffer )
@@ -1564,7 +1564,7 @@ HandleError:
 
 
 //  ================================================================
-INLINE ERR ErrRECAdjustEscrowedColumn(
+INLINE_EMIT ERR ErrRECAdjustEscrowedColumn(
     FUCB *          pfucb,
     const COLUMNID  columnid,
     const FIELD&    fieldFixed,
