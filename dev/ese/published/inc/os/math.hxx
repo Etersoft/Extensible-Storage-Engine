@@ -5,6 +5,7 @@
 #define _OS_MATH_HXX_INCLUDED
 
 #include <intrin.h>
+#include "ccintrin.hxx"
 
 //  Pseudo-Function math
 
@@ -30,7 +31,7 @@ constexpr inline bool FPowerOf2( T x )
 inline ULONG Log2( ULONG x )
 {
     ULONG log2;
-    BYTE ret = _BitScanReverse( &log2, x );
+    BYTE ret = OSBitScanReverse( &log2, x );
     return ret > 0 ? log2 : -1; // log( 0 ) is undefined, represented by -1
 }
 
@@ -38,7 +39,7 @@ inline ULONG Log2( ULONG x )
 inline ULONG Log2( unsigned __int64 x )
 {
     ULONG log2;
-    BYTE ret = _BitScanReverse64( ( OS_WIN_ULONG * )&log2, x );
+    BYTE ret = OSBitScanReverse64( ( OS_WIN_ULONG * )&log2, x );
     return ret > 0 ? log2 : -1; // log( 0 ) is undefined, represented by -1
 }
 
@@ -72,7 +73,7 @@ inline USHORT UsBits( const DWORD dw )
 inline ULONG Log2OfPowerOf2( ULONG x )
 {
     ULONG index;
-    _BitScanForward( &index, x );
+    OSBitScanForward( &index, x );
     return index;
 }
 

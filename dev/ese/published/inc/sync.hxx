@@ -21,7 +21,7 @@
 #define SYNC_VALIDATE_IRKSEM_USAGE  //  always validate IRKSEM (CReferencedKernelSemaphore) usage in DEBUG
 #endif
 
-#ifdef _MSC_VER
+#ifdef _WIN32
 #include <intrin.h>
 #endif
 
@@ -35,7 +35,7 @@
 
 //  calling convention
 
-#ifdef _MSC_VER
+#ifdef _WIN32
 #define OSSYNCAPI __stdcall
 #else
 #define OSSYNCAPI
@@ -137,58 +137,7 @@ inline void OSSyncPause() {};
 //
 //         if you would like to know why, please talk to SOMEONE
 
-#ifdef _MSC_VER
-
-extern "C" {
-#ifdef _M_IX86
-#else  //  !_M_IX86
-    void* __cdecl _InterlockedExchangePointer( void* volatile *Target, void* Value );
-    void* __cdecl _InterlockedCompareExchangePointer( void* volatile *_Destination, void* _Exchange, void* _Comparand );
-
-    #pragma intrinsic( _InterlockedExchangePointer )
-    #pragma intrinsic( _InterlockedCompareExchangePointer )
-#endif  //  _M_IX86
-} // extern "C"
-
-#else // !_MSC_VER
-
-//  Details:
-//      http://gcc.gnu.org/onlinedocs/gcc-4.1.2/gcc/Atomic-Builtins.html
-//      But there is another set here:
-//          http://gcc.gnu.org/wiki/Atomic/GCCMM/LIbrary
-//      that I didn't use, that maybe we should've.
-
-LONG __cdecl _InterlockedExchange( LONG volatile * _Target, LONG _Value )
-{
-    return __sync_lock_test_and_set( _Target, _Value );
-}
-
-inline void* __cdecl _InterlockedExchangePointer( void* volatile *Target, void* Value )
-{
-    return __sync_lock_test_and_set( Target, Value );
-}
-
-inline LONG _InterlockedCompareExchange( LONG volatile * _Destination, LONG _Exchange, LONG _Comparand )
-{
-    return __sync_val_compare_and_swap( _Destination, _Comparand, _Exchange );
-}
-
-inline LONG64 _InterlockedCompareExchange64( LONG64 volatile * _Destination, LONG64 _Exchange, LONG64 _Comparand )
-{
-    return __sync_val_compare_and_swap( _Destination, _Comparand, _Exchange );
-}
-
-inline void* __cdecl _InterlockedCompareExchangePointer( void* volatile *_Destination, void* _Exchange, void* _Comparand )
-{
-    return __sync_val_compare_and_swap( _Destination, _Comparand, _Exchange );
-}
-
-inline LONG __cdecl _InterlockedExchangeAdd( LONG volatile * _Addend, LONG _Value )
-{
-    return __sync_fetch_and_add( _Addend, _Value );
-}
-
-#endif // _MSC_VER
+#include "ccintrin.hxx"
 
 
 //================================================================
@@ -348,7 +297,7 @@ inline LONG AtomicExchange( LONG* const plTarget, const LONG lValue )
 {
     OSSYNCAssert( IsAtomicallyModifiable( plTarget ) );
 
-    return _InterlockedExchange( ( OS_WIN_LONG * )plTarget, lValue );
+    return OSInterlockedExchange( ( OS_WIN_LONG * )plTarget, lValue );
 }
 
 //  atomically sets the target to the specified value, returning the target's
@@ -363,7 +312,7 @@ inline void* AtomicExchangePointer( void** const ppvTarget, const void* const pv
     //
     return (void *)(DWORD_PTR)AtomicExchange( (LONG* const)ppvTarget, (const LONG)(LONG_PTR)pvValue );
 #else  //  !_WIN64
-    return _InterlockedExchangePointer( ppvTarget, (void*)pvValue );
+    return OSInterlockedExchangePointer( ppvTarget, (void*)pvValue );
 #endif  //  _M_IX86
 }
 
@@ -374,7 +323,7 @@ inline __int64 AtomicExchange( _Inout_ volatile __int64 * const pi64Target, cons
     OSSYNCAssert( IsAtomicallyModifiablePointer( (void *const *)pi64Target ) );
     __int64 i64Initial = AtomicRead( (__int64 * const)pi64Target );
 
-    // We would use _InterlockedExchange64(), but it is not available on x86 ... so this
+    // We would use OSInterlockedExchange64(), but it is not available on x86 ... so this
     //  accomplishes the same thing.
     OSSYNC_FOREVER
     {
@@ -447,11 +396,11 @@ inline LONG AtomicExchangeAdd( LONG * const plTarget, const LONG lValue )
     //  compare exchange always writes and returns the same value
     if ( __builtin_constant_p( lValue ) && lValue == 0 )
     {
-        return _InterlockedCompareExchange( ( OS_WIN_LONG * )plTarget, 0, 0 );
+        return OSInterlockedCompareExchange( ( OS_WIN_LONG * )plTarget, 0, 0 );
     }
 #endif
 
-    return _InterlockedExchangeAdd( ( OS_WIN_LONG * )plTarget, lValue );
+    return OSInterlockedExchangeAdd( ( OS_WIN_LONG * )plTarget, lValue );
 }
 
 //  atomically adds the specified value to the target, returning the target's
@@ -461,7 +410,7 @@ inline SHORT AtomicExchangeAdd( SHORT * const psTarget, const SHORT sValue )
 {
     OSSYNCAssert( IsAtomicallyModifiable( psTarget ) );
 
-    return _InterlockedExchangeAdd16( psTarget, sValue );
+    return OSInterlockedExchangeAdd16( psTarget, sValue );
 }
 
 //  atomically compares the current value of the target with the specified
@@ -474,7 +423,7 @@ inline LONG AtomicCompareExchange( LONG * const plTarget, const LONG lInitial, c
 {
     OSSYNCAssert( IsAtomicallyModifiable( plTarget ) );
 
-    return _InterlockedCompareExchange( ( OS_WIN_LONG * )plTarget, lFinal, lInitial );
+    return OSInterlockedCompareExchange( ( OS_WIN_LONG * )plTarget, lFinal, lInitial );
 }
 
 inline ULONG AtomicCompareExchange( ULONG * const pulTarget, const ULONG ulInitial, const ULONG ulFinal )
@@ -491,7 +440,7 @@ inline SHORT AtomicCompareExchange( SHORT * const psTarget, const SHORT sInitial
 {
     OSSYNCAssert( IsAtomicallyModifiable( psTarget ) );
 
-    return _InterlockedCompareExchange16( psTarget, sFinal, sInitial );
+    return OSInterlockedCompareExchange16( psTarget, sFinal, sInitial );
 }
 
 inline void* AtomicCompareExchangePointer( void** const ppvTarget, const void* const pvInitial, const void* const pvFinal )
@@ -503,7 +452,7 @@ inline void* AtomicCompareExchangePointer( void** const ppvTarget, const void* c
     //
     return (void *)(DWORD_PTR)AtomicCompareExchange( (LONG* const)ppvTarget, (const LONG)(LONG_PTR)pvInitial, (const LONG)(LONG_PTR)pvFinal );
 #else  //  !_WIN64
-    return _InterlockedCompareExchangePointer( ppvTarget, const_cast< void* >( pvFinal ), const_cast< void* >( pvInitial ) );
+    return OSInterlockedCompareExchangePointer( ppvTarget, const_cast< void* >( pvFinal ), const_cast< void* >( pvInitial ) );
 #endif  //  _WIN64
 }
 
@@ -511,7 +460,7 @@ inline __int64 AtomicCompareExchange( _Inout_ volatile __int64 * const pi64Targe
 {
     OSSYNCAssert( IsAtomicallyModifiablePointer( (void *const *)pi64Target ) );
 
-    return _InterlockedCompareExchange64( pi64Target, i64Final, i64Initial );
+    return OSInterlockedCompareExchange64( pi64Target, i64Final, i64Initial );
 }
 
 // atomically add a new node into a single link list

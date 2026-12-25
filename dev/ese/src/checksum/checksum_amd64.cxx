@@ -56,14 +56,7 @@ inline void CachePrefetch( const void * const p )
 //  ================================================================
 {
 #ifdef _M_IX86 
-    _asm
-    {
-        mov eax,p
-
-        _emit 0x0f  // PrefetchNTA
-        _emit 0x18
-        _emit 0x00
-    }
+    _mm_prefetch( (const char *)p, _MM_HINT_NTA );
 #endif
 }
 
