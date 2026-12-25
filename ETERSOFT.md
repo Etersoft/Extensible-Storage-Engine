@@ -4,9 +4,9 @@ This is `microsoft/Extensible-Storage-Engine` brought up to date. Upstream has
 been idle for years and its open pull requests stay unmerged, so this fork:
 
 - takes the open upstream pull requests in;
-- fixes the engine sources to build with current compilers: MSVC 2022 and
-  clang for Windows targets (x86 and x64), with the stricter C++ checks that
-  clang applies;
+- fixes the engine sources to build with current compilers: MSVC 2022, clang
+  and GCC (MinGW-w64) for Windows targets (x86 and x64), with the stricter
+  C++ checks that clang and GCC apply, see "Compilers" below;
 - fixes the bugs found on the way.
 
 Upstream `main` is still followed: `master` is upstream `main` with the pull
@@ -46,6 +46,27 @@ runner):
 
 The bound on the time alone gives about the same. A context that always left
 the count to the waiters was fair but fell to 1–5k with 5 threads and more.
+
+## Compilers
+
+| Compiler | Targets | How it is built |
+|----------|---------|-----------------|
+| MSVC 2022 | x64 | CMake, on every push |
+| clang-cl | x64 | CMake, on every push |
+| clang and `winegcc` | x86, x64 | clang compiles the sources, `winegcc` links the library, against the Wine headers |
+| GCC 14 (MinGW-w64) and `winegcc` | x86, x64 | GCC compiles the sources, `winegcc` links the library, against the Wine headers |
+
+The CMake files do not support GCC for Windows yet, and the sources do not
+build with the headers of MinGW-w64 yet.
+
+The GCC build targets Wine. It implements `__try` and `__except` with
+`__TRY` and `__EXCEPT_CTX` from `wine/exception.h` and links with
+`winecrt0`. On x64 the handler relies on Wine's support for the exception
+chain in the TEB. See `dev/ese/published/inc/os/gccexcept.hxx` for the
+limitations of the guarded block.
+
+GCC rejects jumps past the initialization of a local variable. We use
+blocks to keep the target labels outside the scope of these variables.
 
 ## Building and testing
 
