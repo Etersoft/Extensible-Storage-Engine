@@ -13,6 +13,10 @@ template< class I >
 class TPassThroughCache
     :   public TPassThroughCacheBase<I>
 {
+    private:
+
+        using CRequest = typename TPassThroughCacheBase<I>::CRequest;
+
     public:
 
         ~TPassThroughCache()
@@ -137,12 +141,12 @@ ERR TPassThroughCache<I>::ErrFlush( _In_ const VolumeId     volumeid,
 
     //  get the cached file
 
-    Call( ErrGetCachedFile( volumeid, fileid, fileserial, fFalse, &pcfte ) );
+    Call( this->ErrGetCachedFile( volumeid, fileid, fileserial, fFalse, &pcfte ) );
 
     //  trivial implementation:  nothing to do
 
 HandleError:
-    ReleaseCachedFile( &pcfte );
+    this->ReleaseCachedFile( &pcfte );
     return err;
 }
 
@@ -158,12 +162,12 @@ ERR TPassThroughCache<I>::ErrDestage(   _In_        const VolumeId              
 
     //  get the cached file
 
-    Call( ErrGetCachedFile( volumeid, fileid, fileserial, fFalse, &pcfte ) );
+    Call( this->ErrGetCachedFile( volumeid, fileid, fileserial, fFalse, &pcfte ) );
 
     //  trivial implementation:  nothing to do
 
 HandleError:
-    ReleaseCachedFile( &pcfte );
+    this->ReleaseCachedFile( &pcfte );
     return err;
 }
 
@@ -190,7 +194,7 @@ ERR TPassThroughCache<I>::ErrInvalidate(    _In_ const VolumeId     volumeid,
 
     //  get the cached file
 
-    Call( ErrGetCachedFile( volumeid, fileid, fileserial, fFalse, &pcfte ) );
+    Call( this->ErrGetCachedFile( volumeid, fileid, fileserial, fFalse, &pcfte ) );
 
     //  ignore empty requests
 
@@ -244,7 +248,7 @@ ERR TPassThroughCache<I>::ErrInvalidate(    _In_ const VolumeId     volumeid,
 
 HandleError:
     OSMemoryPageFree( rgbZero );
-    ReleaseCachedFile( &pcfte );
+    this->ReleaseCachedFile( &pcfte );
     return err;
 }
 
@@ -275,12 +279,12 @@ ERR TPassThroughCache<I>::ErrRead(  _In_                    const TraceContext& 
 
     if ( fAsync )
     {
-        Call( ErrGetThreadLocalStorage( &pctls ) );
+        Call( this->ErrGetThreadLocalStorage( &pctls ) );
     }
 
     //  get the cached file
 
-    Call( ErrGetCachedFile( volumeid, fileid, fileserial, fFalse, &pcfte ) );
+    Call( this->ErrGetCachedFile( volumeid, fileid, fileserial, fFalse, &pcfte ) );
 
     //  compute the offsets protected from overwrite
 
@@ -289,7 +293,7 @@ ERR TPassThroughCache<I>::ErrRead(  _In_                    const TraceContext& 
 
     //  if this request is not aligned to cached file blocks then fail
 
-    Call( ErrValidateOffsets( pcfte, ibOffset, cbData ) );
+    Call( this->ErrValidateOffsets( pcfte, ibOffset, cbData ) );
 
     //  the pass through cache doesn't support arbitrary pinning
 
@@ -316,7 +320,7 @@ ERR TPassThroughCache<I>::ErrRead(  _In_                    const TraceContext& 
 
     //  telemetry
 
-    ReportMiss( prequest->Pcfte(), ibOffset, cbData, fTrue, cp != cpDontCache );
+    this->ReportMiss( prequest->Pcfte(), ibOffset, cbData, fTrue, cp != cpDontCache );
 
     //  if this read is accessing the data displaced by the header then redirect that portion of the IO to the
     //  displaced data
@@ -359,7 +363,7 @@ ERR TPassThroughCache<I>::ErrRead(  _In_                    const TraceContext& 
 
 HandleError:
     err = CRequest::ErrRelease( &prequest, err );
-    ReleaseCachedFile( &pcfte );
+    this->ReleaseCachedFile( &pcfte );
     CCacheThreadLocalStorageBase::Release( &pctls );
     return err;
 }
@@ -391,12 +395,12 @@ ERR TPassThroughCache<I>::ErrWrite( _In_                    const TraceContext& 
 
     if ( fAsync )
     {
-        Call( ErrGetThreadLocalStorage( &pctls ) );
+        Call( this->ErrGetThreadLocalStorage( &pctls ) );
     }
 
     //  get the cached file
 
-    Call( ErrGetCachedFile( volumeid, fileid, fileserial, fFalse, &pcfte ) );
+    Call( this->ErrGetCachedFile( volumeid, fileid, fileserial, fFalse, &pcfte ) );
 
     //  compute the offsets protected from overwrite
 
@@ -405,7 +409,7 @@ ERR TPassThroughCache<I>::ErrWrite( _In_                    const TraceContext& 
 
     //  if this request is not aligned to cached file blocks then fail
 
-    Call( ErrValidateOffsets( pcfte, ibOffset, cbData ) );
+    Call( this->ErrValidateOffsets( pcfte, ibOffset, cbData ) );
 
     //  the pass through cache doesn't support arbitrary pinning
 
@@ -432,9 +436,9 @@ ERR TPassThroughCache<I>::ErrWrite( _In_                    const TraceContext& 
 
     //  telemetry
   
-    ReportMiss( prequest->Pcfte(), ibOffset, cbData, fFalse, cp != cpDontCache );
-    ReportUpdate( prequest->Pcfte(), ibOffset, cbData );
-    ReportWrite( prequest->Pcfte(), ibOffset, cbData, fTrue );
+    this->ReportMiss( prequest->Pcfte(), ibOffset, cbData, fFalse, cp != cpDontCache );
+    this->ReportUpdate( prequest->Pcfte(), ibOffset, cbData );
+    this->ReportWrite( prequest->Pcfte(), ibOffset, cbData, fTrue );
 
     //  if the write is accessing the data displaced by the header then redirect that portion of the IO to the
     //  displaced data
@@ -479,7 +483,7 @@ ERR TPassThroughCache<I>::ErrWrite( _In_                    const TraceContext& 
 
 HandleError:
     err = CRequest::ErrRelease( &prequest, err );
-    ReleaseCachedFile( &pcfte );
+    this->ReleaseCachedFile( &pcfte );
     CCacheThreadLocalStorageBase::Release( &pctls );
     return err;
 }
@@ -495,16 +499,16 @@ inline ERR TPassThroughCache<I>::ErrIssue(  _In_ const VolumeId     volumeid,
 
     //  get our thread local storage
 
-    Call( ErrGetThreadLocalStorage( &pctls ) );
+    Call( this->ErrGetThreadLocalStorage( &pctls ) );
 
     //  get the cached file
 
-    Call( ErrGetCachedFile( volumeid, fileid, fileserial, fFalse, &pcfte ) );
+    Call( this->ErrGetCachedFile( volumeid, fileid, fileserial, fFalse, &pcfte ) );
 
     //  trivial implementation:  nothing to do
 
 HandleError:
-    ReleaseCachedFile( &pcfte );
+    this->ReleaseCachedFile( &pcfte );
     CCacheThreadLocalStorageBase::Release( &pctls );
     return err;
 }

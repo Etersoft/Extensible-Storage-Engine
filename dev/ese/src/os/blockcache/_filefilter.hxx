@@ -1924,7 +1924,7 @@ class TFileFilter  //  ff
         {
             ERR                         err                 = JET_errSuccess;
             ULONG_PTR                   ulDiskId            = 0;
-            CThrottleContext::CWaiter   waiter;
+            typename CThrottleContext::CWaiter  waiter;
             BOOL                        fThrottleAcquired   = fFalse;
             BOOL                        fCombined           = fFalse;
 
@@ -1933,7 +1933,7 @@ class TFileFilter  //  ff
 
             //  try to acquire a throttle count for the disk backing this file
 
-            Call( ErrDiskId( &ulDiskId ) );
+            Call( this->ErrDiskId( &ulDiskId ) );
 
             Call( ErrThrottleCheck( m_pfsconfig, 
                                     ulDiskId, 
@@ -2010,7 +2010,7 @@ class TFileFilter  //  ff
                 return fFalse;
             }
 
-            CallS( ErrDiskId( &ulDiskId ) );
+            CallS( this->ErrDiskId( &ulDiskId ) );
 
             return FThrottleRelease( m_pfsconfig, ulDiskId, fAsync, fRead, grbitQOS, &fThrottleReleaser );
         }
@@ -2523,7 +2523,7 @@ ERR TFileFilter<I>::ErrRename(  _In_z_  const WCHAR* const  wszPathDest,
                             wszPathDest, 
                             OSFormatBoolean( fOverwriteExisting ) ) );
 
-    return m_pfsf->ErrFileRename( m_piInner, wszPathDest, fOverwriteExisting );
+    return m_pfsf->ErrFileRename( this->m_piInner, wszPathDest, fOverwriteExisting );
 }
 
 template< class I >
@@ -2740,7 +2740,7 @@ HandleError:
             err >= JET_errSuccess ? OSFormatBoolean( FUtilZeroed( pbData, cbData ) ) : "err",
             err >= JET_errSuccess ? OSFormatBoolean( CCachedFileHeader::FValid( m_pfsconfig, pbData, cbData ) ) : "err",
             iom ) );
-    return HandleReservedIOREQ( tc, 
+    return this->HandleReservedIOREQ( tc, 
                                 ibOffset, 
                                 cbData, 
                                 pbData,
@@ -3191,7 +3191,7 @@ ERR TFileFilter<I>::ErrAttach( _In_ const COffsets& offsetsFirstWrite )
 
     //  we do not currently support caching files opened for write through
 
-    if ( ( Fmf() & fmfStorageWriteBack ) == 0 )
+    if ( ( this->Fmf() & IFileAPI::fmfStorageWriteBack ) == 0 )
     {
         Error( JET_errSuccess );
     }
@@ -3385,7 +3385,7 @@ ERR TFileFilter<I>::ErrGetConfiguredCache()
 
     //  get the caching configuration for this file
 
-    Call( ErrPath( wszAbsPathCachedFile ) );
+    Call( this->ErrPath( wszAbsPathCachedFile ) );
     Call( m_pfident->ErrGetFileKeyPath( wszAbsPathCachedFile, wszKeyPathCachedFile ) );
     Call( m_pfsconfig->ErrGetBlockCacheConfiguration( &pbcconfig ) );
 
@@ -3426,7 +3426,7 @@ ERR TFileFilter<I>::ErrCacheOpenFailure(    _In_ const char* const              
     WCHAR           wszErrorToReturn[ 64 ]                          = { 0 };
     const WCHAR*    rgpwsz[]                                        = { wszCachingFile, wszFunction, wszErrorFromCall, wszErrorToReturn };
 
-    CallS( ErrPath( wszCachingFile ) );
+    CallS( this->ErrPath( wszCachingFile ) );
     OSStrCbFormatW( wszFunction, sizeof( wszFunction ), L"%hs", szFunction );
     OSStrCbFormatW( wszErrorFromCall, sizeof( wszErrorFromCall ), L"%i (0x%08x)", errFromCall, errFromCall );
     OSStrCbFormatW( wszErrorToReturn, sizeof( wszErrorToReturn ), L"%i (0x%08x)", errToReturn, errToReturn );
@@ -3938,7 +3938,7 @@ ERR TFileFilter<I>::ErrCacheRead(   _In_                    const TraceContext& 
     }
 
 HandleError:
-    err = HandleReservedIOREQ(  tc,
+    err = this->HandleReservedIOREQ(  tc,
                                 ibOffset, 
                                 cbData, 
                                 pbData,
@@ -4041,7 +4041,7 @@ ERR TFileFilter<I>::ErrCacheMiss(   _In_                    const TraceContext& 
     }
 
 HandleError:
-    err = HandleReservedIOREQ(  tc, 
+    err = this->HandleReservedIOREQ(  tc, 
                                 ibOffset, 
                                 cbData, 
                                 pbData,
@@ -4162,7 +4162,7 @@ ERR TFileFilter<I>::ErrCacheWrite(  _In_                    const TraceContext& 
 
         //  if the file is configured for write back then remember to flush the cache later
 
-        if ( ( Fmf() & fmfStorageWriteBack ) != 0 )
+        if ( ( this->Fmf() & IFileAPI::fmfStorageWriteBack ) != 0 )
         {
             AtomicIncrement( (LONG*)&m_cCacheWriteForFlush );
         }
@@ -4330,7 +4330,7 @@ template< class I >
 typename TFileFilter<I>::CThreadLocalStorageRepository::CStaticThreadLocalStorage TFileFilter<I>::CThreadLocalStorageRepository::s_tls;
 
 template< class I >
-typename CReaderWriterLock TFileFilter<I>::CThrottleContextRepository::s_rwlThrottleContexts( CLockBasicInfo( CSyncBasicInfo( "TFileFilter<I>::CThrottleContextRepository::s_rwlThrottleContexts" ), rankThrottleContexts, 0 ) );
+CReaderWriterLock TFileFilter<I>::CThrottleContextRepository::s_rwlThrottleContexts( CLockBasicInfo( CSyncBasicInfo( "TFileFilter<I>::CThrottleContextRepository::s_rwlThrottleContexts" ), rankThrottleContexts, 0 ) );
 
 template< class I >
 typename TFileFilter<I>::CThrottleContextRepository::CThrottleContextList TFileFilter<I>::CThrottleContextRepository::s_ilThrottleContexts;

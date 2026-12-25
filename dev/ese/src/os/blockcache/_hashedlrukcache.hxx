@@ -1162,7 +1162,7 @@ class THashedLRUKCache
 
                     //  invalidate the slots
 
-                    Call( ErrVisitSlots() );
+                    Call( this->ErrVisitSlots() );
 
                 HandleError:
                     return err;
@@ -2089,7 +2089,7 @@ class THashedLRUKCache
 
                     //  perform any evictions required to ensure we have enough available space
 
-                    Call( ErrVisitSlots() );
+                    Call( this->ErrVisitSlots() );
 
                     //  perform any write backs required to produce available space
 
@@ -2587,7 +2587,7 @@ class THashedLRUKCache
 
                         ~CIORangeLock()
                         {
-                            CHashedLRUKCachedFileTableEntry<I>* pcfteT = Pcfte();
+                            CHashedLRUKCachedFileTableEntry<I>* pcfteT = this->Pcfte();
                             m_pc->ReleaseCachedFile( &pcfteT );
                         }
 
@@ -5351,14 +5351,14 @@ template< class I >
 ERR THashedLRUKCache<I>::ErrCreate()
 {
     ERR                     err                         = JET_errSuccess;
-    const QWORD             cbCachingFileMaxConfigured  = Pcconfig()->CbMaximumSize();
+    const QWORD             cbCachingFileMaxConfigured  = this->Pcconfig()->CbMaximumSize();
     const QWORD             cbCachingFileMax            = rounddn( cbCachingFileMaxConfigured, cbCachedBlock );
     const QWORD             cbCachingFilePerChunk       = CCachedBlockChunk::Ccbl() * cbCachedBlock;
-    const QWORD             cbCachingFilePerSlab        = max( cbCachingFilePerChunk, roundup( Pcconfig()->CbCachingFilePerSlab(), cbCachingFilePerChunk ) );
+    const QWORD             cbCachingFilePerSlab        = max( cbCachingFilePerChunk, roundup( this->Pcconfig()->CbCachingFilePerSlab(), cbCachingFilePerChunk ) );
     const QWORD             cbChunkPerSlab              = cbCachingFilePerSlab / cbCachingFilePerChunk * sizeof( CCachedBlockChunk );
-    const QWORD             cbCachedFilePerSlab         = max( cbCachedBlock, roundup( Pcconfig()->CbCachedFilePerSlab(), cbCachedBlock ) );
-    const QWORD             cbJournalSegmentMax         = max( 16 * cbCachedBlock, rounddn( Pcconfig()->CbJournalSegmentsMaximumSize(), cbCachedBlock ) );
-    const QWORD             cbJournalClusterMax         = max( cbCachingFilePerSlab, roundup( Pcconfig()->CbJournalClustersMaximumSize(), cbCachingFilePerSlab ) );
+    const QWORD             cbCachedFilePerSlab         = max( cbCachedBlock, roundup( this->Pcconfig()->CbCachedFilePerSlab(), cbCachedBlock ) );
+    const QWORD             cbJournalSegmentMax         = max( 16 * cbCachedBlock, rounddn( this->Pcconfig()->CbJournalSegmentsMaximumSize(), cbCachedBlock ) );
+    const QWORD             cbJournalClusterMax         = max( cbCachingFilePerSlab, roundup( this->Pcconfig()->CbJournalClustersMaximumSize(), cbCachingFilePerSlab ) );
     QWORD                   cbCachingFile               = 0;
     QWORD                   ibCachingFileHeader         = 0;
     DWORD                   cbCachingFileHeader         = 0;
@@ -5398,7 +5398,7 @@ ERR THashedLRUKCache<I>::ErrCreate()
     if ( cbCachingFile > cbCachingFileMax )
     {
         //  not enough storage was granted to create the cache
-        Error( ErrBlockCacheInternalError( "HashedLRUKCacheTooSmall1" ) );
+        Error( this->ErrBlockCacheInternalError( "HashedLRUKCacheTooSmall1" ) );
     }
 
     //  compute the offset range of the CHashedLRUKCacheHeader
@@ -5410,7 +5410,7 @@ ERR THashedLRUKCache<I>::ErrCreate()
     if ( cbCachingFile > cbCachingFileMax )
     {
         //  not enough storage was granted to create the cache
-        Error( ErrBlockCacheInternalError( "HashedLRUKCacheTooSmall2" ) );
+        Error( this->ErrBlockCacheInternalError( "HashedLRUKCacheTooSmall2" ) );
     }
 
     //  compute the offset range of the CJournalSegmentHeader Array backing the journal
@@ -5422,7 +5422,7 @@ ERR THashedLRUKCache<I>::ErrCreate()
     if ( cbCachingFile > cbCachingFileMax )
     {
         //  not enough storage was granted to create the cache
-        Error( ErrBlockCacheInternalError( "HashedLRUKCacheTooSmall3" ) );
+        Error( this->ErrBlockCacheInternalError( "HashedLRUKCacheTooSmall3" ) );
     }
 
     //  compute the offset range of the CCachedBlockChunk array backing the slabs
@@ -5436,7 +5436,7 @@ ERR THashedLRUKCache<I>::ErrCreate()
     if ( cbCachingFile > cbCachingFileMax )
     {
         //  not enough storage was granted to create the cache
-        Error( ErrBlockCacheInternalError( "HashedLRUKCacheTooSmall4" ) );
+        Error( this->ErrBlockCacheInternalError( "HashedLRUKCacheTooSmall4" ) );
     }
 
     //  compute the offset range of the write counts protecting the CCachedBlockChunk array from lost writes
@@ -5450,7 +5450,7 @@ ERR THashedLRUKCache<I>::ErrCreate()
     if ( cbCachingFile > cbCachingFileMax )
     {
         //  not enough storage was granted to create the cache
-        Error( ErrBlockCacheInternalError( "HashedLRUKCacheTooSmall5" ) );
+        Error( this->ErrBlockCacheInternalError( "HashedLRUKCacheTooSmall5" ) );
     }
 
     //  compute the offset range of the clusters
@@ -5462,7 +5462,7 @@ ERR THashedLRUKCache<I>::ErrCreate()
     if ( cbCachingFile > cbCachingFileMax )
     {
         //  not enough storage was granted to create the cache
-        Error( ErrBlockCacheInternalError( "HashedLRUKCacheTooSmall6" ) );
+        Error( this->ErrBlockCacheInternalError( "HashedLRUKCacheTooSmall6" ) );
     }
 
     //  compute the number of slabs used for the hash vs journal
@@ -5475,13 +5475,13 @@ ERR THashedLRUKCache<I>::ErrCreate()
     if ( cSlabHash == 0 || cSlabHash > cSlab )
     {
         //  not enough storage was granted to create the cache
-        Error( ErrBlockCacheInternalError( "HashedLRUKCacheTooSmall7" ) );
+        Error( this->ErrBlockCacheInternalError( "HashedLRUKCacheTooSmall7" ) );
     }
 
     if ( cSlabJournal == 0 || cSlabJournal > cSlab )
     {
         //  not enough storage was granted to create the cache
-        Error( ErrBlockCacheInternalError( "HashedLRUKCacheTooSmall8" ) );
+        Error( this->ErrBlockCacheInternalError( "HashedLRUKCacheTooSmall8" ) );
     }
 
     //  compute the offset ranges for the hash and journal chunks and clusters
@@ -5500,7 +5500,7 @@ ERR THashedLRUKCache<I>::ErrCreate()
 
     if ( ibChunkJournal + cbChunkJournal > ibChunk + cbChunk )
     {
-        Error( ErrBlockCacheInternalError( "HashedLRUKCacheChunkAllocation" ) );
+        Error( this->ErrBlockCacheInternalError( "HashedLRUKCacheChunkAllocation" ) );
     }
 
     //  set the caching file size
@@ -5604,7 +5604,7 @@ BOOL THashedLRUKCache<I>::FEnabled()
 
     //  if the cache maximum size has changed significantly then it doesn't match
 
-    const QWORD cbMaxExpected   = Pcconfig()->CbMaximumSize();
+    const QWORD cbMaxExpected   = this->Pcconfig()->CbMaximumSize();
     const QWORD cbMaxActual     = m_pch->CbMaxConfigured();
     const QWORD dcbMin          = 1 * cbMaxActual / 1000;
 
@@ -5719,7 +5719,7 @@ ERR THashedLRUKCache<I>::ErrFlush(  _In_ const VolumeId     volumeid,
 
     //  get the cached file
 
-    Call( ErrGetCachedFile( volumeid, fileid, fileserial, fFalse, &pcfte ) );
+    Call( this->ErrGetCachedFile( volumeid, fileid, fileserial, fFalse, &pcfte ) );
 
     OSTrace(    JET_tracetagBlockCacheOperations,
                 OSFormat(   "C=%s F=%s Flush Start",
@@ -5738,7 +5738,7 @@ HandleError:
                                 OSFormatFileId( this ),
                                 OSFormatFileId( pcfte->Pff() ) ) );
     }
-    ReleaseCachedFile( &pcfte );
+    this->ReleaseCachedFile( &pcfte );
     return err;
 }
 
@@ -5749,7 +5749,7 @@ ERR THashedLRUKCache<I>::ErrDestage(    _In_        const VolumeId              
                                         _In_opt_    const ICache::PfnDestageStatus  pfnDestageStatus,
                                         _In_opt_    const DWORD_PTR                 keyDestageStatus )
 {
-    using CIORangeLock = CHashedLRUKCachedFileTableEntry<I>::CIORangeLock;
+    using CIORangeLock = typename CHashedLRUKCachedFileTableEntry<I>::CIORangeLock;
 
     ERR                                                             err                 = JET_errSuccess;
     CHashedLRUKCachedFileTableEntry<I>*                             pcfte               = NULL;
@@ -5764,14 +5764,14 @@ ERR THashedLRUKCache<I>::ErrDestage(    _In_        const VolumeId              
     ICachedBlockSlab*                                               pcbs                = NULL;
     CInvasiveList<CWriteBack, CWriteBack::OffsetOfILE>              ilWriteBack;
     CIORangeLock*                                                   piorl               = NULL;
-    const QWORD                                                     cIOMax              = Pcconfig()->CIOMaxOutstandingDestage();
-    const QWORD                                                     cbIOMax             = min(  Pcconfig()->CbIOMaxOutstandingDestage(),
+    const QWORD                                                     cIOMax              = this->Pcconfig()->CIOMaxOutstandingDestage();
+    const QWORD                                                     cbIOMax             = min(  this->Pcconfig()->CbIOMaxOutstandingDestage(),
                                                                                                 m_pch->CbCachingFilePerSlab() / 2 );
     CCountedInvasiveList<CIORangeLock, CIORangeLock::OffsetOfILE>   ilIORangeLock;
 
     //  get the cached file
 
-    Call( ErrGetCachedFile( volumeid, fileid, fileserial, fFalse, &pcfte ) );
+    Call( this->ErrGetCachedFile( volumeid, fileid, fileserial, fFalse, &pcfte ) );
 
     OSTrace(    JET_tracetagBlockCacheOperations,
                 OSFormat(   "C=%s F=%s Destage Start",
@@ -5971,7 +5971,7 @@ HandleError:
                                 OSFormatFileId( pcfte->Pff() ),
                                 err ) );
     }
-    ReleaseCachedFile( &pcfte );
+    this->ReleaseCachedFile( &pcfte );
     return err;
 }
 
@@ -6001,7 +6001,7 @@ ERR THashedLRUKCache<I>::ErrInvalidate( _In_ const VolumeId     volumeid,
 
     //  get the cached file
 
-    Call( ErrGetCachedFile( volumeid, fileid, fileserial, fFalse, &pcfte ) );
+    Call( this->ErrGetCachedFile( volumeid, fileid, fileserial, fFalse, &pcfte ) );
 
     OSTrace(    JET_tracetagBlockCacheOperations,
                 OSFormat(   "C=%s F=%s Invalidate ib=%llu cb=%llu Start",
@@ -6147,7 +6147,7 @@ HandleError:
                                 ibOffset,
                                 cbData ) );
     }
-    ReleaseCachedFile( &pcfte );
+    this->ReleaseCachedFile( &pcfte );
     delete pbmSlab;
     delete[] rgbSlabBitmap;
     Assert( !FAnyOpenSlab() );
@@ -6182,11 +6182,11 @@ ERR THashedLRUKCache<I>::ErrRead(   _In_                    const TraceContext& 
 
     //  get the cached file
 
-    Call( ErrGetCachedFile( volumeid, fileid, fileserial, fFalse, &pcfte ) );
+    Call( this->ErrGetCachedFile( volumeid, fileid, fileserial, fFalse, &pcfte ) );
 
     //  if this request is not aligned to cached file blocks then fail
 
-    Call( ErrValidateOffsets( pcfte, ibOffset, cbData ) );
+    Call( this->ErrValidateOffsets( pcfte, ibOffset, cbData ) );
 
     //  setup our request context
 
@@ -6217,7 +6217,7 @@ ERR THashedLRUKCache<I>::ErrRead(   _In_                    const TraceContext& 
 
 HandleError:
     err = CRequest::ErrRelease( &prequest, err );
-    ReleaseCachedFile( &pcfte );
+    this->ReleaseCachedFile( &pcfte );
     CHashedLRUKCacheThreadLocalStorage<I>::Release( &pctls );
     Assert( !FAnyOpenSlab() );
     return err;
@@ -6251,11 +6251,11 @@ ERR THashedLRUKCache<I>::ErrWrite(  _In_                    const TraceContext& 
 
     //  get the cached file
 
-    Call( ErrGetCachedFile( volumeid, fileid, fileserial, fFalse, &pcfte ) );
+    Call( this->ErrGetCachedFile( volumeid, fileid, fileserial, fFalse, &pcfte ) );
 
     //  if this request is not aligned to cached file blocks then fail
 
-    Call( ErrValidateOffsets( pcfte, ibOffset, cbData ) );
+    Call( this->ErrValidateOffsets( pcfte, ibOffset, cbData ) );
 
     //  setup our request context
 
@@ -6286,7 +6286,7 @@ ERR THashedLRUKCache<I>::ErrWrite(  _In_                    const TraceContext& 
 
 HandleError:
     err = CRequest::ErrRelease( &prequest, err );
-    ReleaseCachedFile( &pcfte );
+    this->ReleaseCachedFile( &pcfte );
     CHashedLRUKCacheThreadLocalStorage<I>::Release( &pctls );
     Assert( !FAnyOpenSlab() );
     return err;
@@ -6539,7 +6539,7 @@ ERR THashedLRUKCache<I>::ErrDumpJournalEntry( _In_ const CQueuedJournalEntry* co
                                     pcbu->FSlotUpdated() ? 'U' : '_',
                                     pcbu->FClusterReference() ? 'R' : '_',
                                     fEvictBeforeImage ? 'E' : '_' );
-                    CCachedBlockSlot::Dump( *pcbu, pcprintf, Pfident() );
+                    CCachedBlockSlot::Dump( *pcbu, pcprintf, this->Pfident() );
                 }
             }
             break;
@@ -6723,7 +6723,7 @@ ERR THashedLRUKCache<I>::ErrInit()
 
     //  read the header
 
-    Call( CHashedLRUKCacheHeader::ErrLoad( Pfsconfig(), PffCaching(), sizeof( CCacheHeader ), &m_pch ) );
+    Call( CHashedLRUKCacheHeader::ErrLoad( this->Pfsconfig(), PffCaching(), sizeof( CCacheHeader ), &m_pch ) );
 
     //  init the cached block presence filter
 
@@ -6820,7 +6820,7 @@ ERR THashedLRUKCache<I>::ErrMountJournal( _In_ CHashedLRUKCacheHeader* const pch
 {
     ERR                             err             = JET_errSuccess;
     IJournalSegmentManager*         pjsm            = NULL;
-    const size_t                    cbJournalCache  = (size_t)Pcconfig()->CbJournalSegmentsMaximumCacheSize();
+    const size_t                    cbJournalCache  = (size_t)this->Pcconfig()->CbJournalSegmentsMaximumCacheSize();
     IJournal*                       pj              = NULL;
 
     *ppj = NULL;
@@ -7195,7 +7195,7 @@ ERR THashedLRUKCache<I>::ErrRedoJournalEntry( _In_ const CQueuedJournalEntry* co
             break;
 
         default:
-            Error( ErrBlockCacheInternalError( "HashedLRUKCacheUnknownJournalEntry" ) );
+            Error( this->ErrBlockCacheInternalError( "HashedLRUKCacheUnknownJournalEntry" ) );
     }
 
 HandleError:
@@ -7719,12 +7719,12 @@ template<class I>
 void THashedLRUKCache<I>::PerformOpportunisticSlabWriteBacks()
 {
     ERR                     err                     = JET_errSuccess;
-    const size_t            cbSlabCacheMax          = (size_t)( Pcconfig()->CbSlabMaximumCacheSize() );
+    const size_t            cbSlabCacheMax          = (size_t)( this->Pcconfig()->CbSlabMaximumCacheSize() );
     const size_t            cbSlab                  = (size_t)CbChunkPerSlab();
     const size_t            cSlabCacheMax           = cbSlabCacheMax / cbSlab;
     JournalPosition         jposAppend              = jposInvalid;
     const QWORD             cbJournalTotal          = m_pch->CbJournal();
-    const double            pctJournalUsedMax       = max( 0, min( 100, Pcconfig()->PctJournalSegmentsInUse() ) );
+    const double            pctJournalUsedMax       = max( 0, min( 100, this->Pcconfig()->PctJournalSegmentsInUse() ) );
     JournalPosition         jposReplayTarget        = jposInvalid;
     BOOL                    fListLocked             = fFalse;
     size_t                  cSlabWriteBack          = 0;
@@ -7861,7 +7861,7 @@ ERR THashedLRUKCache<I>::ErrVerifyTruncate( _In_ const JournalPosition jposRepla
 
     if ( jposReplay > m_jposRedo )
     {
-        Error( ErrBlockCacheInternalError( "HashedLRUKCacheTruncateRedo" ) );
+        Error( this->ErrBlockCacheInternalError( "HashedLRUKCacheTruncateRedo" ) );
     }
 
     //  it is illegal to delete journal entries corresponding to dirty slabs because that could prevent us from writing
@@ -7876,7 +7876,7 @@ ERR THashedLRUKCache<I>::ErrVerifyTruncate( _In_ const JournalPosition jposRepla
     {
         if ( jposReplay > pswb->JposMin() )
         {
-            Error( ErrBlockCacheInternalError( "HashedLRUKCacheTruncateWAL" ) );
+            Error( this->ErrBlockCacheInternalError( "HashedLRUKCacheTruncateWAL" ) );
         }
     }
 
@@ -7888,7 +7888,7 @@ ERR THashedLRUKCache<I>::ErrVerifyTruncate( _In_ const JournalPosition jposRepla
 
     if ( jposReplay > (JournalPosition)AtomicRead( (QWORD*)&m_jposReplayWriteCounts ) )
     {
-        Error( ErrBlockCacheInternalError( "HashedLRUKCacheTruncateWriteCounts" ) );
+        Error( this->ErrBlockCacheInternalError( "HashedLRUKCacheTruncateWriteCounts" ) );
     }
 
     //  it is illegal to advance the replay pointer past the durable for write back pointer because that could prevent
@@ -7898,7 +7898,7 @@ ERR THashedLRUKCache<I>::ErrVerifyTruncate( _In_ const JournalPosition jposRepla
 
     if ( jposReplay > jposDurableForWriteBack )
     {
-        Error( ErrBlockCacheInternalError( "HashedLRUKCacheTruncateDurable" ) );
+        Error( this->ErrBlockCacheInternalError( "HashedLRUKCacheTruncateDurable" ) );
     }
 
 HandleError:
@@ -7953,7 +7953,7 @@ ERR THashedLRUKCache<I>::ErrFlushAllState(  _In_ const JournalPosition  jposDura
 
             if ( pswb->JposEndLast() > jposDurableForWriteBack )
             {
-                Error( ErrBlockCacheInternalError( "HashedLRUKCacheFlushAllStateNotDurable" ) );
+                Error( this->ErrBlockCacheInternalError( "HashedLRUKCacheFlushAllStateNotDurable" ) );
             }
 
             //  collect the slab for write back
@@ -7976,7 +7976,7 @@ ERR THashedLRUKCache<I>::ErrFlushAllState(  _In_ const JournalPosition  jposDura
 
     if ( !m_ilSlabsToWriteBackByJposMin.FEmpty() )
     {
-        Error( ErrBlockCacheInternalError( "HashedLRUKCacheFlushAllStateIncomplete" ) );
+        Error( this->ErrBlockCacheInternalError( "HashedLRUKCacheFlushAllStateIncomplete" ) );
     }
 
     //  save our write counts
@@ -8454,7 +8454,7 @@ BOOL THashedLRUKCache<I>::FCombinable( _In_ CRequest* const prequestIOA, _In_ CR
 
     //  IOs that are too large cannot be combined
 
-    const QWORD cbMaxSize = prequestIOA->FRead() ? Pfsconfig()->CbMaxReadSize() : Pfsconfig()->CbMaxWriteSize();
+    const QWORD cbMaxSize = prequestIOA->FRead() ? this->Pfsconfig()->CbMaxReadSize() : this->Pfsconfig()->CbMaxWriteSize();
 
     if ( offsetsIOA.Cb() + offsetsIOB.Cb() > cbMaxSize )
     {
@@ -8962,7 +8962,7 @@ void THashedLRUKCache<I>::RequestFinalizeIO( _In_ CRequest* const prequestIO )
             prequest;
             prequest = prequestIO->IlRequestsByIO().Next( prequest ) )
     {
-        CRequest::CTraceContextScope tcScope( prequest );
+        typename CRequest::CTraceContextScope tcScope( prequest );
 
         //  only finalize requests that haven't already failed.  for example, you wouldn't want to cache the result of
         //  a failed read
@@ -9018,7 +9018,7 @@ void THashedLRUKCache<I>::RequestIO(    _In_    CRequest* const prequestIO,
             prequest;
             prequest = prequestIO->IlRequestsByIO().Next( prequest ) )
     {
-        CRequest::CTraceContextScope tcScope( prequest );
+        typename CRequest::CTraceContextScope tcScope( prequest );
 
         //  request based on IO type
 
@@ -9313,13 +9313,13 @@ ERR THashedLRUKCache<I>::ErrUnexpectedDataReadFailure(  _In_ CHashedLRUKCachedFi
     CallS( pcfte->Pff()->ErrPath( wszCachedFilePath ) );
 
     OSTraceSuspendGC();
-    BlockCacheNotableEvent( OSFormat(   "UnexpectedDataReadFailure:%hs:%i:%i", 
+    this->BlockCacheNotableEvent( OSFormat(   "UnexpectedDataReadFailure:%hs:%i:%i", 
                                         szFunction, 
                                         errFromCall, 
                                         errToReturn ) );
     OSTraceResumeGC();
 
-    OSFileIIOReportError(   Pfsconfig(),
+    OSFileIIOReportError(   this->Pfsconfig(),
                             wszCachedFilePath,
                             fFalse,
                             ibOffset,
@@ -9394,7 +9394,7 @@ void THashedLRUKCache<I>::RequestWrite( _In_        CRequest* const             
 
             if ( fChangedSlab && ibCachedBlock % min( m_pch->CbCachedFilePerSlab(), prequest->Pcfte()->CbBlockSize() ) )
             {
-                BlockCacheNotableEvent( "TornWriteOpportunity" );
+                this->BlockCacheNotableEvent( "TornWriteOpportunity" );
             }
 
             cbClean = fChangedSlab ? 0 : cbClean;
@@ -9446,7 +9446,7 @@ void THashedLRUKCache<I>::RequestWrite( _In_        CRequest* const             
                         !pcbsHash->FUpdated() &&
                         ibCachedBlock % min( m_pch->CbCachedFilePerSlab(), prequest->Pcfte()->CbBlockSize() ) != 0 )
                 {
-                    BlockCacheNotableEvent( "TornWriteOpportunity2" );
+                    this->BlockCacheNotableEvent( "TornWriteOpportunity2" );
                 }
 
                 //  try to get a slot to write this cluster
@@ -9454,7 +9454,7 @@ void THashedLRUKCache<I>::RequestWrite( _In_        CRequest* const             
                 Call( pcbsHash->ErrGetSlotForWrite( cbid, cbCachedBlock, pbCachedBlock, &slot ) );
                 if ( !slot.FValid() )
                 {
-                    Error( ErrBlockCacheInternalError( "HashedLRUKCacheRequestWriteNoSlotAvailable" ) );
+                    Error( this->ErrBlockCacheInternalError( "HashedLRUKCacheRequestWriteNoSlotAvailable" ) );
                 }
 
                 //  if the caching policy requires that this cached block never be written back then modify the slot to
@@ -9612,13 +9612,13 @@ ERR THashedLRUKCache<I>::ErrCleanSlab(  _In_        CRequest* const             
 
         if ( fRead )
         {
-            BlockCacheNotableEvent( "CleanSlabForRead" );
+            this->BlockCacheNotableEvent( "CleanSlabForRead" );
             Error( ErrERRCheck( JET_errFileIOFail ) );
         }
 
         //  we have experienced a fatal error trying to cache a write
 
-        Error( ErrBlockCacheInternalError( "CleanSlabForWrite" ) );
+        Error( this->ErrBlockCacheInternalError( "CleanSlabForWrite" ) );
     }
 
 HandleError:
@@ -9778,7 +9778,7 @@ ERR THashedLRUKCache<I>::ErrGetSlabInternal(    _In_    const QWORD             
     }
     else
     {
-        Error( ErrBlockCacheInternalError( "HashedLRUKCacheUnknownSlabType" ) );
+        Error( this->ErrBlockCacheInternalError( "HashedLRUKCacheUnknownSlabType" ) );
     }
 
     //  register as a waiter for the slab
@@ -9852,7 +9852,7 @@ ERR THashedLRUKCache<I>::ErrUnexpectedMetadataReadFailure(  _In_ const char* con
                                                             _In_ const ERR          errToReturn )
 {
     OSTraceSuspendGC();
-    BlockCacheNotableEvent( OSFormat(   "UnexpectedMetadataReadFailure:%hs:%i:%i", 
+    this->BlockCacheNotableEvent( OSFormat(   "UnexpectedMetadataReadFailure:%hs:%i:%i", 
                                         szFunction, 
                                         errFromCall, 
                                         errToReturn ) );
@@ -10023,7 +10023,7 @@ ERR THashedLRUKCache<I>::ErrSuspendBlockedThreadsFromStateAccess()
 
     //  walk all thread local storage
 
-    VisitThreadLocalStorage( (typename THashedLRUKCacheBase<I>::PfnVisitTls)FSuspendBlockedThreadFromStateAccess_, DWORD_PTR( this ) );
+    this->VisitThreadLocalStorage( (typename THashedLRUKCacheBase<I>::PfnVisitTls)FSuspendBlockedThreadFromStateAccess_, DWORD_PTR( this ) );
 
     //  sync with error state from enumeration
 

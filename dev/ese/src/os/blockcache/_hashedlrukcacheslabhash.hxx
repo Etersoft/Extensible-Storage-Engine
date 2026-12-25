@@ -60,7 +60,7 @@ class CCachedBlockSlabTableEntry //  ste
 
             private:
 
-                typename CInvasiveList<CContext, OffsetOfILE>::CElement m_ile;
+                CInvasiveList<CContext, OffsetOfILE>::CElement m_ile;
                 CSemaphore                                              m_sem;
         };
 

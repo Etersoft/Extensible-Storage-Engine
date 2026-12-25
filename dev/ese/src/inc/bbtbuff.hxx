@@ -1079,8 +1079,8 @@ void BBTBuff::CopyMergeAndDelNodes_(
     _Out_ int*      pcNodesMerged,
     _Out_ int*      pcNodesDel )
 {
-    using TMergeNode    = std::iterator_traits<TMergeIt>::value_type;
-    using TDelItValue   = std::iterator_traits<TDelIt>::value_type;
+    using TMergeNode    = typename std::iterator_traits<TMergeIt>::value_type;
+    using TDelItValue   = typename std::iterator_traits<TDelIt>::value_type;
     enum NodeSource { nsInvalid = 0, nsLocal, nsMerge };
     static_assert( std::is_same<TDelItValue, SkipListLink>::value == true, "TDelIt must return SkipListLink" );
 

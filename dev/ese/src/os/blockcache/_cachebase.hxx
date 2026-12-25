@@ -572,7 +572,7 @@ ERR TCacheBase<I, CFTE, CTLS>::ErrGetPhysicalId(    _Out_                   Volu
 {
     *pvolumeid = m_pch->Volumeid();
     *pfileid = m_pch->Fileid();
-    UtilMemCpy( rgbUniqueId, m_pch->RgbUniqueId(), cbGuid );
+    UtilMemCpy( rgbUniqueId, m_pch->RgbUniqueId(), I::cbGuid );
 
     return JET_errSuccess;
 }
@@ -1055,7 +1055,7 @@ VOID TCacheBase<I, CFTE, CTLS>::ExternalCloseCachedFile(    _In_    const Volume
     CCachedFileHash::ERR    errCachedFileHash           = CCachedFileHash::ERR::errSuccess;
     CFTE*                   pcfteExisting               = NULL;
     BOOL                    fDeleteCachedFileTableEntry = fFalse;
-    CFTE::CWaiter           waiter;
+    typename CFTE::CWaiter           waiter;
 
     if ( FCachedFileTableIsInit() )
     {

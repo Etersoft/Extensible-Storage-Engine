@@ -513,8 +513,8 @@ class PERFInstanceLiveTotal : public PERFInstance<TData, fHashPerProc>
             //  we could have called into the base class to do the work but on very busy servers
             //  very hot codepaths can benefit from not doing an extra method call.
             //
-            IncData( iInstance, lValue );
-            IncData( perfinstGlobal, lValue );
+            this->IncData( iInstance, lValue );
+            this->IncData( perfinstGlobal, lValue );
         }
 
         VOID Max( INT iInstance, const TData lValue )
@@ -531,7 +531,7 @@ class PERFInstanceLiveTotal : public PERFInstance<TData, fHashPerProc>
             //  we could have called into the base class to do the work but on very busy servers
             //  very hot codepaths can benefit from not doing an extra method call.
             //
-            TData* const pPerfCounter = (TData*)GetDataBuffer( iInstance );
+            TData* const pPerfCounter = (TData*)this->GetDataBuffer( iInstance );
             if ( *pPerfCounter < lValue )
             {
                 *pPerfCounter = lValue;
@@ -539,7 +539,7 @@ class PERFInstanceLiveTotal : public PERFInstance<TData, fHashPerProc>
 
             Assert( iInstance != perfinstGlobal ); // Double-setting global instance.
 
-            TData* const pPerfCounterTotal = (TData*)GetDataBuffer( perfinstGlobal );
+            TData* const pPerfCounterTotal = (TData*)this->GetDataBuffer( perfinstGlobal );
             if ( *pPerfCounterTotal < lValue )
             {
                 *pPerfCounterTotal = lValue;

@@ -79,8 +79,8 @@ class CSlabWriteBack  //  swb
 
     private:
 
-        typename CCountedInvasiveList<CSlabWriteBack, OffsetOfILEJposMin>::CElement m_ileJposMin;
-        typename CCountedInvasiveList<CSlabWriteBack, OffsetOfILESave>::CElement    m_ileSave;
+        CCountedInvasiveList<CSlabWriteBack, OffsetOfILEJposMin>::CElement m_ileJposMin;
+        CCountedInvasiveList<CSlabWriteBack, OffsetOfILESave>::CElement    m_ileSave;
         const QWORD                                                                 m_ibSlab;
         JournalPosition                                                             m_jposMin;
         JournalPosition                                                             m_jposLast;

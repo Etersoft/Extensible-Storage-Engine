@@ -67,7 +67,7 @@ class CCacheThreadLocalStorageBase  //  ctls
 
     private:
 
-        typename CInvasiveList<CCacheThreadLocalStorageBase, OffsetOfILE>::CElement m_ile;
+        CInvasiveList<CCacheThreadLocalStorageBase, OffsetOfILE>::CElement m_ile;
         const CacheThreadId                                                         m_ctid;
         volatile int                                                                m_cref;
 };

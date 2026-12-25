@@ -563,9 +563,9 @@ class TCachedBlockSlab  //  cbs
                                                 m_cbData,
                                                 m_pbData,
                                                 qosIONormal,
-                                                m_pfnClusterRead ? IOComplete_ : NULL,
+                                                m_pfnClusterRead ? CRequest::IOComplete_ : NULL,
                                                 DWORD_PTR( this ),
-                                                m_pfnClusterRead || m_pfnClusterHandoff ? IOHandoff_ : NULL,
+                                                m_pfnClusterRead || m_pfnClusterHandoff ? CRequest::IOHandoff_ : NULL,
                                                 NULL );
                 }
 
@@ -580,7 +580,7 @@ class TCachedBlockSlab  //  cbs
 
                     if ( !m_pfnClusterRead )
                     {
-                        Release( JET_errSuccess );
+                        this->Release( JET_errSuccess );
                     }
                 }
 
@@ -631,9 +631,9 @@ class TCachedBlockSlab  //  cbs
                                                 m_cbData,
                                                 m_pbData,
                                                 qosIONormal,
-                                                m_pfnClusterWritten ? IOComplete_ : NULL,
+                                                m_pfnClusterWritten ? CRequest::IOComplete_ : NULL,
                                                 DWORD_PTR( this ),
-                                                m_pfnClusterWritten || m_pfnClusterHandoff ? IOHandoff_ : NULL );
+                                                m_pfnClusterWritten || m_pfnClusterHandoff ? CRequest::IOHandoff_ : NULL );
                 }
 
             protected:
@@ -647,7 +647,7 @@ class TCachedBlockSlab  //  cbs
 
                     if ( !m_pfnClusterWritten )
                     {
-                        Release( JET_errSuccess );
+                        this->Release( JET_errSuccess );
                     }
                 }
 

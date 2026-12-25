@@ -85,7 +85,7 @@ ERR TFileFilterWrapper<I>::ErrGetPhysicalId(    _Out_ VolumeId* const   pvolumei
                                                 _Out_ FileId* const     pfileid,
                                                 _Out_ FileSerial* const pfileserial )
 {
-    return m_piInner->ErrGetPhysicalId( pvolumeid, pfileid, pfileserial );
+    return this->m_piInner->ErrGetPhysicalId( pvolumeid, pfileid, pfileserial );
 }
 
 template< class I >
@@ -100,6 +100,7 @@ ERR TFileFilterWrapper<I>::ErrIORead(   _In_                    const TraceConte
                                         _In_opt_                const VOID *                        pioreq )
 {
     ERR             err         = JET_errSuccess;
+    typedef typename TFileWrapper<I>::CIOComplete CIOComplete;
     CIOComplete*    piocomplete = NULL;
 
     if ( pfnIOComplete || pfnIOHandoff )
@@ -116,7 +117,7 @@ ERR TFileFilterWrapper<I>::ErrIORead(   _In_                    const TraceConte
                             keyIOComplete ) );
     }
 
-    err = m_piInner->ErrIORead( tc,
+    err = this->m_piInner->ErrIORead( tc,
                                 ibOffset,
                                 cbData,
                                 pbData,
@@ -129,7 +130,7 @@ ERR TFileFilterWrapper<I>::ErrIORead(   _In_                    const TraceConte
     Call( err );
 
 HandleError:
-    err = HandleReservedIOREQ(  tc, 
+    err = this->HandleReservedIOREQ(  tc, 
                                 ibOffset, 
                                 cbData, 
                                 pbData,
@@ -158,6 +159,7 @@ ERR TFileFilterWrapper<I>::ErrIOWrite(  _In_                    const TraceConte
                                         _In_opt_                const IFileAPI::PfnIOHandoff    pfnIOHandoff )
 {
     ERR             err         = JET_errSuccess;
+    typedef typename TFileWrapper<I>::CIOComplete CIOComplete;
     CIOComplete*    piocomplete = NULL;
 
     if ( pfnIOComplete || pfnIOHandoff )
@@ -174,7 +176,7 @@ ERR TFileFilterWrapper<I>::ErrIOWrite(  _In_                    const TraceConte
                             keyIOComplete ) );
     }
 
-    Call( m_piInner->ErrIOWrite(    tc,
+    Call( this->m_piInner->ErrIOWrite(    tc,
                                     ibOffset, 
                                     cbData,
                                     pbData,
@@ -200,7 +202,7 @@ ERR TFileFilterWrapper<I>::ErrIOIssue()
 template< class I >
 ERR TFileFilterWrapper<I>::ErrFlushFileBuffers( _In_ const IOFLUSHREASON iofr, _In_ const IFileAPI::FileFlushMode ffm )
 {
-    return m_piInner->ErrFlushFileBuffers( iofr, ffm );
+    return this->m_piInner->ErrFlushFileBuffers( iofr, ffm );
 }
 
 template< class I >
@@ -216,6 +218,7 @@ ERR TFileFilterWrapper<I>::ErrRead( _In_                    const TraceContext& 
                                     _In_opt_                const VOID *                    pioreq )
 {
     ERR             err         = JET_errSuccess;
+    typedef typename TFileWrapper<I>::CIOComplete CIOComplete;
     CIOComplete*    piocomplete = NULL;
 
     if ( pfnIOComplete || pfnIOHandoff )
@@ -232,7 +235,7 @@ ERR TFileFilterWrapper<I>::ErrRead( _In_                    const TraceContext& 
                             keyIOComplete ) );
     }
 
-    err = m_piInner->ErrRead(   tc,
+    err = this->m_piInner->ErrRead(   tc,
                                 ibOffset,
                                 cbData,
                                 pbData,
@@ -246,7 +249,7 @@ ERR TFileFilterWrapper<I>::ErrRead( _In_                    const TraceContext& 
     Call( err );
 
 HandleError:
-    err = HandleReservedIOREQ(  tc, 
+    err = this->HandleReservedIOREQ(  tc, 
                                 ibOffset, 
                                 cbData, 
                                 pbData,
@@ -276,6 +279,7 @@ ERR TFileFilterWrapper<I>::ErrWrite(    _In_                    const TraceConte
                                         _In_opt_                const IFileAPI::PfnIOHandoff    pfnIOHandoff )
 {
     ERR             err         = JET_errSuccess;
+    typedef typename TFileWrapper<I>::CIOComplete CIOComplete;
     CIOComplete*    piocomplete = NULL;
 
     if ( pfnIOComplete || pfnIOHandoff )
@@ -292,7 +296,7 @@ ERR TFileFilterWrapper<I>::ErrWrite(    _In_                    const TraceConte
                             keyIOComplete ) );
     }
 
-    Call( m_piInner->ErrWrite(  tc,
+    Call( this->m_piInner->ErrWrite(  tc,
                                 ibOffset, 
                                 cbData,
                                 pbData,
@@ -313,7 +317,7 @@ HandleError:
 template< class I >
 ERR TFileFilterWrapper<I>::ErrIssue( _In_ const IFileFilter::IOMode iom )
 {
-    return m_piInner->ErrIssue( iom );
+    return this->m_piInner->ErrIssue( iom );
 }
 
 template< class I >
@@ -321,7 +325,7 @@ ERR TFileFilterWrapper<I>::ErrFlush(    _In_ const IOFLUSHREASON            iofr
                                         _In_ const IFileAPI::FileFlushMode  ffm,
                                         _In_ const IFileFilter::IOMode      iom )
 {
-    return m_piInner->ErrFlush( iofr, ffm, iom );
+    return this->m_piInner->ErrFlush( iofr, ffm, iom );
 }
 
 //  CFileFilterWrapper:  concrete TFileFilterWrapper<IFileFilter>.

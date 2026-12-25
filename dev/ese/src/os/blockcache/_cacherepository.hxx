@@ -315,7 +315,7 @@ ERR TCacheRepository<I>::ErrOpenById(   _In_                    IFileSystemFilte
     WCHAR                   wszKeyPath[ cwchKeyPathMax ]        = { 0 };
     VolumeId                volumeidActual                      = volumeidInvalid;
     FileId                  fileidActual                        = fileidInvalid;
-    BYTE                    rgbUniqueIdActual[ cbGuid ]         = { 0 };
+    BYTE                    rgbUniqueIdActual[ I::cbGuid ]         = { 0 };
     const int               cAttemptMax                         = 10;
     int                     cAttempt                            = 0;
     CSemaphore              sem( CSyncBasicInfo( "TCacheRepository<I>::ErrOpenById" ) );
@@ -334,7 +334,7 @@ ERR TCacheRepository<I>::ErrOpenById(   _In_                    IFileSystemFilte
     {
         Error( ErrERRCheck( JET_errInvalidParameter ) );
     }
-    if ( FUtilZeroed( rgbUniqueId, cbGuid ) )
+    if ( FUtilZeroed( rgbUniqueId, I::cbGuid ) )
     {
         Error( ErrERRCheck( JET_errInvalidParameter ) );
     }
@@ -386,7 +386,7 @@ ERR TCacheRepository<I>::ErrOpenById(   _In_                    IFileSystemFilte
 
     //  verify that the cache we opened matches the requested cache
 
-    if ( memcmp( rgbUniqueIdActual, rgbUniqueId, cbGuid ) )
+    if ( memcmp( rgbUniqueIdActual, rgbUniqueId, I::cbGuid ) )
     {
         Error( ErrCachingFileNotFoundById( pfsconfig, volumeid, fileid, rgbUniqueId ) );
     }
@@ -769,7 +769,7 @@ ERR TCacheRepository<I>::ErrMountCache( _In_    CCachePathTableEntry* const     
     ICache*     pc                      = NULL;
     VolumeId    volumeid                = volumeidInvalid;
     FileId      fileid                  = fileidInvalid;
-    BYTE        rgbUniqueId[ cbGuid ]   = { 0 };
+    BYTE        rgbUniqueId[ I::cbGuid ]   = { 0 };
 
     //  create / mount the cache
 

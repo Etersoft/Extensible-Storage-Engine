@@ -107,7 +107,7 @@ class TJournalEntryBase : public TJournalEntry<T>
     protected:
 
         TJournalEntryBase( _In_ const ULONG cb )
-            : TJournalEntry( JETYP, cb )
+            : TJournalEntry<T>( JETYP, cb )
         {
         }
 
@@ -171,6 +171,10 @@ static NTOSFuncNtStd( g_pfnRtlDecompressBufferEx, g_mwszzNtdllLibs, RtlDecompres
 template<class T, T JETYPCOMPRESSED>
 class TCompressedJournalEntry : public TJournalEntryBase<T, JETYPCOMPRESSED>  //  cje
 {
+    private:
+
+        typedef TCompressedJournalEntry<T, JETYPCOMPRESSED> CCompressedJournalEntry;
+
     public:
 
         static ERR ErrCreate(   _In_    const TJournalEntry<T>*         pje,
@@ -198,7 +202,7 @@ class TCompressedJournalEntry : public TJournalEntryBase<T, JETYPCOMPRESSED>  //
 
         TCompressedJournalEntry() = delete;
 
-        ULONG CbCompressed() const { return Cb() - sizeof( CCompressedJournalEntry ); }
+        ULONG CbCompressed() const { return this->Cb() - sizeof( CCompressedJournalEntry ); }
 
     private:
 
@@ -340,7 +344,7 @@ INLINE ERR TCompressedJournalEntry<T, JETYPCOMPRESSED>::ErrExtract( _In_    cons
 
     //  verify that this is a valid journal entry
 
-    Call( ErrValidate( jb ) );
+    Call( TJournalEntry<T>::ErrValidate( jb ) );
 
     //  if this is a compressed journal entry then decompress it
 
@@ -407,7 +411,7 @@ INLINE ERR TCompressedJournalEntry<T, JETYPCOMPRESSED>::ErrExtract( _In_    cons
         {
             Error( ErrBlockCacheInternalError( L"", "CompressedJournalEntryChecksumMismatch" ) );
         }
-        Call( ErrValidate( CJournalBuffer( pcje->m_le_cbUncompressed, (const BYTE*)pv ) ) );
+        Call( TJournalEntry<T>::ErrValidate( CJournalBuffer( pcje->m_le_cbUncompressed, (const BYTE*)pv ) ) );
         if ( ( ( const TJournalEntry<T>* )pv )->Jetyp() == JETYPCOMPRESSED )
         {
             Error( ErrBlockCacheInternalError( L"", "CompressedJournalEntryTypeMismatch" ) );
@@ -447,7 +451,7 @@ template<class T, T JETYPCOMPRESSED>
 INLINE TCompressedJournalEntry<T, JETYPCOMPRESSED>::TCompressedJournalEntry(    _In_ const TJournalEntry<T>* const  pje,
                                                                                 _In_ const CompressionAlgorithm     ca,
                                                                                 _In_ const ULONG                    cbCompressed )
-    :   TJournalEntryBase( sizeof( CCompressedJournalEntry) + cbCompressed ),
+    :   TJournalEntryBase<T, JETYPCOMPRESSED>( sizeof( CCompressedJournalEntry) + cbCompressed ),
         m_le_ca( ca ),
         m_le_cbUncompressed( pje->Cb() ),
         m_le_crc32Uncompressed( Crc32Checksum( (const BYTE*)pje, pje->Cb() ) ),
