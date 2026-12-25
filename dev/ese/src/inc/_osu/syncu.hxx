@@ -642,6 +642,7 @@ class PLS
                 goto Return;
             }
 
+            {
             const ULONG cbPerfCountersNeeded = roundup( cb, OSMemoryPageCommitGranularity() );
             Assert( cbPerfCountersNeeded > cbPerfCountersCommitted );
             const ULONG dcbPerfCountersNeeded = cbPerfCountersNeeded - cbPerfCountersCommitted;
@@ -653,6 +654,7 @@ class PLS
             else
             {
                 fIsBufferLargeEnough = fFalse;
+            }
             }
 
         Return:

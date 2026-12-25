@@ -237,6 +237,7 @@ void WINAPI COSTimerTaskEntry::OSTimerTaskIThreadpoolTimerCompletion(
 
     //  dequeue our runtime context
 
+    {
     void * const pvTaskRuntimeContext = ptte->m_pvTaskRuntimeContext;
     ptte->m_pvTaskRuntimeContext = NULL;
     ptte->m_idRun = ptte->m_idSchedule;
@@ -274,6 +275,7 @@ void WINAPI COSTimerTaskEntry::OSTimerTaskIThreadpoolTimerCompletion(
     ptte->m_cRuns++;
     ptte->m_tickRunAverage      = (TICK) (  WeightedAvePrevRuns( ptte->m_cRuns, ptte->m_tickRunAverage ) +
                                             WeightedAveNewRun( ptte->m_cRuns, DtickDelta( tickStart, tickEnd ) ) );
+    }
 
     //  update state, release, and cleanup
 

@@ -215,6 +215,7 @@ LOCAL ERR ErrRECICheckCursorFilter( FUCB * const pfucb, CURSOR_FILTER_CONTEXT * 
         goto HandleError;
     }
 
+    {
     //  take .Net GUID normalization flag from current index
     //
     BOOL    fDotNetGuid = fFalse;
@@ -440,6 +441,7 @@ LOCAL ERR ErrRECICheckCursorFilter( FUCB * const pfucb, CURSOR_FILTER_CONTEXT * 
     //  ignore the record if it is not a match
     //
     err = fMatch ? JET_errSuccess : wrnBTNotVisibleRejected;
+    }
     
 HandleError:
     return err;
@@ -646,6 +648,7 @@ ERR ErrRECSetCursorFilter(
     Alloc( pcursorFilterContext = new CURSOR_FILTER_CONTEXT() );
     Alloc( pcursorFilterContext->rgFilters = (NORMALIZED_FILTER_COLUMN *)PvOSMemoryHeapAlloc( cbNeeded ) );
 
+    {
     BYTE    *pBuffer    = (BYTE *)( pcursorFilterContext->rgFilters + cFilters);
     for ( DWORD i = 0; i < cFilters; i++ )
     {
@@ -741,6 +744,7 @@ ERR ErrRECSetCursorFilter(
 
     RECAddMoveFilter( pfucb, (PFN_MOVE_FILTER)ErrRECICheckCursorFilter, pcursorFilterContext );
     pcursorFilterContext = NULL;
+    }
 
 HandleError:
     if ( err < JET_errSuccess )
@@ -2446,6 +2450,7 @@ LOCAL ERR ErrIsamValidatePrereadKeysArguments(
         Call( ErrERRCheck( JET_errInvalidGrbit ) );
     }
 
+    {
     // determine the largest possible key for this index
     const FCB * const pfcbTable = pfucb->u.pfcb;
     const IDB * const pidb = pfcbTable->Pidb();
@@ -2487,6 +2492,7 @@ LOCAL ERR ErrIsamValidatePrereadKeysArguments(
                 Call( ErrERRCheck( JET_errInvalidParameter ) );
             }
         }
+    }
     }
     
 HandleError:
@@ -2803,6 +2809,7 @@ ERR ErrIsamIPrereadKeyRanges(
         grbit |= bitPrereadSingletonRanges;
     }
 
+    {
     //  check that all columnids provided are for long types which can be separated.  
     //  Long types that are constrained in the DDL not to ever be off page should 
     //  not be preread since they can never exist in there own pages.
@@ -3011,6 +3018,7 @@ ERR ErrIsamIPrereadKeyRanges(
         //
         Assert( cindexrangesPreread >= 1 );
         *pcRangesPreread = cindexrangesPreread;
+    }
     }
     
 HandleError:

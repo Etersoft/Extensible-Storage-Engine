@@ -1897,6 +1897,7 @@ ERR LGFileHelper::ErrLGGetGeneration( IFileSystemAPI* const pfsapi, _In_ PCWSTR 
         Call( ErrERRCheck( JET_errInvalidParameter ) );
     }
 
+    {
     const ULONG cLogDigitsSmall = 5;
     const ULONG cLogDigitsBig = 8;
 
@@ -1942,6 +1943,7 @@ ERR LGFileHelper::ErrLGGetGeneration( IFileSystemAPI* const pfsapi, _In_ PCWSTR 
     *pcchLogDigits = cLogDigits;
 
 Assert( !err );
+    }
 
 HandleError:
 

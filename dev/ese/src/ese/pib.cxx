@@ -739,9 +739,11 @@ ERR ErrPIBBeginSession( INST *pinst, _Outptr_ PIB ** pppib, PROCID procidTarget,
 
     /*  populate default (from inst) User IO Priority flags
     /**/
+    {
     // I think we should not pass any flags that we don't know the PIB will accept, so strip those system-level flags.
     const JET_GRBIT grbitNonSysFlags = UlParam( pinst, JET_paramIOPriority ) & ~( JET_IOPriorityLowForCheckpoint | JET_IOPriorityLowForScavenge );
     CallS( ppib->ErrSetUserIoPriority( &grbitNonSysFlags, sizeof( grbitNonSysFlags ) ) );
+    }
 
     if ( !fForCreateTempDatabase
         && UlParam( pinst, JET_paramMaxTemporaryTables ) > 0

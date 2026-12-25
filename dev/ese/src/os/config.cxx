@@ -479,6 +479,7 @@ public:
         {
             Call( ErrERRCheck( JET_errInvalidObject ) );
         }
+        {
         const WCHAR * wszStoreRelPath = wcschr( m_wszStorePath, L'\\' );
         if ( NULL == wszStoreRelPath || wszStoreRelPath[1] == L'\0' )
         {
@@ -497,6 +498,7 @@ public:
             //  to JET_errFileNotFound, it is a contract we should maintain into the future.
             Assert( m_errorInit != ERROR_FILE_NOT_FOUND || ErrOSErrFromWin32Err( m_errorInit ) == JET_errFileNotFound );
             Call( m_rgcsss[csspTop].m_errOpen = ErrOSErrFromWin32Err( m_errorInit ) );
+        }
         }
 
 HandleError:
@@ -580,6 +582,7 @@ HandleError:
         //  retrieve the value into the user buffer
 
         DWORD dwType;
+        {
         DWORD cbStored = cbValue;
         DWORD error = g_pfnRegQueryValueExW(
                             m_rgcsss[cssp].m_nthkeySubStore,
@@ -632,6 +635,7 @@ HandleError:
         //  we succeeded in reading the value
 
         Assert( err == JET_errSuccess );
+        }
 
     HandleError:
 
@@ -776,6 +780,7 @@ ERR ErrOSConfigStoreInit( _In_z_ const WCHAR * const wszPath, _Outptr_ CConfigSt
 
     //  Configure the store.
 
+    {
     QWORD qwT = 0;
     Call( pcs->ErrConfigStoreIReadValue( csspTop, JET_wszConfigStorePopulateControl, &qwT ) );
     Assert( ( qwT & 0xffffffff00000000 ) == 0 );
@@ -834,6 +839,7 @@ ERR ErrOSConfigStoreInit( _In_z_ const WCHAR * const wszPath, _Outptr_ CConfigSt
 
     *ppcs = pcs;
     pcs = NULL;
+    }
 
 HandleError:
 

@@ -3285,6 +3285,7 @@ LOCAL ERR ErrRECIBuildTaggedColumnList(
 
     //  iterate
 
+    {
     TAGFIELDS_ITERATOR *    pIteratorCur        = NULL;
     INT                     ExistingIterators   = 0;
     BOOL                    fRecordDerived      = fFalse;
@@ -3405,6 +3406,7 @@ NextIteration:
     }
     CallS( err );
     *pcentries = centriesCurr;
+    }
 
 HandleError:
     if ( NULL != precordIterator )

@@ -957,6 +957,7 @@ INLINE BOOL TJournal<I>::CEntryVisitor::FVisitRegion(   _In_ const RegionPositio
 
     //  ensure we have a buffer large enough to accumulate this entry
 
+    {
     const int cb = max( 1, m_cbEntry );
     if ( m_jb.Cb() < cb )
     {
@@ -982,6 +983,7 @@ INLINE BOOL TJournal<I>::CEntryVisitor::FVisitRegion(   _In_ const RegionPositio
                             (JournalPosition)rposEnd,
                             CJournalBuffer( m_cbEntry, m_jb.Rgb() ),
                             m_keyVisitEntry );
+    }
     }
 
 HandleError:

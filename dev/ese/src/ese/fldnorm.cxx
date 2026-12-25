@@ -2735,6 +2735,7 @@ ERR VTAPI ErrIsamMakeKey(
         Call( ErrERRCheck( JET_errKeyIsMade ) );
     }
 
+    {
     const BOOL      fUseDMLLatch    = ( !fInitialIndex
                                         || pidb->FIsRgidxsegInMempool() );
 
@@ -2878,6 +2879,7 @@ ERR VTAPI ErrIsamMakeKey(
     else
     {
         lineNormSeg.SetCb( 0 );
+    }
     }
 
     //  increment segment counter

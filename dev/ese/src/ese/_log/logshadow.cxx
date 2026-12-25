@@ -505,6 +505,7 @@ ERR CShadowLogStream::ErrAddData(
     //  Evaluate the context information, what case is it ...
     //
 
+    {
     const bool bInSequencePerfect =
                 qwSequenceNumber == ( m_qwSequenceNumCurrent + 1 ) &&           // in sequence order
                 m_lgposCurrent.lGeneration == lgposLogData.lGeneration &&       // same log file
@@ -727,6 +728,7 @@ ERR CShadowLogStream::ErrAddData(
 
         Assert( FNegTest( fCorruptingLogFiles ) || bInNewSequence || bInSequencePerfect || bInSequenceSectorOverwrite || bMidSequenceFirstData );
         err = ErrERRCheck( JET_errInvalidLogDataSequence );
+    }
     }
 
 HandleError:

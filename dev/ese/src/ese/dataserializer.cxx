@@ -573,6 +573,7 @@ ERR TableDataStoreFactory::ErrCreateTable_(
     // ErrIsamCreateTable can't create a table wth the JET_bitTableCreateSystemTable grbit
     // So we use ErrFILECreateTable
     
+    {
     PIB * const ppib = ( PIB * )sesid;
     const IFMP ifmp = ( IFMP )dbid;
     CallR( ErrFILECreateTable( ppib, ifmp, &tablecreate ) );
@@ -586,6 +587,7 @@ ERR TableDataStoreFactory::ErrCreateTable_(
 
     Call( ErrIsamCommitTransaction( sesid, JET_bitCommitLazyFlush ) );
     fInTransaction = false;
+    }
 
 HandleError:
     if( fInTransaction )

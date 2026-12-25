@@ -167,6 +167,7 @@ ERR ErrUtilReadSpecificShadowedHeader( const INST* const pinst, DB_HEADER_READER
     ULONG                   cbPageMin;
     Call( pfapiRead->ErrSectorSize( &cbPageMin ) );
     cbPageMin = max( cbPageMin, 2048 ); // we supported 2 KB page sizes through Win 8.1, and removed in Threshold / Win X.
+    {
     const ULONG             cbPageCandidateMin          = fNoAutoDetectPageSize ? cbHeader : cbPageMin;
 
     //  get the current size of the file to be read and its I/O size
@@ -256,6 +257,7 @@ ERR ErrUtilReadSpecificShadowedHeader( const INST* const pinst, DB_HEADER_READER
                 }
             }
         }
+    }
     }
 
     //  if we didn't find a valid header then return that the header is corrupt
@@ -830,6 +832,7 @@ LOCAL ERR ErrUtilWriteShadowedHeaderInternal(
         pfapiT = pfapi;
     }
 
+    {
     ULONG cbSectorSize = 0;
     Call( pfapiT->ErrSectorSize( &cbSectorSize ) );
     if ( ( cbSectorSize == 0 ) ||  // protect against div by zero
@@ -857,6 +860,7 @@ LOCAL ERR ErrUtilWriteShadowedHeaderInternal(
 
     Call( pfapiT->ErrIOWrite( *tcHeader, QWORD( 0 ), cbHeader, pbHeader, qos ) );
     Call( pfapiT->ErrIOWrite( *tcHeader, QWORD( cbHeader ), cbHeader, pbHeader, qos ) );
+    }
 
 HandleError:
     if ( fHeaderRO )

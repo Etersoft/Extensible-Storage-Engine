@@ -2025,6 +2025,7 @@ LOCAL ERR ErrREPAIRFixDatabaseSize(
 
     QWORD cbDatabase;
     Call( g_rgfmp[ifmp].Pfapi()->ErrSize( &cbDatabase, IFileAPI::filesizeLogical ) );
+    {
     const CPG   cpgNew          = CPG( cbDatabase / (QWORD)g_cbPage );
     const QWORD cbDatabaseNew   = (QWORD)g_cbPage * (QWORD)cpgNew;
 
@@ -2037,6 +2038,7 @@ LOCAL ERR ErrREPAIRFixDatabaseSize(
     if ( JET_errSuccess == err )
     {
         Assert( JET_errSuccess == ErrREPAIRCheckDatabaseSize( wszDatabase, ifmp, popts ) );
+    }
     }
 
 HandleError:
@@ -3990,6 +3992,7 @@ LOCAL ERR ErrREPAIRCheckGlobalSpaceTree(
 
     BTSTATS* pbtstats = NULL;
     Alloc( pbtstats = new BTSTATS );
+    {
     BTSTATS& btstats = *pbtstats;
     memset( &btstats, 0, sizeof( btstats ) );
 
@@ -4049,6 +4052,7 @@ LOCAL ERR ErrREPAIRCheckGlobalSpaceTree(
             popts ) );
 
     *ppgnoLastOwned = reccheckOE.PgnoLast();
+    }
 
 HandleError:
     if ( fIndented )
@@ -4782,6 +4786,7 @@ LOCAL ERR ErrREPAIRCheckOneTable(
         Call( ttmapLVRefcountsFromLV.ErrInit( PinstFromPpib( ppib ) ) );
     }
 
+    {
     BOOL fPageFDPRootDelete = fFalse;
     {
         CSR csr;
@@ -4810,6 +4815,7 @@ LOCAL ERR ErrREPAIRCheckOneTable(
     if ( fPageFDPRootDelete )
     {
         goto HandleError;
+    }
     }
 
     Call( ttmapLVRefcountsFromTable.ErrInit( PinstFromPpib( ppib ) ) );
@@ -6381,6 +6387,7 @@ LOCAL ERR ErrREPAIRCheckSpace(
 
     BTSTATS* pbtstats = NULL;
     Alloc( pbtstats = new BTSTATS );
+    {
     BTSTATS& btstats = *pbtstats;
 
     //  don't preread the root of the tree, it should have been preread already
@@ -6488,6 +6495,7 @@ LOCAL ERR ErrREPAIRCheckSpace(
                 ppgnocollShelved,
                 popts ) );
     }
+    }
 
 HandleError:
     delete pbtstats;
@@ -6517,6 +6525,7 @@ LOCAL ERR ErrREPAIRCheckTree(
 
     BTSTATS* pbtstats = NULL;
     Alloc( pbtstats = new BTSTATS );
+    {
     BTSTATS& btstats = *pbtstats;
 
     memset( &btstats, 0, sizeof( BTSTATS ) );
@@ -6538,6 +6547,7 @@ LOCAL ERR ErrREPAIRCheckTree(
     if ( popts->grbit & JET_bitDBUtilOptionStats )
     {
         REPAIRDumpStats( ppib, ifmp, pgnoFDP, &btstats, popts );
+    }
     }
 
 HandleError:
@@ -9308,6 +9318,7 @@ LOCAL ERR ErrREPAIRRepairDatabase(
         Call( ErrCATDeleteMSU( ppib, *pifmp ) );
     }
     
+    {
     const BOOL fMsoDependentsOutOfDate = ( prepairtable || fRepairedCatalog || fRepairGlobalSpace );
 
     if ( fMsoDependentsOutOfDate || fRepairMSObjids )
@@ -9443,6 +9454,7 @@ LOCAL ERR ErrREPAIRRepairDatabase(
     //  CONSIDER:  add the pages in the BadPages TT to the OwnExt of a special table
 
     (VOID)popts->pfnStatus( sesid, JET_snpRepair, JET_sntComplete, NULL );
+    }
 
     
 HandleError:

@@ -1516,6 +1516,7 @@ ERR ErrEnableTestInjection( const ULONG ulID, const ULONG_PTR pv, const INT type
     // find returns the last iterator if it can't find the item,
     // which is exactly where we want to put the new item
 
+    {
     TESTINJECTION* const pinjection = find( g_rgTestInjections, g_rgTestInjections + g_cTestInjections, injectionNew );
 
 
@@ -1541,6 +1542,7 @@ ERR ErrEnableTestInjection( const ULONG ulID, const ULONG_PTR pv, const INT type
             ++g_cTestInjections;
             Assert( g_cTestInjections <= _countof( g_rgTestInjections ) );
         }
+    }
     }
 
 HandleError:

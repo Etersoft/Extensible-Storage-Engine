@@ -170,6 +170,7 @@ LOCAL ERR ErrRECILoadAutoIncBatch( _In_ FUCB* const pfucb, _In_opt_ const QWORD 
         qwAutoIncStored = qwAutoInc - 1;
     }
 
+    {
     ULONG ulBatchSize = ptdb->DwGetAutoIncBatchSize();
     Assert( ulBatchSize >= 1 );
     // Batch size starts from 1, but it will be multiplied by 2 with below block,
@@ -231,6 +232,7 @@ LOCAL ERR ErrRECILoadAutoIncBatch( _In_ FUCB* const pfucb, _In_opt_ const QWORD 
     }
     // Set max allocated auto inc in TDB
     ptdb->SetAllocatedAutoIncMax( qwAutoIncStored );
+    }
 
 HandleError:
     if ( fTransactionStarted )

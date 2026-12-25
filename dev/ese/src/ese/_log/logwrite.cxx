@@ -1767,6 +1767,7 @@ LOG_WRITE_BUFFER::ErrLGLogRec(
         lgposLogRecTmpLog = m_lgposLogRec;
     }
 
+    {
     //  indicate that we are about to copy our log data into the log buffer
     //
     const INT   iGroup  = m_msLGPendingCopyIntoBuffer.Enter();
@@ -1811,6 +1812,7 @@ LOG_WRITE_BUFFER::ErrLGLogRec(
     ptls->threadstats.cbLogRecord += (ULONG)cbReq;
 
     OSTrace( JET_tracetagLogging, OSFormat( "Logged %d (0x%x) bytes", cbReq, cbReq ) );
+    }
 
 FormatJetTmpLog:
     Assert( m_critLGBuf.FNotOwner() );

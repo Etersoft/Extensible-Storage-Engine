@@ -5185,6 +5185,7 @@ LOCAL VOID VERIFreeExt( PIB * const ppib, FCB *pfcb, PGNO pgnoFirst, CPG cpg )
 
     Assert( !FFUCBSpace( pfucb ) );
 
+    {
     const BOOL fCleanUpStateSavedSavedSaved = FOSSetCleanupState( fFalse );
 
     // Free extent only only after logging extent freed. If not, we might not capture the fact that these pages need to be reconciled if in required range and page is in dbtimeRevert.
@@ -5202,6 +5203,7 @@ LOCAL VOID VERIFreeExt( PIB * const ppib, FCB *pfcb, PGNO pgnoFirst, CPG cpg )
 
     // Restore cleanup checking
     FOSSetCleanupState( fCleanUpStateSavedSavedSaved );
+    }
 
 HandleError:
     if ( pfucbNil != pfucb )

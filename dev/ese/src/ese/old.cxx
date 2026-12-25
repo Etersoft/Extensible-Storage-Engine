@@ -1236,6 +1236,7 @@ ERR ErrOLD2Resume( _In_ PIB * const ppib, const IFMP ifmp )
     Call( err );
 
     err = ErrIsamMove( ppib, pfucb, JET_MoveFirst, NO_GRBIT );
+    {
     size_t cResumesAttempted = 0;
     INT cTasksInTable = 0, cTasksNotStarted = 0;
 
@@ -1322,6 +1323,7 @@ ERR ErrOLD2Resume( _In_ PIB * const ppib, const IFMP ifmp )
         err = JET_errSuccess;
     }
     Call( err );
+    }
     
 
 HandleError:
@@ -1592,6 +1594,7 @@ LOCAL ERR ErrOLDLogResumeEvent(
     
     Call( ErrOLDRetrieveLongLongColumn( ppib, pfucbDefrag, fidOLDPassStartDateTime, &passStartDateTime ) );
 
+    {
     // PassElapsedDays (elapsed time from first invocation to now)
     const __int64 passElapsedDays = UtilConvertFileTimeToDays( UtilGetCurrentFileTime() - passStartDateTime );
     WCHAR szPassElapsedDays[cchInt64Max];
@@ -1626,6 +1629,7 @@ LOCAL ERR ErrOLDLogResumeEvent(
         0,
         NULL,
         pinst );
+    }
 
 HandleError:
     CallS( ErrDIRCommitTransaction( ppib, NO_GRBIT ) );
@@ -1775,6 +1779,7 @@ LOCAL ERR ErrOLDLogCompletionEvent(
     Call( ErrOLDRetrieveLongLongColumn( ppib, pfucbDefrag, fidOLDPassInvocations, &passInvocations ) );
     Call( ErrOLDRetrieveLongLongColumn( ppib, pfucbDefrag, fidOLDTotalPasses, &totalPasses ) );
 
+    {
     // PassElapsedDays (elapsed time from first invocation to end of pass)
     const __int64 passElapsedDays = UtilConvertFileTimeToDays( UtilGetCurrentFileTime() - passStartDateTime );
     WCHAR szPassElapsedDays[cchInt64Max];
@@ -1829,6 +1834,7 @@ LOCAL ERR ErrOLDLogCompletionEvent(
         0,
         NULL,
         pinst );
+    }
 
 HandleError:
     CallS( ErrDIRCommitTransaction( ppib, NO_GRBIT ) );
@@ -1865,6 +1871,7 @@ LOCAL ERR ErrOLDStatusCompletedPass(
 
     __int64 passStartDateTime;
     Call( ErrOLDRetrieveLongLongColumn( ppib, pfucbDefrag, fidOLDPassStartDateTime, &passStartDateTime ) );
+    {
     const __int64 passElapsedDays = UtilConvertFileTimeToDays( UtilGetCurrentFileTime() - passStartDateTime );
     
     Call( ErrIsamPrepareUpdate( ppib, pfucbDefrag, JET_prepReplace ) );
@@ -1879,6 +1886,7 @@ LOCAL ERR ErrOLDStatusCompletedPass(
     CallS( pinst->m_plog->ErrLGTrace( ppib, szTrace ) );
     
     return JET_errSuccess;
+    }
 
 HandleError:
     CallSx( ErrDIRRollback( ppib ), JET_errRollbackError );
@@ -2424,6 +2432,7 @@ LOCAL ERR ErrOLDIExplicitDefragOneTable(
                 &dataField ) );
     CallS( err );
 
+    {
     const INT cbDataField = dataField.Cb();
 
     if ( cbDataField < 0 || cbDataField > JET_cbNameMost )
@@ -2644,6 +2653,7 @@ LOCAL ERR ErrOLDIExplicitDefragOneTable(
 
         defragstat.SetTypeIndex();
         defragstat.SetCbCurrentKey( 0 );
+    }
     }
 
 HandleError:
@@ -4082,6 +4092,7 @@ ERR OLD2_STATUS::ErrLoad(
     Call( ErrGetLong_( ppib, pfucbDefrag, s_fidOLD2PartialMerges, &(old2status.m_cpgPartialMerges) ) );
     Call( ErrGetLong_( ppib, pfucbDefrag, s_fidOLD2PageMoves, &(old2status.m_cpgMoved) ) );
 
+    {
     BYTE * pbBuffer = old2status.m_rgbBookmark;
     size_t cbBufferRemaining = old2status.m_cbBookmark;
     ULONG cbActual;
@@ -4122,6 +4133,7 @@ ERR OLD2_STATUS::ErrLoad(
     Assert( JET_wrnBufferTruncated != err );
 
     old2status.m_cbBookmarkData = cbActual;
+    }
     
 HandleError:
     if( fInTrx )
@@ -4241,6 +4253,7 @@ ERR OLD2_STATUS::ErrSave(
     Call( ErrDIRBeginTransaction( ppib, 64293, NO_GRBIT ) );
     fInTrx = true;
 
+    {
     // if there is already a record, update it. otherwise insert a record
     JET_GRBIT grbitUpdate = JET_prepReplace;
     err = ErrSeek_( ppib, pfucbDefrag, old2status );
@@ -4259,6 +4272,7 @@ ERR OLD2_STATUS::ErrSave(
     {
         Call( ErrSetLong_( ppib, pfucbDefrag, s_fidOLD2ObjidTable, old2status.ObjidTable() ) );
         Call( ErrSetLong_( ppib, pfucbDefrag, s_fidOLD2ObjidFDP, old2status.ObjidFDP() ) );
+    }
     }
     
     Call( ErrSetLongLong_( ppib, pfucbDefrag, s_fidOLD2StartDateTime, old2status.StartTime() ) );
@@ -4566,6 +4580,7 @@ ERR OLD2_STATUS::ErrTestTable( _In_ PIB * const ppib, _In_ FUCB * const pfucb )
     old2status2.SetStartTime( 6579 );
     old2status3.SetStartTime( 6580 );
 
+    {
     BYTE rgbKeySuffix1[] = { 0x02, 0x04, 0x01, 0x03, 0x05 };
     BYTE rgbData1[]     = { 0x00, 0xFF };
 
@@ -4635,6 +4650,7 @@ ERR OLD2_STATUS::ErrTestTable( _In_ PIB * const ppib, _In_ FUCB * const pfucb )
 
     Call( ErrDelete( ppib, pfucb, old2status1 ) );
     Call( ErrDelete( ppib, pfucb, old2status3 ) );
+    }
     
 HandleError:
     if( fInTrx )

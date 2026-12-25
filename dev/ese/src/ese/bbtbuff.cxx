@@ -940,11 +940,13 @@ ERR BBTBuff::ErrValidate()
 
     Call( ErrLatchAll() );
 
+    {
     // Check DBTIMEs on each page of the BBTBuff. They should be the same.
     DBTIME dbtime = m_pcsrBase->Dbtime();
     for ( int i = 0; i < Cpg() - 1; i++ )
     {
         ErrorIf( JET_errBBTBuffCorrupted, dbtime != m_rgcsrLatched[ i ].Dbtime() );
+    }
     }
 
     // Start from header's skiplist links.

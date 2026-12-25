@@ -382,6 +382,7 @@ ERR ErrNORMCheckLocaleName( _In_ INST * const pinst, __in_z PCWSTR const wszLoca
     NLSVERSIONINFOEX nlsversioninfo;
     nlsversioninfo.dwNLSVersionInfoSize = sizeof( nlsversioninfo );
 
+    {
     const BOOL fValidLocale = (*g_pfnGetNLSVersionEx)( COMPARE_STRING, wszLocaleName, &nlsversioninfo );
 
     if ( !fValidLocale )
@@ -405,6 +406,7 @@ ERR ErrNORMCheckLocaleName( _In_ INST * const pinst, __in_z PCWSTR const wszLoca
     }
 
     Call( ErrFaultInjection( 53064 ) );
+    }
 
 HandleError:
 

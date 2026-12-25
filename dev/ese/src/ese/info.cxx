@@ -2219,6 +2219,7 @@ LOCAL ERR ErrInfoGetTableColumnInfoList(
         }
     }
 
+    {
     FID rgrgfidIterationBounds[][2] = {
         { fidFixedFirst, fidFixedLast },
         { fidVarFirst, fidVarLast },
@@ -2268,6 +2269,7 @@ LOCAL ERR ErrInfoGetTableColumnInfoList(
             }
             
         }   // for
+    }
     }
 
     /*  move temporary table cursor to first row and return column list

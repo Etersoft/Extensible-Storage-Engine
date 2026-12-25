@@ -91,6 +91,7 @@ ERR ErrCALLBACKResolve( const CHAR * const szCallback, JET_CALLBACK * pcallback 
         goto HandleError;
     }
     OSStrCbCopyA( szCallbackT, sizeof(szCallbackT), szCallback );
+    {
     const CHAR * const szLibrary = szCallbackT;
     
     CHAR * const pchSep = strchr( szCallbackT, chCallbackSep );
@@ -180,6 +181,7 @@ ERR ErrCALLBACKResolve( const CHAR * const szCallback, JET_CALLBACK * pcallback 
             UtilReportEvent( eventError, GENERAL_CATEGORY, FUNCTION_NOT_FOUND_ERROR_ID, 2, rgszT );
             Call( ErrERRCheck( JET_errCallbackNotResolved ) );
         }
+    }
     }
 
 HandleError:

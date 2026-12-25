@@ -2715,6 +2715,7 @@ ERR CFastTraceLog::CFTLReader::ErrFTLGetNextTrace( FTLTrace * pftltrace )
     //  Fast case ... read from filled / existing buffer ...
     //
 
+    {
     BYTE * pbTrace = m_rgbufReadBuffers[m_ibufReadLast].pbReadBuffer + m_ibBookmarkNext - m_rgbufReadBuffers[m_ibufReadLast].ibBookmark;
 
     pftltrace->ibBookmark = m_ibBookmarkNext;
@@ -2824,6 +2825,7 @@ ERR CFastTraceLog::CFTLReader::ErrFTLGetNextTrace( FTLTrace * pftltrace )
     m_ftltracePrev = *pftltrace;
     m_ibufTracePrev = m_ibufReadLast;
 #endif
+    }
 
 HandleError:
 

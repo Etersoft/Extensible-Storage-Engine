@@ -1524,6 +1524,7 @@ ERR CDataCompressor::ErrCompressXpress_(
     XpressEncodeStream encode = 0;
     Call( ErrXpressEncodeOpen_( &encode ) );
 
+    {
     // Reserve 1 BYTE (for the signature) and 1 WORD (for the data length)
     const INT cbReserved = sizeof(BYTE) + sizeof(WORD);
     
@@ -1551,6 +1552,7 @@ ERR CDataCompressor::ErrCompressXpress_(
         *pbSignature    = ( COMPRESS_XPRESS << 3 );
         *pwSize         = (WORD)data.Cb();
         *pcbDataCompressedActual = cbCompressed + cbReserved;
+    }
     }
 
 HandleError:
@@ -2148,6 +2150,7 @@ ERR CDataCompressor::ErrDecompress7BitAscii_(
         goto HandleError;
     }
 
+    {
     // calculate the number of bytes to extract
     const INT ibDataMax = min( cbTotal, cbDataMax );
 
@@ -2177,6 +2180,7 @@ ERR CDataCompressor::ErrDecompress7BitAscii_(
             ibitCompressed = ( ibitCompressed % 8 );
             ++ibCompressed;
         }
+    }
     }
 
 HandleError:
@@ -2223,6 +2227,7 @@ ERR CDataCompressor::ErrDecompress7BitUnicode_(
         goto HandleError;
     }
 
+    {
     // calculate the number of bytes to extract
     const INT ibDataMax = min( *pcbDataActual, cbDataMax );
 
@@ -2264,6 +2269,7 @@ ERR CDataCompressor::ErrDecompress7BitUnicode_(
             ibitCompressed = ( ibitCompressed % 8 );
             ++ibCompressed;
         }
+    }
     }
 
 HandleError:
@@ -2313,6 +2319,7 @@ ERR CDataCompressor::ErrDecompressXpress_(
 
     Call( ErrXpressDecodeOpen_( &decode ) );
 
+    {
     const INT cbDecoded = XpressDecode(
         decode,             // decoder's workspace
         pbData,             // output buffer (decompressed)
@@ -2330,6 +2337,7 @@ ERR CDataCompressor::ErrDecompressXpress_(
     if( cbUncompressed > cbDataMax )
     {
         err = ErrERRCheck( JET_wrnBufferTruncated );
+    }
     }
 
 HandleError:

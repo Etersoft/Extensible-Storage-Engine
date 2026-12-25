@@ -4311,6 +4311,7 @@ ERR CPAGE::ErrValidatePage(
 
     Call( err );
 
+    {
     BOOL            fCorrectableError   = fFalse;
     INT             ibitCorrupted       = -1;
 
@@ -4373,6 +4374,7 @@ ERR CPAGE::ErrValidatePage(
     }
     else
     {
+    }
     }
 
     // check for pgno (only possible on large pages)
@@ -4751,6 +4753,7 @@ ERR CPAGE::ErrCheckPage(
         Error( ErrCaptureCorruptedPageInfoSz( mode, L"EmptyAndPreInitFlagsNotSet", wszCorruptionDetails, fLogEvent ) );
     }
 
+    {
     const __int64 ctags = ITagMicFree_();
     const ULONG_PTR pbPageDataStart = PbDataStart_();  // m_bfl.pv + header size
     const ULONG_PTR pbPageDataEnd = PbDataEnd_();      // m_bfl.pv + CbBuffer() - tag array size (off itagMicFree)
@@ -5159,6 +5162,7 @@ ERR CPAGE::ErrCheckPage(
     }
 
     err = JET_errSuccess;
+    }
 
 HandleError:
     delete [] rgdw;
@@ -7258,6 +7262,7 @@ ERR CPAGE::ErrDumpToIrsRaw( _In_ PCWSTR wszReason, _In_ PCWSTR wszDetails ) cons
     (*pcprintfPageTrace)( "\n" );
 
     (*pcprintfPageTrace)( "Raw dump (cbPage = %d / cbBuffer = %d) in big-endian quartets of bytes (not little endian DWORDs):\n", CbPage(), CbBuffer() );
+    {
     const ULONG cbBuffer = CbBuffer();
     if ( ( cbBuffer % 256 ) == 0 )
     {
@@ -7286,6 +7291,7 @@ ERR CPAGE::ErrDumpToIrsRaw( _In_ PCWSTR wszReason, _In_ PCWSTR wszDetails ) cons
             _countof(wszDate),
             &cchRequired);
     (*pcprintfPageTrace)( "[%d.%d] End " __FUNCTION__ "().  Time %ws %ws\n", DwUtilProcessId(), DwUtilThreadId(), wszTime, wszDate );
+    }
 
 HandleError:
 

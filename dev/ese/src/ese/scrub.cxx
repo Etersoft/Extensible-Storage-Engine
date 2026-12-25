@@ -527,6 +527,7 @@ ERR ErrDBUTLScrub( JET_SESID sesid, const JET_DBUTIL_W *pdbutil )
 
     Call( pscrubdb->ErrInit( ppib, CUtilProcessProcessor() ) );
 
+    {
     ULONG_PTR cpgBuffersInit = 0;
     CallS( ErrBFGetCacheSize( &cpgBuffersInit ) );
 
@@ -620,6 +621,7 @@ ERR ErrDBUTLScrub( JET_SESID sesid, const JET_DBUTIL_W *pdbutil )
     pscrubdb = NULL;
 
     Call( err );
+    }
 
 HandleError:
     if( NULL != pscrubdb )

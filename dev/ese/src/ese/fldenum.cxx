@@ -540,6 +540,7 @@ ErrGetColumnSize( FUCB* const pfucb, JET_RECSIZE3* const precsize, const JET_GRB
         Error( ErrERRCheck( JET_errNotInitialized ) );
     }
 
+    {
     const TAGFLD_HEADER *   pheader         = m_pmultivalues->Pheader();
     const ULONG             cMultiValues    = m_pmultivalues->CMultiValues();
 
@@ -622,6 +623,7 @@ ErrGetColumnSize( FUCB* const pfucb, JET_RECSIZE3* const precsize, const JET_GRB
 
     Assert( cMultiValues > 1 );
     precsize->cMultiValues += ( cMultiValues - 1 );     //  for the purposes of JET_RECSIZE, we only count multi-values beyond the first
+    }
 
 HandleError:
     return err;
@@ -1217,6 +1219,7 @@ ERR ErrRECCreateColumnReference(
 
     //  validate the bookmark length
 
+    {
     SIZE_T cbBookmark = pfucb->bmCurr.key.Cb();
     Assert( cbBookmark > 0 );
     Assert( cbBookmark <= ( pfucb->u.pfcb->Pidb() ? pfucb->u.pfcb->Pidb()->CbKeyMost() : sizeof( DBK ) ) );
@@ -1290,6 +1293,7 @@ ERR ErrRECCreateColumnReference(
             sizeof( pcrfv1->m_rgbDatabaseSignature ) );
         pfucb->bmCurr.key.CopyIntoBuffer( &pcrfv1->m_rgbBookmark[ 0 ] );
         UtilMemCpy( &pcrfv1->m_rgbBookmark[ cbBookmark ], szColumnName, cbColumnName );
+    }
     }
 
 HandleError:
@@ -3626,6 +3630,7 @@ LOCAL ERR ErrRECIStreamRecordsIAppendColumnValue(
 
     //  copy the column value to the output
 
+    {
     RECORD_BUFFER_COLUMN_VALUE* pcolumnValue = (RECORD_BUFFER_COLUMN_VALUE*)( (BYTE*)pcontext->pvData + pcontext->cbDataGenerated );
     pcontext->cbDataGenerated += sizeof( RECORD_BUFFER_COLUMN_VALUE ) + cbData;
 
@@ -3658,6 +3663,7 @@ LOCAL ERR ErrRECIStreamRecordsIAppendColumnValue(
         default:
             memcpy( pcolumnValue->rgbValue, pvData, cbData );
             break;
+    }
     }
 
 HandleError:
@@ -5175,6 +5181,7 @@ ERR VTAPI ErrIsamRetrieveColumnFromRecordStream(
     {
         Error( ErrERRCheck( JET_errInvalidParameter ) );
     }
+    {
     const RECORD_BUFFER_COLUMN_VALUE* const pcolumnValue = (const RECORD_BUFFER_COLUMN_VALUE* const)( (BYTE*)pvData + pheaderV1->ibRead );
     if ( sizeof( RECORD_BUFFER_COLUMN_VALUE ) + pcolumnValue->cbValue < pcolumnValue->cbValue )
     {
@@ -5212,6 +5219,7 @@ ERR VTAPI ErrIsamRetrieveColumnFromRecordStream(
     if ( pcolumnValue->fNull )
     {
         err = ErrERRCheck( JET_wrnColumnNull );
+    }
     }
 
 HandleError:

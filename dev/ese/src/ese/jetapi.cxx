@@ -1677,6 +1677,7 @@ void CIsamSequenceDiagLog::InitSequence( _In_ const IsamSequenceDiagLogType isdl
     memset( m_rgDiagInfo, 0, sizeof(SEQDIAGINFO) * m_cseqMax );
     Assert( m_rgDiagInfo[1].secThrottled == 0.0 );
 
+    {
     SEQFIXEDDATA * pT = PvFaultInj( 40922, new SEQFIXEDDATA );
     if ( pT )
     {
@@ -1691,6 +1692,7 @@ void CIsamSequenceDiagLog::InitSequence( _In_ const IsamSequenceDiagLogType isdl
     Trigger( eSequenceStart );
 
     return; //  success ...
+    }
 
 HandleError:
 
@@ -13878,6 +13880,7 @@ LOCAL JET_ERR JetGetPageInfoEx(
             break;
     }
 
+    {
     ULONG cPageInfo = cbPageInfo / cbStruct;
     
     if( 0 == pvPages || 0 == cbData || 0 == rgPageInfo || 0 == cbPageInfo )
@@ -14038,6 +14041,7 @@ LOCAL JET_ERR JetGetPageInfoEx(
                 AssertSz( fFalse, "Please, decide what to do for dbtime, structureChecksum and flags!" );
             }
         }
+    }
     }
 
 HandleError:
@@ -14436,6 +14440,7 @@ ERR CAutoIDXCREATE2::_ErrSet( JET_INDEXCREATE_W * pindexcreate )
     m_pindexcreate->szIndexName = m_szIndexName;
 
     size_t cchActual;
+    {
     // we reserve space for the longest key possible including the 2 zeros as the end
     // plus the potential LANGID and CbVarSegMac at the end
     const ULONG cbAllocateMax = sizeof(char) * ( (JET_ccolKeyMost*(JET_cbNameMost+1)) + 1 + ( sizeof(LANGID) + 1 + 1 + sizeof( BYTE ) + 1 + 1 ) );
@@ -14499,6 +14504,7 @@ ERR CAutoIDXCREATE2::_ErrSet( JET_INDEXCREATE_W * pindexcreate )
     // we are in the limits of allocation
     //
     Assert( cbAllocateMax >= m_pindexcreate->cbKey );
+    }
 
     m_pindexcreate->grbit = pindexcreate->grbit;
     m_pindexcreate->ulDensity = pindexcreate->ulDensity;
@@ -14610,6 +14616,7 @@ ERR CAutoIDXCREATE2::ErrSet( JET_INDEXCREATE3_W * pindexcreate3 )
     m_pindexcreate->szIndexName = m_szIndexName;
 
     size_t cchActual;
+    {
     // we reserve space for the longest key possible including the 2 zeros as the end
     // plus the potential LANGID and CbVarSegMac at the end
     const ULONG cbAllocateMax = sizeof(char) * ( (JET_ccolKeyMost*(JET_cbNameMost+1)) + 1 + ( sizeof(LANGID) + 1 + 1 + sizeof( BYTE ) + 1 + 1 ) );
@@ -14670,6 +14677,7 @@ ERR CAutoIDXCREATE2::ErrSet( JET_INDEXCREATE3_W * pindexcreate3 )
     // we are in the limits of allocation
     //
     Assert( cbAllocateMax >= m_pindexcreate->cbKey );
+    }
 
     m_pindexcreate->grbit = pindexcreate3->grbit;
     m_pindexcreate->ulDensity = pindexcreate3->ulDensity;
@@ -14846,6 +14854,7 @@ ERR CAutoIDXCREATE3::ErrSet( JET_INDEXCREATE2_W * pindexcreate2 )
     m_pindexcreate->szIndexName = m_szIndexName;
 
     size_t cchActual;
+    {
     // we reserve space for the longest key possible including the 2 zeros as the end
     // plus the potential LANGID and CbVarSegMac at the end
     const ULONG cbAllocateMax = sizeof(char) * ( (JET_ccolKeyMost*(JET_cbNameMost+1)) + 1 + ( sizeof(LANGID) + 1 + 1 + sizeof( BYTE ) + 1 + 1 ) );
@@ -14906,6 +14915,7 @@ ERR CAutoIDXCREATE3::ErrSet( JET_INDEXCREATE2_W * pindexcreate2 )
     // we are in the limits of allocation
     //
     Assert( cbAllocateMax >= m_pindexcreate->cbKey );
+    }
 
     m_pindexcreate->grbit = pindexcreate2->grbit;
     m_pindexcreate->ulDensity = pindexcreate2->ulDensity;
@@ -14994,6 +15004,7 @@ ERR CAutoIDXCREATE3::ErrSet( JET_INDEXCREATE3_W * pindexcreate3 )
     m_pindexcreate->szIndexName = m_szIndexName;
 
     size_t cchActual;
+    {
     // we reserve space for the longest key possible including the 2 zeros as the end
     // plus the potential LANGID and CbVarSegMac at the end
     const ULONG cbAllocateMax = sizeof(char) * ( (JET_ccolKeyMost*(JET_cbNameMost+1)) + 1 + ( sizeof(LANGID) + 1 + 1 + sizeof( BYTE ) + 1 + 1 ) );
@@ -15054,6 +15065,7 @@ ERR CAutoIDXCREATE3::ErrSet( JET_INDEXCREATE3_W * pindexcreate3 )
     // we are in the limits of allocation
     //
     Assert( cbAllocateMax >= m_pindexcreate->cbKey );
+    }
 
     m_pindexcreate->grbit = pindexcreate3->grbit;
     m_pindexcreate->ulDensity = pindexcreate3->ulDensity;
@@ -16549,6 +16561,7 @@ LOCAL JET_ERR JetCreateIndexEx2W(
         Alloc( rgindexcreateauto = new CAutoIDXCREATE2[cIndexCreate] );
     }
 
+    {
     JET_INDEXCREATE2_W * pidxCurr = pindexcreate;
     JET_INDEXCREATE2_W * pidxNext = NULL;
     for( iIndexCreate = 0 ; iIndexCreate < cIndexCreate; iIndexCreate++, pidxCurr = pidxNext )
@@ -16572,6 +16585,7 @@ LOCAL JET_ERR JetCreateIndexEx2W(
         //  back into the converter before Result() propagates it to the client structure.
         ((JET_INDEXCREATE2_A*)(rgindexcreateauto[iIndexCreate]))->err = rgindexcreateEngine[iIndexCreate].err;
         rgindexcreateauto[iIndexCreate].Result( );
+    }
     }
 
 HandleError:
@@ -16621,6 +16635,7 @@ LOCAL JET_ERR JetCreateIndexEx1W(
         Alloc( rgindexcreateauto = new CAutoIDXCREATE2[cIndexCreate] );
     }
 
+    {
     JET_INDEXCREATE_W * pidxCurr = pindexcreate;
     JET_INDEXCREATE_W * pidxNext = NULL;
     for( iIndexCreate = 0 ; iIndexCreate < cIndexCreate; iIndexCreate++, pidxCurr = pidxNext )
@@ -16644,6 +16659,7 @@ LOCAL JET_ERR JetCreateIndexEx1W(
         //  back into the converter before Result() propagates it to the client structure.
         ((JET_INDEXCREATE2_A*)(rgindexcreateauto[iIndexCreate]))->err = rgindexcreateEngine[iIndexCreate].err;
         rgindexcreateauto[iIndexCreate].Result( );
+    }
     }
 
 HandleError:
@@ -16670,6 +16686,7 @@ LOCAL JET_ERR JetCreateIndexEx3W(
         Alloc( rgindexcreateauto = new CAutoIDXCREATE3[cIndexCreate] );
     }
 
+    {
     JET_INDEXCREATE3_W * pidxCurr = pindexcreate;
     JET_INDEXCREATE3_W * pidxNext = NULL;
     for ( iIndexCreate = 0 ; iIndexCreate < cIndexCreate; iIndexCreate++, pidxCurr = pidxNext )
@@ -16695,6 +16712,7 @@ LOCAL JET_ERR JetCreateIndexEx3W(
         //  back into the converter before Result() propagates it to the client structure.
         ((JET_INDEXCREATE3_A*)(rgindexcreateauto[iIndexCreate]))->err = rgindexcreateEngine[iIndexCreate].err;
         rgindexcreateauto[iIndexCreate].Result( );
+    }
     }
 
 HandleError:
@@ -18463,10 +18481,12 @@ ERR ErrINSTPrepareTargetInstance(
     // then the instance will use the default global one (szBaseName)
     WCHAR wszDefaultBaseName[ 16 ];
     Call( ErrGetSystemParameter( NULL, JET_sesidNil, JET_paramBaseName, NULL, wszDefaultBaseName, sizeof( wszDefaultBaseName ) ) );
+    {
     const WCHAR * wszCurrentLogBaseName = wszRestoreLogBaseName?wszRestoreLogBaseName:wszDefaultBaseName;
     if ( 0 != _wcsnicmp( SzParam( pinstTarget, JET_paramBaseName ), wszCurrentLogBaseName, JET_BASE_NAME_LENGTH) )
     {
         Error( ErrERRCheck( JET_errBadRestoreTargetInstance ) );
+    }
     }
 
     // with circular logging we don't try to play forward logs, they are probably missing anyway
@@ -18770,10 +18790,12 @@ LOCAL JET_ERR JetExternalRestoreEx(
         }
     }
 
+    {
     ULONG cchNewInstanceName = cchTargetDisplayName + LOSStrLengthW(wszRestoreInstanceNameUsed) + 4 + 1;
     Alloc( wszNewInstanceName = new WCHAR[ cchNewInstanceName ] );
     OSStrCbFormatW( wszNewInstanceName, cchNewInstanceName*sizeof(WCHAR), L"%-*s%s%04lu", (ULONG)cchTargetDisplayName, wszTargetDisplayName ? wszTargetDisplayName : L"",
             wszRestoreInstanceNameUsed, AtomicIncrement( (LONG*)&g_cRestoreInstance ) % 10000L );
+    }
 
     Call ( ErrNewInst( &pinst, wszNewInstanceName, NULL, &ipinst ) );
     Assert( !pinst->m_fJetInitialized );
@@ -21613,6 +21635,7 @@ LOCAL JET_ERR JetInitEx(
 
     // report our successful init and timings
 
+    {
     const ULONG cbAdditionalFixedData = pinst->m_isdlInit.CbSprintFixedData();
     WCHAR * wszAdditionalFixedData = (WCHAR *)_alloca( cbAdditionalFixedData );
     pinst->m_isdlInit.SprintFixedData( wszAdditionalFixedData, cbAdditionalFixedData );
@@ -21646,11 +21669,14 @@ LOCAL JET_ERR JetInitEx(
     OSTraceWriteRefLog( ostrlSystemFixed, sysosrtlInitSucceed|sysosrtlContextInst, pinst, (PVOID)&(pinst->m_iInstance), sizeof(pinst->m_iInstance) );
 
     return err;
+    }
 
 TermAlloc:
 
+    {
     ULONG rgul[4] = { (ULONG)pinst->m_iInstance, (ULONG)err, PefLastThrow()->UlLine(), UlLineLastCall() };
     OSTraceWriteRefLog( ostrlSystemFixed, sysosrtlInitFail|sysosrtlContextInst, pinst, rgul, sizeof(rgul) );
+    }
 
     Assert( err < JET_errSuccess );
     Expected( !fInCritSec );
@@ -23004,6 +23030,7 @@ ERR CAutoINSTANCE_INFOW::ErrGet( ULONG *pcInstanceInfo, JET_INSTANCE_INFO_A ** p
     Alloc( lpvNew = PvOSMemoryHeapAlloc( cbTotal ) );
     memset( lpvNew, 0, cbTotal );
 
+    {
     char * lpvCurrent = ((char*)lpvNew) + m_cInstanceInfo * sizeof(JET_INSTANCE_INFO_A);
     char * szCurrent = (char*)lpvCurrent + cDataPtrs * sizeof(char*);
     cbTotal -= m_cInstanceInfo * sizeof(JET_INSTANCE_INFO_A);
@@ -23094,6 +23121,7 @@ ERR CAutoINSTANCE_INFOW::ErrGet( ULONG *pcInstanceInfo, JET_INSTANCE_INFO_A ** p
     *paInstanceInfo = (JET_INSTANCE_INFO_A*)lpvNew;
     *pcInstanceInfo = m_cInstanceInfo;
     lpvNew = NULL;
+    }
 
 HandleError:
     OSMemoryHeapFree( lpvNew );
@@ -23599,6 +23627,7 @@ JET_ERR ErrTESTHOOKAlterDatabaseFileHeader( const JET_TESTHOOKALTERDBFILEHDR * c
     C_ASSERT( OffsetOf( DBFILEHDR_FIX, le_ulDaeUpdateMajor ) == JET_ibfieldDbFileHdrUpdateMajor );
     C_ASSERT( OffsetOf( DBFILEHDR_FIX, le_ulDaeUpdateMinor ) == JET_ibfieldDbFileHdrUpdateMinor );
 
+    {
     BYTE * const pbHdrField = ((BYTE*)pdbfilehdr) + palterdbfilehdr->ibField;
 
     if ( palterdbfilehdr->grbit & JET_bitAlterDbFileHdrAddField )
@@ -23627,6 +23656,7 @@ JET_ERR ErrTESTHOOKAlterDatabaseFileHeader( const JET_TESTHOOKALTERDBFILEHDR * c
     if ( pfm )
     {
         pfm->TermFlushMap();
+    }
     }
 
 HandleError:

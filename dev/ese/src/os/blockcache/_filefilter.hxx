@@ -3080,10 +3080,12 @@ ERR TFileFilter<I>::ErrVerifyAccess( _In_ const COffsets& offsets )
     //  if the requested offset range conflicts with a write back then we cannot allow the cache to access these
     //  offsets or it could cause a deadlock
 
+    {
     const CMeteredSection::Group group = m_msPendingWriteBacks.GroupActive();
     if ( !FAccessPermitted( offsets, group ) )
     {
         Error( ErrBlockCacheInternalError( "CachedFileIORangeConflict" ) );
+    }
     }
 
 HandleError:
@@ -3475,6 +3477,7 @@ ERR TFileFilter<I>::ErrTryEnqueueWriteBack( _In_                    const TraceC
 
     //  if we are already at the max pending write backs then reject new requests
 
+    {
     const size_t cPendingWriteBacks = CPendingWriteBacks();
     const size_t cPendingWriteBackMax = CPendingWriteBackMax();
 
@@ -3489,6 +3492,7 @@ ERR TFileFilter<I>::ErrTryEnqueueWriteBack( _In_                    const TraceC
     if ( m_cPendingWriteBacksMax < cPendingWriteBacks + 1 )
     {
         m_cPendingWriteBacksMax = max( 1, min( cPendingWriteBackMax, 2 * m_cPendingWriteBacksMax ) );
+    }
     }
 
     if ( m_rgparrayUnused[ 0 ]->ErrSetCapacity( m_cPendingWriteBacksMax ) != CArray<COffsets>::ERR::errSuccess )
@@ -3830,6 +3834,7 @@ ERR TFileFilter<I>::ErrCacheRead(   _In_                    const TraceContext& 
 
     //  determine the caching policy for this read
 
+    {
     const ICache::CachingPolicy cp = CpGetCachingPolicy( tc, fFalse );
 
     //  if the file isn't attached to the cache then read as if it is a cache miss.  otherwise, use the cache
@@ -3925,6 +3930,7 @@ ERR TFileFilter<I>::ErrCacheRead(   _In_                    const TraceContext& 
 
         Assert( err != errDiskTilt );
         Call( err );
+    }
     }
 
 HandleError:
@@ -4101,6 +4107,7 @@ ERR TFileFilter<I>::ErrCacheWrite(  _In_                    const TraceContext& 
 
     //  determine the caching policy for this write
 
+    {
     const ICache::CachingPolicy cp = CpGetCachingPolicy( tc, fTrue );
 
     //  if the file isn't attached to the cache then write as if it is a write through.  otherwise, use the cache
@@ -4191,6 +4198,7 @@ ERR TFileFilter<I>::ErrCacheWrite(  _In_                    const TraceContext& 
 
         Assert( err != errDiskTilt );
         Call( err );
+    }
     }
 
 HandleError:

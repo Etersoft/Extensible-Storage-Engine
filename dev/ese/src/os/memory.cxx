@@ -987,6 +987,7 @@ ERR ErrOSMemoryPageResidenceMapScanStart( const size_t cbMax, _Out_ DWORD * cons
     Alloc( g_residencemap.psbm = new CSparseBitmap );
 
     Call( ErrFaultInjection( 37584 /* should fail with JET_errOutOfMemory */ ) );
+    {
     IBitmapAPI::ERR errBM = g_residencemap.psbm->ErrInitBitmap( cbit );
     if ( errBM != IBitmapAPI::ERR::errSuccess )
     {
@@ -1037,6 +1038,7 @@ ERR ErrOSMemoryPageResidenceMapScanStart( const size_t cbMax, _Out_ DWORD * cons
     *pdwUpdateId = g_residencemap.dwUpdateId;
 
     return JET_errSuccess;
+    }
 
 HandleError:
 
@@ -1113,6 +1115,7 @@ ERR ErrOSMemoryPageResidenceMapRetrieve( void* const pv, const size_t cb, IBitma
         Call( ErrERRCheck( JET_errOutOfMemory ) );
     }
 
+    {
     const size_t cpageQWSChunkSize = g_cbQWSChunkSize / OSMemoryPageCommitGranularity();
 
     // we roundup() by 1 if we don't have an even number of cpageQWSChunkSizes.
@@ -1198,6 +1201,7 @@ ERR ErrOSMemoryPageResidenceMapRetrieve( void* const pv, const size_t cb, IBitma
     //  return the resident memory bitmap
 
     *ppbmapi        = g_residencemap.psbm;
+    }
 
 HandleError:
 
@@ -1240,6 +1244,7 @@ BOOL FOSMemoryPageResident( void* const pv, const size_t cb )
 
     //  query the status of these VM pages
 
+    {
     const size_t cbmwsexinfo = sizeof( MEMORY_WORKING_SET_EX_INFORMATION ) * cPageVM;
     pmwsexinfo = (MEMORY_WORKING_SET_EX_INFORMATION*)_alloca( cbmwsexinfo );
 
@@ -1262,6 +1267,7 @@ BOOL FOSMemoryPageResident( void* const pv, const size_t cb )
         fResident =     pmwsexinfo[ iPageVM ].u1.VirtualAttributes.Valid ||
                         (   !pmwsexinfo[ iPageVM ].u1.VirtualAttributes.Valid &&
                             pmwsexinfo[ iPageVM ].u1.VirtualAttributes.Invalid.Location == MemoryLocationResident );
+    }
     }
 
 HandleError:

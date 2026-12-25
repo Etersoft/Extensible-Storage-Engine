@@ -1591,6 +1591,7 @@ ERR ErrIOArchiveShrunkPages(
     BYTE* const pv = (BYTE*)PvOSMemoryPageAlloc( (DWORD)g_rgfmp[ ifmp ].CbOfCpg( cpgIoSize ), NULL );
     Alloc( pv );
 
+    {
     FMP* const pfmp = g_rgfmp + ifmp;
     INST* const pinst = pfmp->Pinst();
     DATETIME dt;
@@ -1648,6 +1649,7 @@ ERR ErrIOArchiveShrunkPages(
         Call( ErrUtilFlushFileBuffers( pfapi, iofrUtility ) );
         delete pfapi;
         pfapi = NULL;
+    }
     }
 
 HandleError:
@@ -2047,6 +2049,7 @@ ERR ErrIOOpenDatabase(
         }
     }
 
+    {
     ULONG rgul[4] = { (ULONG)ifmp, 0x42, 0, 0 };
     *((DWORD_PTR*)&(rgul[2])) = (DWORD_PTR)pfapi;
     OSTraceWriteRefLog( ostrlSystemFixed, sysosrtlSetPfapi|sysosrtlContextFmp, pfmp, rgul, sizeof(rgul) );
@@ -2055,6 +2058,7 @@ ERR ErrIOOpenDatabase(
     Assert( pfmp->Pfapi() != NULL );
 
     return err;
+    }
 
 HandleError:
     Assert( err < JET_errSuccess );
@@ -2282,6 +2286,7 @@ ERR ISAMAPI ErrIsamGetInstanceInfo(
     pCurrentPosNames = (WCHAR*)(pCurrentPosArrays + ( 3 * cDatabasesTotal * sizeof(WCHAR *) ));
     cbCurrentPosNames = cbMemoryBuffer - ( ((CHAR*)pCurrentPosNames) - pMemoryBuffer );
 
+    {
     ULONG cInstancesExpected = cInstances;
 
     for ( ipinst = 0, cInstances = 0; ipinst < g_cpinstMax; ipinst++ )
@@ -2399,6 +2404,7 @@ ERR ISAMAPI ErrIsamGetInstanceInfo(
                 + ( 3 * cDatabasesTotal * sizeof(WCHAR *) )
             == pCurrentPosArrays );
     Assert( pMemoryBuffer + cbMemoryBuffer == (CHAR*)pCurrentPosNames );
+    }
 
 HandleError:
 
@@ -3592,6 +3598,7 @@ ERR ISAMAPI ErrIsamOSSnapshotPrepareInstance( JET_OSSNAPID snapId, INST * pinst,
     }
 
     Assert( pinstNil != pinst );
+    {
     const ULONG             ipinst      = IpinstFromPinst( pinst );
 
     //  verify instance is not already participating in a backup
@@ -3613,6 +3620,7 @@ ERR ISAMAPI ErrIsamOSSnapshotPrepareInstance( JET_OSSNAPID snapId, INST * pinst,
 
     Assert ( JET_errSuccess == err );
     return err;
+    }
 
 HandleError:
     CESESnapshotSession::SnapshotCritLeave();
@@ -4029,6 +4037,7 @@ ERR ISAMAPI ErrIsamOSSnapshotEnd(   const JET_OSSNAPID snapId, const    JET_GRBI
         Error( ErrERRCheck( JET_errOSSnapshotInvalidSequence ) );
     }
 
+    {
     const BOOL fContinueAfterThaw = pSession->FContinueAfterThaw();
 
     // we can mark the database headers based on
@@ -4105,6 +4114,7 @@ ERR ISAMAPI ErrIsamOSSnapshotEnd(   const JET_OSSNAPID snapId, const    JET_GRBI
 
     CESESnapshotSession::RemoveSession( pSession );
     pSession = NULL;
+    }
 
 HandleError:
     CESESnapshotSession::SnapshotCritLeave();
@@ -4607,6 +4617,7 @@ ERR ErrBeginDatabaseIncReseedTracing_( _In_ IFileSystemAPI * pfsapi, _In_ JET_PC
 
     //  create the tracing file
 
+    {
     CPRINTF * const pcprintfAlloc = new CPRINTFFILE( wszIrsRawFile, CPRINTFFILE::FILEENCODING::ASCII );
     Alloc( pcprintfAlloc ); // avoid clobbering the default / NULL tracer
 
@@ -4617,6 +4628,7 @@ ERR ErrBeginDatabaseIncReseedTracing_( _In_ IFileSystemAPI * pfsapi, _In_ JET_PC
     //  start putting stuff in the washer
 
     (**ppcprintf)( "Please ignore this file.  This is a tracing file for incremental reseed information.  You can delete this file if it bothers you.\r\n" );
+    }
 
 HandleError:
 
@@ -4760,6 +4772,7 @@ ERR CIrsOpContext::ErrCheckAttachedIrsContext( const INST * const pinst, PCWSTR 
             Error( ErrERRCheck( JET_errDatabaseNotFound ) );
         }
 
+    {
     //  
     //  Double Check DBHFILEHDR matches (not strictly necessary)
     //
@@ -4787,6 +4800,7 @@ ERR CIrsOpContext::ErrCheckAttachedIrsContext( const INST * const pinst, PCWSTR 
     }
     OSMemoryPageFree( pdbfilehdrCheck );
     Call( err ); // for ErrUtilReadShadowedHeader + header validate / checksum.
+    }
         
     //
     //  Check all expected handles are open
@@ -4980,6 +4994,7 @@ ERR ErrIRSAttachDatabaseForIrsV2( _Inout_ INST * const pinst, _In_ PCWSTR wszDat
     //  get some other resources together
     Alloc( pdbfilehdr = (DBFILEHDR*)PvOSMemoryPageAlloc( g_cbPage, NULL ) );
 
+    {
     WCHAR wszDatabasePath[OSFSAPI_MAX_PATH] = L"";
     if ( pfapiDb->ErrPath( wszDatabasePath ) >= JET_errSuccess )
     {
@@ -4988,6 +5003,7 @@ ERR ErrIRSAttachDatabaseForIrsV2( _Inout_ INST * const pinst, _In_ PCWSTR wszDat
     else
     {
         (*pcprintfIncReSeedTrace)( "Database File: %ws (note: Couldn't retrieve full path!)\r\n", wszDatabase );
+    }
     }
 
     //  read in the header of this database
@@ -5222,6 +5238,7 @@ ERR ErrIsamBeginDatabaseIncrementalReseed(
 
     TraceFuncBegun( pirs->PcprintfTrace(), __FUNCTION__ );  // must be after ErrIRSAttachDatabaseForIrsV2() - so trace file initialized.
 
+    {
     DBFILEHDR * pdbfilehdr = pirs->Pdbfilehdr();
     pcprintfIncReSeedTrace = pirs->PcprintfTrace();
     Assert( pdbfilehdr && pcprintfIncReSeedTrace );
@@ -5279,6 +5296,7 @@ ERR ErrIsamBeginDatabaseIncrementalReseed(
     Assert( pdbfilehdr == pirs->Pdbfilehdr() );
 
     Call( pirs->ErrFlushAttachedFiles( pinst, iofrIncReseedUtil ) );
+    }
 
 HandleError:
 
@@ -5462,6 +5480,7 @@ ERR ErrIsamEndDatabaseIncrementalReseed(
     Call( ErrIRSGetAttachedIrsContext( pinst, szDatabase, &pirs ) );
     Assert( pirs );
 
+    {
     DBFILEHDR *             pdbfilehdr                                      = pirs->Pdbfilehdr();
 
     //  start tracing (before anything else)
@@ -6037,6 +6056,7 @@ RestartFromLowerLogGeneration:
     (*pirs->PcprintfTrace())( "Completed IRSv2 Header Update!\r\n" );
     Call( ErrIRSDetachDatabaseIrsHandles( pinst, pirs, szDatabase, CIrsOpContext::eIrsDetachClean ) );
     Assert( !FIRSFindIrsContext( pinst, pirs ) );
+    }
 
 HandleError:
 
@@ -6548,6 +6568,7 @@ ERR ErrIsamRemoveLogfile(
         Error( ErrERRCheck( JET_errInvalidParameter ) );
     }
 
+    {
     const LONG lGeneration = plgfilehdr->lgfilehdr.le_lGeneration;
 
     if( lGeneration > pdbfilehdr->le_lGenMaxCommitted )
@@ -6584,6 +6605,7 @@ ERR ErrIsamRemoveLogfile(
     pdbfilehdr->le_lGenRecovering = 0;
     Assert( lGeneration == pdbfilehdr->le_lGenMaxCommitted+1 );
     Assert( pdbfilehdr->le_lGenMaxCommitted >= pdbfilehdr->le_lGenMaxRequired );
+    }
 
     memset( &(pdbfilehdr->logtimeGenMaxCreate), '\0', sizeof( LOGTIME ) );
 

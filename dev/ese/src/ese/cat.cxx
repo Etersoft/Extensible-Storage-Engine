@@ -701,6 +701,7 @@ LOCAL ERR ErrCATIRetrieveLocaleInformation(
     CallS( err );
     Assert( dataField.Cb() == sizeof(ULONG) );
     Assert( dataField.Cb() == sizeof(LE_IDXFLAG) );
+    {
     const LE_IDXFLAG * const    ple_idxflag = (LE_IDXFLAG*)dataField.Pv();
     const IDBFLAG idbflag = ple_idxflag->fidb;
     fUserSpecifiedLocale = !!( fidbLocaleSet & idbflag );
@@ -757,6 +758,7 @@ LOCAL ERR ErrCATIRetrieveLocaleInformation(
         {
             Call( ErrNORMLcidToLocale( *plcidOutput, wszOutputLocaleName, cchLocaleNameT ) );
         }
+    }
     }
 
     // Look up the stored Versioning information, but only if there's a Unicode column.
@@ -1211,6 +1213,7 @@ LOCAL ERR ErrCATIMarshallExtendedSpaceHints(
     //  Get the extended space hints portion of the space hints.
     //
     ULONG cTotalHints;
+    {
     ULONG * pulHints =  PulCATIGetExtendedHintsStart( sysobj, fDeferredLongValueHints, pSpacehints, &cTotalHints );
 
     //  Now "compress" everything that is non-zero.
@@ -1251,6 +1254,7 @@ LOCAL ERR ErrCATIMarshallExtendedSpaceHints(
     // Success.
     *pcbSetBuffer = cbSetBuffer;
     err = JET_errSuccess;
+    }
 
 HandleError:
 
@@ -1294,6 +1298,7 @@ ERR ErrCATIUnmarshallExtendedSpaceHints(
         Error( ErrERRCheck( JET_errCatalogCorrupted ) );
     }
 
+    {
     UnalignedLittleEndian< ULONG > * puleArray = NULL;
     puleArray = (UnalignedLittleEndian< ULONG > *)&(pBuffer[sizeof(bCATExtendedSpaceHintsVersion)]);
     ULONG cArray = ( cbBuffer - sizeof(bCATExtendedSpaceHintsVersion) ) / sizeof(ULONG);
@@ -1325,6 +1330,7 @@ ERR ErrCATIUnmarshallExtendedSpaceHints(
 
     CallS( ErrCATCheckJetSpaceHints( cbPageSize, pSpacehints ) );
     err = JET_errSuccess;
+    }
 
 HandleError:
 
@@ -1843,6 +1849,7 @@ ERR ErrCATIRetrieveSpaceHints(
                 &dataField ) );
     CallS( err );
     Assert( dataField.Cb() == sizeof(SYSOBJ) );
+    {
     const SYSOBJ    sysobj = (SYSOBJ) (*(UnalignedLittleEndian< ULONG > *) dataField.Pv());
     Assert( sysobj == sysobjTable || sysobj == sysobjIndex || sysobj == sysobjLongValue );
 
@@ -1932,6 +1939,7 @@ ERR ErrCATIRetrieveSpaceHints(
 
     Call( ErrCATCheckJetSpaceHints( g_rgfmp[ pfucbCatalog->ifmp ].CbPage(), pSpacehints ) );
     err = wrn;
+    }
 
 HandleError:
 
@@ -3617,6 +3625,7 @@ LOCAL ERR ErrCATIDeleteTableColumn(
 
     // Replace column name with bogus name of the form "JetStub_<objidFDP>_<fid>".
     OSStrCbCopyA( szStubName, sizeof(szStubName), szDeletedColumnStubPrefix );
+    {
     const size_t cbPrefix = strlen( szDeletedColumnStubPrefix );
     _ultoa_s( objidTable,
               szStubName + cbPrefix,
@@ -3631,6 +3640,7 @@ LOCAL ERR ErrCATIDeleteTableColumn(
               szStubName + cbStubName,
               CbRemainingInObject( szStubName, szStubName + cbStubName, sizeof(szStubName) / sizeof(*szStubName) ),
               10 );
+    }
 
     Assert( strlen( szStubName ) < cbMaxDeletedColumnStubName );
     Call( ErrIsamSetColumn(
@@ -4482,9 +4492,11 @@ ERR ErrCATGetObjectNameFromObjid(
 
     memset( szName, '\0', cbName);
 
+    {
     const INT cbDataField = dataField.Cb();
 
     memcpy( szName, dataField.Pv(), min( cbName, (ULONG)cbDataField ) );
+    }
 
 HandleError:
     CallS( ErrCATClose( ppib, pfucbCatalog ) );
@@ -4665,6 +4677,7 @@ ERR ErrCATGetIndexLocaleName(
 
     Assert( NULL != wszLocaleName );
 
+    {
     const ULONG cchLocaleName = cbLocaleName / sizeof(WCHAR);
     Call( ErrCATIRetrieveLocaleInformation(
         pfucbCatalog,
@@ -4674,6 +4687,7 @@ ERR ErrCATGetIndexLocaleName(
         NULL,
         NULL,
         NULL ) );
+    }
 
 HandleError:
 
@@ -5170,6 +5184,7 @@ ERR ErrCATGetColumnCallbackInfo(
                 pfucbCatalog->kdfCurr.data,
                 &dataField ) );
 
+    {
     INT cbDataField = dataField.Cb();
 
     Assert( cchCallbackMax > JET_cbNameMost );
@@ -5305,6 +5320,7 @@ ERR ErrCATGetColumnCallbackInfo(
             szDependantColumns[*pchDependantColumns] = '\0';
             ++(*pchDependantColumns);
         }
+    }
     }
 
 HandleError:
@@ -6126,6 +6142,7 @@ LOCAL ERR ErrCATIInitFIELD(
                 &dataField ) );
     CallS( err );
 
+    {
     const INT cbDataField = dataField.Cb();
 
     if ( cbDataField < 0 || cbDataField > JET_cbNameMost )
@@ -6137,6 +6154,7 @@ LOCAL ERR ErrCATIInitFIELD(
     Assert( sizeof( szColumnName ) > cbDataField );
     UtilMemCpy( szColumnName, dataField.Pv(), cbDataField );
     szColumnName[cbDataField] = 0;      // Add null-termination.
+    }
 
     // Add column name to table's byte pool.  On error, the entire TDB
     // and its byte pool is cleaned up, so we don't have to worry about
@@ -7071,6 +7089,7 @@ LOCAL ERR ErrCATIInitIDB(
                 &dataField ) );
     CallS( err );
 
+    {
     const INT cbDataField = dataField.Cb();
 
     if ( cbDataField < 0 || cbDataField > JET_cbNameMost )
@@ -7597,6 +7616,7 @@ LOCAL ERR ErrCATIInitIDB(
     }
 
     Assert( pidb->CbVarSegMac() <= pidb->CbKeyMost() );
+    }
 
 HandleError:
     Assert( locOnCurBM == pfucbCatalog->locLogical );
@@ -8255,6 +8275,7 @@ ERR ErrCATInitFCB( FUCB *pfucbTable, OBJID objidTable, const BOOL fSkipPgnoFDPLa
                 &dataField ) );
     CallS( err );
 
+    {
     INT cbDataField = dataField.Cb();
 
     if ( cbDataField < 0 || cbDataField  > JET_cbNameMost )
@@ -8532,6 +8553,7 @@ ERR ErrCATInitFCB( FUCB *pfucbTable, OBJID objidTable, const BOOL fSkipPgnoFDPLa
     // We do not allow arbitrary large chunk size right now
     Assert( cbLVChunkMost <= (LONG)UlParam( JET_paramLVChunkSizeMost ) );
     ptdb->SetLVChunkMost( cbLVChunkMost );
+    }
 
     if ( fHitEOF )
     {
@@ -10861,6 +10883,7 @@ ERR ErrCATIncreaseMaxColumnSize(
         &dataField ) );
     CallS( err );
     Assert( dataField.Cb() == sizeof(JET_COLTYP) );
+    {
     const JET_COLTYP coltyp = *( UnalignedLittleEndian< JET_COLTYP > *)dataField.Pv();
 
     JET_COLUMNID columnid = objidNil;
@@ -10893,6 +10916,7 @@ ERR ErrCATIncreaseMaxColumnSize(
         default:
             Call( ErrERRCheck( JET_errInvalidParameter ) );
             break;
+    }
     }
 
     if ( cbMaxLen > 0 )
@@ -11336,6 +11360,7 @@ LOCAL ERR ErrCATIPossiblyChangeOneCallbackDLL(
                 pfucbCatalog->kdfCurr.data,
                 &dataField ) );
 
+    {
     const INT cbDataField = dataField.Cb();
 
     if ( cbDataField < 0 || cbDataField > JET_cbNameMost )
@@ -11385,6 +11410,7 @@ LOCAL ERR ErrCATIPossiblyChangeOneCallbackDLL(
                 ppib,
                 pfucbCatalog,
                 szCallbackNew ) );
+    }
     }
 
 HandleError:
@@ -13621,6 +13647,7 @@ ERR ErrCATPossiblyDeleteMSObjidsRecord(
             NULL ) );
     Assert( sizeof( objid ) == cbActual );
 
+    {
     const bool fIsBTree = ( sysobjTable == sysobj || sysobjIndex == sysobj || sysobjLongValue == sysobj );
     const bool fIsPrimaryIndex = ( sysobjIndex == sysobj ) && ( objidTable == objid );
 
@@ -13629,6 +13656,7 @@ ERR ErrCATPossiblyDeleteMSObjidsRecord(
     {
         Call( ErrCATDeleteMSObjidsRecord( ppib, pfucbCatalog->ifmp, objid ) );
         CATResetExtentPageCounts( ppib, pfucbCatalog->ifmp, objid );
+    }
     }
 
 HandleError:
@@ -15070,6 +15098,7 @@ ERR ErrCATCreateMSExtentPageCountCache(
 
     Call( ErrFILECloseTable( ppib, (FUCB *)tablecreateMSExtentPageCountCache.tableid ) );
 
+    {
     const WCHAR * rgwsz[] = { pfmp->WszDatabaseName(), L"FEATURE_ON" };
 
     UtilReportEvent(
@@ -15085,6 +15114,7 @@ ERR ErrCATCreateMSExtentPageCountCache(
     Assert( fInTransaction );
     Call( ErrDIRCommitTransaction( ppib, NO_GRBIT ) );
     fInTransaction = fFalse;
+    }
 
 HandleError:
 
@@ -15191,6 +15221,7 @@ ERR ErrCATDeleteMSExtentPageCountCache(
         break;
     }
 
+    {
     const WCHAR * rgwsz[] = { pfmp->WszDatabaseName(), pwszReason };
 
     UtilReportEvent(
@@ -15202,6 +15233,7 @@ ERR ErrCATDeleteMSExtentPageCountCache(
         0,
         NULL,
         PinstFromPpib( ppib ) );
+    }
 
 HandleError:
     if( fInTransaction )
@@ -15545,6 +15577,7 @@ ERR ErrCATGetNextNonRootObject(
         err = JET_errSuccess;
     }
 
+    {
     // We're correctly positioned at the record, retrieve the type.
     SYSOBJ sysobj = sysobjNil;
     while ( fTrue )
@@ -15593,6 +15626,7 @@ ERR ErrCATGetNextNonRootObject(
         }
         Call( err );
         err = JET_errSuccess;
+    }
     }
 
 HandleError:
@@ -15696,6 +15730,7 @@ ERR ErrCATGetNextObjectByPgnoFDP(
         err = JET_errSuccess;
     }
 
+    {
     // We're correctly positioned at the record, retrieve the type.
     SYSOBJ sysobj = sysobjNil;
     while ( fTrue )
@@ -15733,6 +15768,7 @@ ERR ErrCATGetNextObjectByPgnoFDP(
         }
         Call( err );
         err = JET_errSuccess;
+    }
     }
 
 HandleError:
@@ -15973,6 +16009,7 @@ ERR ErrCATVerifyMSObjids(
 
     Call( ErrIsamOpenTable( sesid, (JET_DBID) ifmp, &tableidCatalog, szMSO, NO_GRBIT ) );
 
+    {
     JET_COLUMNDEF rgcolumndef[] =
     {
         {   // objid
@@ -16027,6 +16064,7 @@ ERR ErrCATVerifyMSObjids(
 
     Call( ErrCATIPopulateMSObjids( sesid, tableidCatalog, msoInfoTemp ) );
     Call( ErrCATICompareMSObjids( sesid, msoInfo, msoInfoTemp, pcprintfError ) );
+    }
 
 HandleError:
     CATICloseMSObjids( sesid, &msoInfo );
@@ -17226,6 +17264,7 @@ LOCAL ERR ErrCATIGetLocaleInfo(
     }
 
     pwszLCID++;
+    {
     WCHAR * pwszVer = NULL;
     DWORD lcid = wcstol( pwszLCID, &pwszVer, 10 );
     if ( lcid == 0 )
@@ -17269,6 +17308,7 @@ LOCAL ERR ErrCATIGetLocaleInfo(
     plocaleinfo->m_lcid = lcid;
     plocaleinfo->m_qwVersion = qwSortedVersion;
     plocaleinfo->m_cIndices = cIndices;
+    }
 
 HandleError:
 
@@ -17461,6 +17501,7 @@ ERR ErrCATIGetLocaleNameInfo(
         &qwSortedVersion,
         &sortID ) );
 
+    {
     //
     //  Last, grab number of indices this applies to
     //
@@ -17488,6 +17529,7 @@ ERR ErrCATIGetLocaleNameInfo(
     plocaleinfo->m_sortID = sortID;
     plocaleinfo->m_qwVersion = qwSortedVersion;
     plocaleinfo->m_cIndices = cIndices;
+    }
 
 HandleError:
 
@@ -17866,6 +17908,7 @@ ERR ErrCATVerifyMSLocales(
     delete pkvpscursorMSysLocalesTable;
     pkvpscursorMSysLocalesTable = NULL;
 
+    {
     //  Look for the consistency marker.
     //
     BOOL fFoundConsistencyMarker = fFalse;
@@ -17879,6 +17922,7 @@ ERR ErrCATVerifyMSLocales(
         OSTrace( JET_tracetagUpgrade, "Detected corrupt MSysLocales table (missing consistency marker)\n" );
         AssertSzRTL( fFalse, "Whoa, MSysLocales is missing the consistency marker record! This is a bad inconsistency." );
         Error( ErrERRCheck( JET_errDatabaseCorrupted ) );
+    }
     }
 
     //  one more part, we must enumerate any locales left in DB that we didn't hit as part

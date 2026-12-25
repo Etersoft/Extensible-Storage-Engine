@@ -252,6 +252,7 @@ ERR ErrTDBCreate(
     Call( ptdb->MemPool().ErrAddEntry( NULL, cbFIELDPlaceholder, &itagNew ) );
     Assert( itagNew == itagTDBFields ); // Should be the first entry in the buffer.
 
+    {
     const ULONG     cbFieldInfo     = cfieldTotal * sizeof(FIELD);
     if ( cbFieldInfo > 0 )
     {
@@ -272,6 +273,7 @@ ERR ErrTDBCreate(
     //
     *pptdb = ptdb;
     return JET_errSuccess;
+    }
 
 HandleError:
     delete ptdb;
@@ -2044,6 +2046,7 @@ ERR ErrIsamPrereadTables( _In_ JET_SESID sesid, _In_ JET_DBID vdbid, __in_ecount
     sort( rgpgno, rgpgno + cwszTables );
     // note: we have effectively sorted any pgnoNull's to the beginning.
 
+    {
     //  find the first valid pgno in the sorted rgpgno array 
     INT iFirstTable = cwszTables;
     for( INT iTable = 0; iTable < cwszTables + 1; iTable++ )
@@ -2065,6 +2068,7 @@ ERR ErrIsamPrereadTables( _In_ JET_SESID sesid, _In_ JET_DBID vdbid, __in_ecount
         tcScope->nParentObjectClass = tceNone;
 
         BFPrereadPageList( ifmp, &( rgpgno[iFirstTable] ), bfprfDefault, ppib->BfpriPriority( ifmp ), *tcScope );
+    }
     }
 
 HandleError:

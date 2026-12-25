@@ -385,6 +385,7 @@ ERR ISAMAPI ErrIsamSystemInit()
     //  whether the specified lcid is installed
     Call( ErrNORMCheckLocaleName( pinstNil, wszLocaleNameDefault ) );
     AssertNORMConstants();
+    {
     QWORD qwSortVersion = 0;
     err = ErrNORMGetSortVersion( wszLocaleNameDefault, &qwSortVersion, NULL );
     CallS( err );
@@ -392,6 +393,7 @@ ERR ISAMAPI ErrIsamSystemInit()
     Assert( qwSortVersion != 0 );
     Assert( qwSortVersion != qwMax );
     Assert( qwSortVersion != g_qwUpgradedLocalesTable );
+    }
 
     //  Get OS info, LocalID etc
 
@@ -1106,8 +1108,10 @@ ERR ISAMAPI ErrIsamInit(    JET_INSTANCE    inst,
     return err;
 
 TermIT:
+    {
     const ERR errT = pinst->ErrINSTTerm( termtypeError );
     Assert( errT == JET_errSuccess || pinst->m_fTermAbruptly );
+    }
 
 TermLG:
     // there may be databases still attached from recovery - even if this

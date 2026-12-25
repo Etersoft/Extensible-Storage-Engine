@@ -2003,6 +2003,7 @@ ERR BACKUP_CONTEXT::ErrBKGetAttachInfo(
     Alloc( pwch = static_cast<WCHAR *>( PvOSMemoryHeapAlloc( cbActual ) ) );
 
     pwchT = pwch;
+    {
     ULONG cchT = cbActual / sizeof(WCHAR);
     for ( dbid = dbidUserLeast; dbid < dbidMax; dbid++ )
     {
@@ -2045,6 +2046,7 @@ ERR BACKUP_CONTEXT::ErrBKGetAttachInfo(
     /**/
     if ( wszzDatabases != NULL )
         UtilMemCpy( wszzDatabases, pwch, min( cbMax, cbActual ) );
+    }
 
 HandleError:
     /*  free buffer
@@ -3292,6 +3294,7 @@ ERR BACKUP_CONTEXT::ErrBKIGetLogInfo(
     /*  return list of log files and patch files
     /**/
     pchT = pch;
+    {
     ULONG cchT = cbActual / sizeof(WCHAR);
 
     CallS( m_pinst->m_pfsapi->ErrPathParse( wszFullLogFilePath, wszDirT, wszFNameT, wszExtT ) );
@@ -3348,6 +3351,7 @@ ERR BACKUP_CONTEXT::ErrBKIGetLogInfo(
     }
     Assert( pchT == pch + cbActual/sizeof(WCHAR) - 1 );
     *pchT = L'\0';
+    }
 
     /*  return data
     /**/

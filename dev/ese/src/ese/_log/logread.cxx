@@ -729,6 +729,7 @@ ERR LogPrereaderBase::ErrLGPPrereadExtendedPageRange( const DBID dbid, const PGN
         goto HandleError;
     }
 
+    {
     //  Find the page in our array.
     const size_t ipgMain = IpgLGPGetSorted( dbid, pgno );
 
@@ -847,6 +848,7 @@ ERR LogPrereaderBase::ErrLGPPrereadExtendedPageRange( const DBID dbid, const PGN
         //  Next page to preread.
         ipg += dipg;
     } while ( ( err >= JET_errSuccess ) && ( fMayGoLeft || fMayGoRight ) );
+    }
 
 HandleError:
 
@@ -1026,6 +1028,7 @@ LOG_VERIFY_STATE::ErrVerifyHeader( INST * pinst, IFileAPI * pfapi, __deref_in_bc
     {
         Error( ErrERRCheck( JET_errLogReadVerifyFailure ) );
     }
+    {
     const LGFILEHDR* const plgfilehdr = reinterpret_cast< const LGFILEHDR* >( *ppb );
 
     ChecksumPage(
@@ -1081,6 +1084,7 @@ LOG_VERIFY_STATE::ErrVerifyHeader( INST * pinst, IFileAPI * pfapi, __deref_in_bc
         *ppb += (DWORD)cbHeaderSpan;
         *pcb -= (DWORD)cbHeaderSpan;
         m_iSeg = plgfilehdr->lgfilehdr.le_csecHeader;
+    }
     }
 
 HandleError:
@@ -1751,6 +1755,7 @@ ReportCorruption:
             reason );
             
     WCHAR       szCorruption[64];
+    {
     const WCHAR*    rgpsz[3]        = { m_pLogStream->LogName(), L"", szCorruption };
 
     //  prepare the event-log messages
@@ -1845,6 +1850,7 @@ ReportCorruption:
 
         OSUHAEmitFailureTag( m_pinst, HaDbFailureTagRecoveryRedoLogCorruption, L"3aa8328c-8b3d-45a1-93c5-4ea6bea70ad4" );
         Call( ErrERRCheck_( JET_errLogFileCorrupt, __FILE__, lLine ) );
+    }
     }
 
 HandleError:
@@ -1962,6 +1968,7 @@ ERR LOG_READ_BUFFER::ErrLGLocateFirstRedoLogRecFF(
     // with shadow sector anymore)
     m_fIgnoreNextSectorReadFailure = fFalse;
 
+    {
     const USHORT csecRedo = min( max( ple_lgposRedo->le_isec, (USHORT)m_pLogStream->CSecHeader() ), m_lgposLastRec.isec );
 
     // read in start of log file
@@ -2009,6 +2016,7 @@ ERR LOG_READ_BUFFER::ErrLGLocateFirstRedoLogRecFF(
                     );
 
     return err;
+    }
 
 HandleError:
 

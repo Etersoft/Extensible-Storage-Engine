@@ -1269,6 +1269,7 @@ ERR CRevertSnapshot::ErrSetRBSFileApi( _In_ IFileAPI *pfapiRBS )
 
     Call( pfapiRBS->ErrPath( wszRBSAbsFilePath ) );
     
+    {
     const SIZE_T    cchRBSName       = sizeof( WCHAR ) * ( LOSStrLengthW( wszRBSAbsFilePath ) + 1 );
     Alloc( m_wszRBSCurrentFile = static_cast<WCHAR *>( PvOSMemoryHeapAlloc( cchRBSName ) ) );
     Call( ErrOSStrCbCopyW( m_wszRBSCurrentFile, cchRBSName, wszRBSAbsFilePath ) );
@@ -1285,6 +1286,7 @@ ERR CRevertSnapshot::ErrSetRBSFileApi( _In_ IFileAPI *pfapiRBS )
     }
 
     m_fInitialized = fTrue;
+    }
 
 HandleError:
     return err;
@@ -1510,6 +1512,7 @@ ERR CRevertSnapshot::ErrRBSInit( BOOL fRBSCreateIfRequired, ERR createSkippedErr
         Error( ErrERRCheck( JET_errOutOfRBSSpace ) );
     }
 
+    {
     const SIZE_T    cchRBSName       = sizeof( WCHAR ) * ( LOSStrLengthW( wszRBSAbsFilePath ) + 1 );
     m_wszRBSCurrentFile = static_cast<WCHAR *>( PvOSMemoryHeapAlloc( cchRBSName ) );
     Alloc( m_wszRBSCurrentFile );
@@ -1520,6 +1523,7 @@ ERR CRevertSnapshot::ErrRBSInit( BOOL fRBSCreateIfRequired, ERR createSkippedErr
 
     Call( ErrOSStrCbCopyW( m_wszRBSCurrentFile, cchRBSName, wszRBSAbsFilePath ) );
     Call( ErrOSStrCbCopyW( m_wszRBSCurrentLogDir, cchRBSLogDirName, wszRBSAbsLogDirPath ) );
+    }
 
     Call( m_cresRBSBuf.ErrInit( JET_residRBSBuf ) );
 
@@ -2329,6 +2333,7 @@ ERR CRevertSnapshot::ErrGetNextRecord( RBSRecord **ppRecord, RBS_POS* rbsposRecS
         Call( m_pReadBuffer->ErrAllocBuffer() );
     }
 
+    {
     ULONG cbTotal =0, cbRemaining = 0;
 
     if ( IbRBSSegmentOffsetFromFullOffset( m_pReadBuffer->m_ibNextRecord ) != 0 &&
@@ -2471,6 +2476,7 @@ ERR CRevertSnapshot::ErrGetNextRecord( RBSRecord **ppRecord, RBS_POS* rbsposRecS
         Assert( (*ppRecord)->m_bRecType == rbsrectypeDbAttach || (*ppRecord)->m_bRecType == rbsrectypeDbHdr || (*ppRecord)->m_bRecType == rbsrectypeDbAttach );
         wszReason = L"UnknownRecType";
         err = ErrERRCheck( JET_errRBSFileCorrupt );
+    }
     }
 
 HandleError:
@@ -3014,6 +3020,7 @@ ERR CRevertSnapshotForAttachedDbs::ErrRBSInitFromRstmap( INST* const pinst )
     Alloc( prbs = new CRevertSnapshotForAttachedDbs( pinst ) );
     Call( prbs->ErrRBSInit( fRBSCreateIfRequired, errRBSRequiredRangeTooLarge ) );
 
+    {
     RSTMAP          *rgrstmap   = pinst->m_plog->Rgrstmap();
     INT             irstmapMac  = pinst->m_plog->IrstmapMac();
 
@@ -3057,6 +3064,7 @@ ERR CRevertSnapshotForAttachedDbs::ErrRBSInitFromRstmap( INST* const pinst )
     Call( prbs->ErrRBSCopyRequiredLogs( fTrue ) );
     pinst->m_prbs = prbs;
     return JET_errSuccess;
+    }
 
 HandleError:
     if ( prbs != NULL )
@@ -3191,6 +3199,7 @@ ERR CRevertSnapshotForAttachedDbs::ErrRollSnapshot( BOOL fPrevRBSValid, BOOL fIn
         wszRBSAbsFilePath, 
         wszRBSAbsLogDirPath ) );
 
+    {
     const SIZE_T    cchRBSName       = sizeof( WCHAR ) * ( LOSStrLengthW( wszRBSAbsFilePath ) + 1 );
     Alloc( m_wszRBSCurrentFile = static_cast<WCHAR *>( PvOSMemoryHeapAlloc( cchRBSName ) ) );
 
@@ -3205,6 +3214,7 @@ ERR CRevertSnapshotForAttachedDbs::ErrRollSnapshot( BOOL fPrevRBSValid, BOOL fIn
     // Reset space usage last logged when we roll a snapshot. 
     // We will start timer when we do the first flush.
     m_ftSpaceUsageLastLogged = 0;
+    }
 
 HandleError:
     return err;
@@ -3366,6 +3376,7 @@ ERR CRevertSnapshotForPatch::ErrRBSInitForPatch( INST* const pinst )
 
     Assert( prbsfp->FInitialized() );
 
+    {
     RBSFILEHDR* prbsfilehdr = prbsfp->RBSFileHdr();
 
     // If we still haven't copied the required logs for the snapshot, don't try to patch the snapshot.
@@ -3378,6 +3389,7 @@ ERR CRevertSnapshotForPatch::ErrRBSInitForPatch( INST* const pinst )
     pinst->m_prbsfp = prbsfp;
 
     return JET_errSuccess;
+    }
 
 HandleError:
     if ( prbsfp != NULL )
@@ -4338,6 +4350,7 @@ ERR CRBSDatabaseRevertContext::ErrRBSCaptureDbHdrFromRBS( RBSDbHdrRecord* prbsdb
 
     Alloc( m_pdbfilehdrFromRBS = (DBFILEHDR*)PvOSMemoryPageAlloc( g_cbPage, NULL ) );
 
+    {
     // Change some db header states as per current db header.
     DBFILEHDR* pdbfilehdr               = (DBFILEHDR*) prbsdbhdrrec->m_rgbHeader;
 
@@ -4346,6 +4359,7 @@ ERR CRBSDatabaseRevertContext::ErrRBSCaptureDbHdrFromRBS( RBSDbHdrRecord* prbsdb
     if ( pfGivenDbfilehdrCaptured )
     {
         *pfGivenDbfilehdrCaptured = fTrue;
+    }
     }
 
 HandleError:
@@ -4678,6 +4692,7 @@ ERR CRBSDatabaseRevertContext::ErrCapturePageFDPDeleteState( const LONG lRBSGen,
     Assert( wszRBSBaseName );
 
     WCHAR wszFilePath[ IFileSystemAPI::cchPathMax ];
+    {
     BOOL  fPageFDPDeleteStateFileExists = fFalse;
     ULONG cbpagefdpdeletestate          = sizeof( CPageFDPDeleteState ) * rgpagefdpdeletestate->Size();
     BYTE* rgbpagefdpdeletestate         = (BYTE*)rgpagefdpdeletestate->PEntry( 0 );
@@ -4732,6 +4747,7 @@ ERR CRBSDatabaseRevertContext::ErrCapturePageFDPDeleteState( const LONG lRBSGen,
     }
 
     Call( ErrUtilFlushFileBuffers( pfapi, iofrRBSRevertUtil ) );
+    }
 
 HandleError:
     if ( pfapi )
@@ -4795,6 +4811,7 @@ ERR CRBSDatabaseRevertContext::ErrRBSInitRootPageDeleteState( const LONG lRBSGen
         Error( ErrERRCheck( JET_errRBSRCPageFDPDeleteFileCorrupt ) );
     }
 
+    {
     QWORD cbOffset      = 0;
     QWORD cbRemaining   = cbSize;
 
@@ -4863,6 +4880,7 @@ ERR CRBSDatabaseRevertContext::ErrRBSInitRootPageDeleteState( const LONG lRBSGen
         {
             *pcpgCached = *pcpgCached + 1;
         }
+    }
     }
 
 HandleError:
@@ -5105,6 +5123,7 @@ ERR CRBSDatabaseRevertContext::ErrFlushDBPage( void* pvPage, PGNO pgno, USHORT c
     // it is possible db shrunk and we reverting back to unshrunk state.
     Call( m_pfapiDb->ErrSize( &cbSize, IFileAPI::filesizeLogical ) );
 
+    {
     const QWORD cbNewSize   = OffsetOfPgno( pgno ) + cbDbPageSize;
     if ( cbNewSize > cbSize )
     {
@@ -5127,6 +5146,7 @@ ERR CRBSDatabaseRevertContext::ErrFlushDBPage( void* pvPage, PGNO pgno, USHORT c
     m_pdbfilehdr->le_ulRevertPageCount++;
 
     (*m_pcprintfRevertTrace)( "Pg %ld,%I64x,[%s]\r\n", pgno, dbtimePage, fPageFDPDelete ? "D" : "" );
+    }
 
 HandleError:
     return err;
@@ -5184,6 +5204,7 @@ ERR CRBSDatabaseRevertContext::ErrFlushDBPages( USHORT cbDbPageSize, BOOL fFlush
         m_asigWritePossible.FWait( -1000 );
     }
 
+    {
     CArray< CPagePointer >::ERR errArray    = CArray< CPagePointer >::ERR::errSuccess;
 
     for ( int i = 0; i < cpgTotal; ++i )
@@ -5199,6 +5220,7 @@ ERR CRBSDatabaseRevertContext::ErrFlushDBPages( USHORT cbDbPageSize, BOOL fFlush
             Assert( errArray == CArray< CPagePointer >::ERR::errOutOfMemory );
             Error( ErrERRCheck( JET_errOutOfMemory ) );
         }
+    }
     }
 
     m_rgRBSDbPage->Clear();
@@ -5367,6 +5389,7 @@ ERR CRBSRevertContext::ErrBeginRevertTracing( bool fDeleteOldTraceFile )
         }
     }
 
+    {
     //  create the tracing file
     CPRINTF * const pcprintfAlloc = new CPRINTFFILE( wszRBSRCRawFile, CPRINTFFILE::FILEENCODING::ASCII );
     Alloc( pcprintfAlloc ); // avoid clobbering the default / NULL tracer
@@ -5375,6 +5398,7 @@ ERR CRBSRevertContext::ErrBeginRevertTracing( bool fDeleteOldTraceFile )
     m_pcprintfRevertTrace = pcprintfAlloc;
 
     (*m_pcprintfRevertTrace)( "Please ignore this file.  This is a tracing file for available lag revert information.  You can delete this file if it bothers you.\r\n" );
+    }
 
 HandleError:
 

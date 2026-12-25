@@ -563,6 +563,7 @@ ERR ErrRECIEnumerateKeys(
         ulTupleMax = 1;
     }
 
+    {
     // Read all the KeySequence values from one source.
     ULONG iidxseg = ULONG( -1 );
     for ( KeySequence ksRead( pfucb, pidb ); !ksRead.FSequenceComplete(); ksRead.Increment( iidxseg ) )
@@ -692,6 +693,7 @@ ERR ErrRECIEnumerateKeys(
             iidxseg = iidxsegComplete;
             continue;
         }
+    }
     }
 
 HandleError:
@@ -3249,6 +3251,7 @@ LOCAL ERR ErrRECIReplace( FUCB *pfucb, const JET_GRBIT grbit )
         }
     }
 
+    {
     //  do the replace
     //
     DIRFLAG dirflag = fDIRLogColumnDiffs;
@@ -3277,6 +3280,7 @@ LOCAL ERR ErrRECIReplace( FUCB *pfucb, const JET_GRBIT grbit )
     //  process result of update
     //
     Call( err );
+    }
 
 Done:
     //  if no error, commit transaction

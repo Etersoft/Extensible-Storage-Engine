@@ -2391,6 +2391,7 @@ LOCAL ERR ErrIsamSortMaterialize( PIB * const ppib, FUCB * const pfucbSort, cons
 
     /*  move to DATA root
     /**/
+    {
     const INT   fDIRFlags = ( fDIRNoVersion|fDIRAppend );   // No versioning -- on error, entire FDP is freed
     DIRGotoRoot( pfucbTable );
     Call( ErrDIRInitAppend( pfucbTable ) );
@@ -2538,6 +2539,7 @@ LOCAL ERR ErrIsamSortMaterialize( PIB * const ppib, FUCB * const pfucbSort, cons
                     itagTDBFields,
                     (BYTE *)ptdbSort->PfieldsInitial(),
                     cCols * sizeof(FIELD) ) );
+    }
     }
 
 

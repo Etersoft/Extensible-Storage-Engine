@@ -190,6 +190,7 @@ VOID CLogRedoMap::ClearPgno(  _In_ PGNO pgnoStart, _In_ PGNO pgnoEnd )
 
     Alloc( m_rmt );
 
+    {
     PGNO pgnoCurrent = pgnoStart;
     PGNO pgnoFound = pgnoNull;
     while ( ( err = ErrToErr( m_rmt->ErrFindGreaterThanOrEqual( pgnoCurrent, &pgnoFound ) ) ) == JET_errSuccess )
@@ -214,6 +215,7 @@ VOID CLogRedoMap::ClearPgno(  _In_ PGNO pgnoStart, _In_ PGNO pgnoEnd )
     Assert( ( err == JET_errSuccess ) || ( err == JET_errRecordNotFound ) );
     Assert( ( err == JET_errRecordNotFound ) || ( pgnoFound > pgnoEnd ) );
     err = JET_errSuccess;
+    }
 
 HandleError:
     CallSx( err, JET_errOutOfMemory );

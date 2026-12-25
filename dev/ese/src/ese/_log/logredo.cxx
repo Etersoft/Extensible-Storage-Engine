@@ -3982,6 +3982,7 @@ ERR LOG::ErrLGEvaluateDestructiveCorrectiveLogOptions(
 
     Call( m_pLogStream->ErrLGGetGenerationRange( m_wszLogCurrent, &lGenFirst, &lGenLast ) );
 
+    {
     //
     //  Evaluate if the last good generation was sufficient to satisfy all circumstances ...
     //
@@ -4023,6 +4024,7 @@ ERR LOG::ErrLGEvaluateDestructiveCorrectiveLogOptions(
         }
 
         Call( errCondition );
+    }
     }
 
     //
@@ -4426,6 +4428,7 @@ AbruptEnd:
     /* reset the log buffers */
     CallR( m_pLogStream->ErrLGReadFileHdr( NULL, iorpLogRecRedo, NULL, fCheckLogID ) );
 
+    {
     const ULONG ulMajorCurrLog = m_pLogStream->GetCurrentFileHdr()->lgfilehdr.le_ulMajor;
     const ULONG ulMinorCurrLog = m_pLogStream->GetCurrentFileHdr()->lgfilehdr.le_ulMinor;
     const ULONG ulUpdateMajorCurrLog = m_pLogStream->GetCurrentFileHdr()->lgfilehdr.le_ulUpdateMajor;
@@ -4507,6 +4510,7 @@ AbruptEnd:
                             rgszT );
 
         return ErrERRCheck( JET_errLogSequenceChecksumMismatch );
+    }
     }
 
     if( CmpLogFormatVersion( FmtlgverLGCurrent( this ), fmtlgverInitialDbSizeLoggedMain ) < 0 )
@@ -5134,6 +5138,7 @@ ERR LOG::ErrLGRICheckRedoCreateDb(
         }
     }
 
+    {
     const INT   i   = CmpLgpos( &pdbfilehdr->le_lgposAttach, &patchchk->lgposAttach );
     if ( 0 == i )
     {
@@ -5220,6 +5225,7 @@ ERR LOG::ErrLGRICheckRedoCreateDb(
             // setup to create the new database
             *predoattach = redoattachCreate;
         }
+    }
     }
 
 HandleError:
@@ -5380,6 +5386,7 @@ ERR LOG::ErrLGRICheckRedoAttachDb(
         goto HandleError;
     }
 
+    {
     const BOOL  fMatchingSignDb         = ( 0 == memcmp( &pdbfilehdr->signDb, &patchchk->signDb, sizeof(SIGNATURE) ) );
     const BOOL  fMatchingSignLog        = ( 0 == memcmp( &pdbfilehdr->signLog, &m_signLog, sizeof(SIGNATURE) ) );
     const BOOL  fMatchingLoggedSignLog  = ( 0 == memcmp( &pdbfilehdr->signLog, psignLogged, sizeof(SIGNATURE) ) );
@@ -5702,6 +5709,7 @@ PostDirtyAndPatchedFixup:
             // FireWall( "UnloggedDbUpdateOnRedoAttachDb" );
             reason = eDARUnloggedDbUpdate;
         }
+    }
     }
 
 HandleError:
@@ -6257,6 +6265,7 @@ ERR LOG::ErrLGRIRedoAttachDb(
     //
     Call( ErrDBIValidateUserVersions( m_pinst, wszDbName, ifmp, pfmp->Pdbfilehdr().get(), NULL ) );
 
+    {
     //  set up other miscellaneous header fields
     //
     const BOOL fLowerMinReqLogGenOnRedo = ( pfmp->ErrDBFormatFeatureEnabled( JET_efvLowerMinReqLogGenOnRedo ) == JET_errSuccess );
@@ -6406,6 +6415,7 @@ ERR LOG::ErrLGRIRedoAttachDb(
     if ( UlParam( pfmp->Pinst(), JET_paramEnableDBScanInRecovery ) & bitDBScanInRecoveryPassiveScan )
     {
         CallR( pfmp->ErrStartDBMScan() );
+    }
     }
 
 HandleError:
@@ -8005,6 +8015,7 @@ ERR LOG::ErrLGRIRedoInitializeSplit( PIB * const ppib, const LRSPLIT_ * const pl
 
     BOOL fRedoSplitPage                     = FLGNeedRedoCheckDbtimeBefore( ifmp, psplitPath->csr, dbtime, plrsplit->le_dbtimeBefore, &err );
     Call( err );
+    {
     const BOOL fPageBeforeImageRequired     = FBTISplitPageBeforeImageRequired( psplit );
     const BOOL fHasPageBeforeImage          = ( CbPageBeforeImage( plrsplit ) > 0 );
     Assert( !fHasPageBeforeImage || plrsplit->lrtyp == lrtypSplit2 );
@@ -8065,6 +8076,7 @@ ERR LOG::ErrLGRIRedoInitializeSplit( PIB * const ppib, const LRSPLIT_ * const pl
         fRedoSplitPage = fTrue;
     }
     Assert( !( fRedoNewPage && !fRedoSplitPage && fPageBeforeImageRequired ) );
+    }
     
     if ( fRedoNewPage )
     {
@@ -8344,6 +8356,7 @@ ERR LOG::ErrLGRIRedoInitializeMerge( PIB            *ppib,
     BOOL            fRedoSourcePage     = FLGNeedRedoCheckDbtimeBefore( ifmp, pmergePath->csr, dbtime, plrmerge->le_dbtimeBefore, &err );
     Call( err );
 
+    {
     BOOL            fRedoLeftPage       = ( pgnoLeft != pgnoNull );
     BOOL            fRedoRightPage      = ( pgnoRight != pgnoNull );
 
@@ -8664,6 +8677,7 @@ ERR LOG::ErrLGRIRedoInitializeMerge( PIB            *ppib,
                 }
             }
         }
+    }
     }
 
 HandleError:
@@ -9227,6 +9241,7 @@ ERR LOG::ErrLGRIIRedoPageMove( _In_ PIB * const ppib, const LRPAGEMOVE * const p
     pmergePath->pmerge->dbtimeLeftBefore        = plrpagemove->DbtimeLeftBefore();
     pmergePath->pmerge->dbtimeRightBefore       = plrpagemove->DbtimeRightBefore();
 
+    {
     const IFMP ifmp = m_pinst->m_mpdbidifmp[ plrpagemove->Dbid() ];
 
     BOOL fRedoSource = fFalse;
@@ -9362,6 +9377,7 @@ ERR LOG::ErrLGRIIRedoPageMove( _In_ PIB * const ppib, const LRPAGEMOVE * const p
     
     LGIRedoMergeUpdateDbtime( pmergePath, plrpagemove->DbtimeAfter() );
     BTPerformPageMove( pmergePath );
+    }
 
 HandleError:
 
@@ -9393,6 +9409,7 @@ ERR LOG::ErrLGRIRedoPageMove( const LRPAGEMOVE * const plrpagemove )
         Call( ErrLGRIIRedoPageMove( ppib, plrpagemove ) );
     }
 
+    {
     const IFMP ifmp = PinstFromPpib( ppib )->m_mpdbidifmp[ plrpagemove->Dbid() ];
 
     // Remove the source page from dbtimerevert redo map as it is freed now.
@@ -9400,6 +9417,7 @@ ERR LOG::ErrLGRIRedoPageMove( const LRPAGEMOVE * const plrpagemove )
     // This is because if BeginTrx is outside checkpoint we might skip clearing redomap.
     // For macro cases, we will do it during macro commit.
     Call( ErrLGRIClearRedoMapDbtimeRevert( ppib, plrpagemove, plrpagemove->DbtimeAfter(), ifmp ) );
+    }
 
 HandleError:
     return err;
@@ -10226,6 +10244,7 @@ ERR LOG::ErrLGRIRedoMerge( PIB *ppib, DBTIME dbtime )
         return JET_errSuccess;
     }
 
+    {
     //  reconstructs merge structures RIW-latching pages that need redo
     //
     FUCB            *pfucb = pfucbNil;
@@ -10251,6 +10270,7 @@ ERR LOG::ErrLGRIRedoMerge( PIB *ppib, DBTIME dbtime )
     //  calls BTIPerformMerge
     //
     BTIPerformMerge( pfucb, pmergePathLeaf );
+    }
 
 HandleError:
     AssertSz( errSkipLogRedoOperation != err, "%s() got errSkipLogRedoOperation from ErrLGRICheckRedoCondition(dbtime=%d=%#x).\n",
@@ -10988,6 +11008,7 @@ ERR LOG::ErrLGRIRedoRootPageMove( PIB* const ppib, const DBTIME dbtime )
         goto HandleError;
     }
 
+    {
     const IFMP ifmp = m_pinst->m_mpdbidifmp[ dbid ];
     FMP* const pfmp = &g_rgfmp[ ifmp ];
 
@@ -11032,6 +11053,7 @@ ERR LOG::ErrLGRIRedoRootPageMove( PIB* const ppib, const DBTIME dbtime )
     if ( g_rgfmp[ ifmp ].FRBSOn() )
     {
         Call( g_rgfmp[ ifmp ].PRBS()->ErrCaptureRootPageMove( g_rgfmp[ ifmp ].Dbid(), rm.pgnoFDP, rm.pgnoNewFDP, rm.dbtimeAfter ) );
+    }
     }
 
 HandleError:
@@ -11201,6 +11223,7 @@ ERR LOG::ErrLGRIRedoShrinkDB( const LRSHRINKDB3 * const plrdbshrink )
     PGNO pgnoLastFileSystem = pgnoNull;
     Call( pfmp->ErrPgnoLastFileSystem( &pgnoLastFileSystem ) );
 
+    {
     const PGNO pgnoShrinkFirst = pgnoDbLastNew + 1;
     const PGNO pgnoShrinkLast = pgnoShrinkFirst + cpgShrunkLR - 1;
     const PGNO pgnoShrinkLastOrEof = UlFunctionalMax( pgnoShrinkLast, pgnoLastFileSystem );
@@ -11315,6 +11338,7 @@ ERR LOG::ErrLGRIRedoShrinkDB( const LRSHRINKDB3 * const plrdbshrink )
                               __FUNCTION__, pgnoDbLastNew ) );
 
         Call( ErrLGRIRedoShrinkDBFileTruncation( ifmp, pgnoDbLastNew, cpgShrunkLR ) );
+    }
     }
     }
 
@@ -12019,6 +12043,7 @@ ERR LOG::ErrLGRIRedoOperations(
 
     Assert( m_plpreread == pNil );
     AllocR( m_plpreread = new LogPrereader( m_pinst ) );
+    {
 #ifdef DEBUG
     const CPG cpgGrowth = (CPG)( ( cbSize / 1000 ) / sizeof( PGNO ) );
 #else // !DEBUG
@@ -12029,6 +12054,7 @@ ERR LOG::ErrLGRIRedoOperations(
 
     AllocR( m_plprereadSuppress = new LogPrereaderDummy() );
     m_plprereadSuppress->LGPInit( dbidMax, max( cpgGrowth, 1 ) );
+    }
 
     Assert( m_pPrereadWatermarks == pNil );
     AllocR( m_pPrereadWatermarks = new CSimpleQueue<LGPOSQueueNode>() );
@@ -14459,6 +14485,7 @@ ERR LOG::ErrLGRRedo( BOOL fKeepDbAttached, CHECKPOINT *pcheckpoint, LGSTATUSINFO
 
     //  we should be able to establish desired log format at this point (or fail)
 
+    {
     const LogVersion * plgvDesired = NULL;
     BOOL fLogVersionNeedsUpdate =
                     ( m_pLogStream->ErrLGGetDesiredLogVersion( (JET_ENGINEFORMATVERSION)UlParam( m_pinst, JET_paramEngineFormatVersion ), &plgvDesired ) >= JET_errSuccess ) &&
@@ -14532,6 +14559,7 @@ ERR LOG::ErrLGRRedo( BOOL fKeepDbAttached, CHECKPOINT *pcheckpoint, LGSTATUSINFO
         AtomicExchange( (LONG *)&m_fRecoveryUndoLogged, fTrue );
 
         Assert( 0 != CmpLgpos( &lgposMin, &m_lgposRedoLastTerm ) );
+    }
     }
 
     Assert( m_pLogStream->FLGFileOpened() || m_pLogStream->FLGProbablyWriting() );
@@ -15527,6 +15555,7 @@ CheckCheckpoint:
     m_pLogWriteBuffer->SetFNewRecordAdded( fFalse );
 
 
+    {
     BOOL fHadToRetry = fFalse;
 RetryOpenLogForDo:
 
@@ -15675,6 +15704,7 @@ RetryOpenLogForDo:
     m_pLogWriteBuffer->CheckIsReady();
 
     m_pLogWriteBuffer->SetFNewRecordAdded( fTrue );
+    }
 
 HandleError:
 

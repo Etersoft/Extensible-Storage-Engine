@@ -2288,6 +2288,7 @@ LOCAL ERR ErrDBUTLDumpTag( JET_SESID sesid, IFileSystemAPI* const pfsapi, const 
 
     cpage.LoadPage( ifmpNil, pgno, pvPage, g_cbPage );
 
+    {
     const INT ctags = cpage.Clines() + cpage.CTagReserved();
     if ( itag < -1 || itag >= ctags )
     {
@@ -2370,6 +2371,7 @@ LOCAL ERR ErrDBUTLDumpTag( JET_SESID sesid, IFileSystemAPI* const pfsapi, const 
         printf( "\n\n" );
         itagCurr++;
     } while ( itag == -1 && itagCurr < ctags );
+    }
 
 HandleError:
     if ( cpage.FLoadedPage() )
@@ -3288,6 +3290,7 @@ LOCAL ERR ErrDBUTLGetSpaceTreeInfo(
     NDGetExternalHeader ( pfucb, noderfSpaceHeader );
     
     Assert( sizeof( SPACE_HEADER ) == pfucb->kdfCurr.data.Cb() );
+    {
     const SPACE_HEADER  * const psph = reinterpret_cast <SPACE_HEADER *> ( pfucb->kdfCurr.data.Pv() );
 
     if ( psph->Fv1() )
@@ -3337,6 +3340,7 @@ LOCAL ERR ErrDBUTLGetSpaceTreeInfo(
               fSPExtents,
               gci::Forbid, // Get the real values, not the cached values.
               pcprintf ) );
+    }
     
     pbtsSpaceTree->cpgOwned = rgcpgExtent[0];
     pbtsSpaceTree->cpgAvailable = rgcpgExtent[1];
@@ -5481,6 +5485,7 @@ LOCAL ERR ErrDBUTLIEstimateRootSpaceLeak( PIB* const ppib, const IFMP ifmp )
     pfucb->pcsrRoot = Pcsr( pfucb );
     Assert( pfucb->u.pfcb->FSpaceInitialized() );
 
+    {
     // Root object.
     CPG rgcpgRootInfo[ 4 ] = { cpgNil };
     Call( ErrSPGetInfo(
@@ -5500,6 +5505,7 @@ LOCAL ERR ErrDBUTLIEstimateRootSpaceLeak( PIB* const ppib, const IFMP ifmp )
         fSPReachablePages,
         gci::Allow ) );
     Expected( cpgUsedRoot == 1 );
+    }
 
     // Root OE.
     szContext = "RootOe";

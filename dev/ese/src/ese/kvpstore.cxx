@@ -250,6 +250,7 @@ ERR CKVPStore::ErrKVPIInitICreateTable( PIB * ppib, const IFMP ifmp, const CHAR 
     Assert( m_rgDataTypeInfo[kvpvtSchemaValueType].m_type == kvpvtSchemaValueType );
     Assert( m_rgDataTypeInfo[kvpvtSchemaValueType].m_cid == rgcolumncreateKVPTable[2].columnid );
 
+    {
     //  first time we've used this table, initialize the schema elements for Internal version numbers.
     //
     ULONG ulInitialVersion = 0;   // We start with the first-release values to handle efv upgrade restrictions.
@@ -271,6 +272,7 @@ ERR CKVPStore::ErrKVPIInitICreateTable( PIB * ppib, const IFMP ifmp, const CHAR 
     Assert( fInTransaction );
     Call( ErrDIRCommitTransaction( ppib, NO_GRBIT ) );
     fInTransaction = fFalse;
+    }
 
 HandleError:
 
@@ -368,6 +370,7 @@ ERR CKVPStore::ErrKVPIInitIUpgradeTable( const IFMP ifmp, bool fReadOnly )
     Call( ErrKVPIGetValue( eHasTrx, p_wszSchemaInternalMinorVersion, kvpvtSchemaValueType, (BYTE*)&ulKeyValueTableMinorVersion, sizeof( ulKeyValueTableMinorVersion ) ) );
     Call( ErrKVPIGetValue( eHasTrx, p_wszSchemaInternalUpdateVersion, kvpvtSchemaValueType, (BYTE*)&ulKeyValueTableUpdateVersion, sizeof( ulKeyValueTableUpdateVersion ) ) );
 
+    {
     BOOL fVersionMismatch = fFalse;
 
     // p_ulInternalMinorVersion, p_ulInternalMajorVersion, and p_ulInternalUpdateVersion are baked into the binary;
@@ -549,6 +552,7 @@ ERR CKVPStore::ErrKVPIInitIUpgradeTable( const IFMP ifmp, bool fReadOnly )
                 ulKeyValueTableMajorVersion,
                 ulKeyValueTableMinorVersion,
                 ulKeyValueTableUpdateVersion ) );
+    }
     }
 
 HandleError:
@@ -761,6 +765,7 @@ ERR CKVPStore::ErrKVPInitStore(
 
     //  check the user major version of the table
 
+    {
     ULONG ulUserMajorVersion = 0;
 
     Call( ErrKVPIGetValue( eHasTrx, p_wszSchemaExternalMajorVersion, kvpvtSchemaValueType, (BYTE*)&ulUserMajorVersion, sizeof( ulUserMajorVersion ) ) );
@@ -768,6 +773,7 @@ ERR CKVPStore::ErrKVPInitStore(
     if ( ulUserMajorVersion != ulMajorVersionExpected )
     {
         Error( ErrERRCheck( JET_errInvalidDatabaseVersion ) );
+    }
     }
 
 HandleError:
@@ -1463,6 +1469,7 @@ ERR CKVPStore::ErrKVPIGetValue(
     //  validate the type is what is expected
 
     ULONG cbActual;
+    {
     BYTE bValueType = (BYTE)kvpvtInvalidType;
     Call( ErrIsamRetrieveColumn( m_ppibGlobalLock, m_pfucbGlobalLock, m_cidType, (void*)&bValueType, sizeof( bValueType ), &cbActual, NO_GRBIT, NULL ) );
     Assert( cbActual == 1 );
@@ -1486,6 +1493,7 @@ ERR CKVPStore::ErrKVPIGetValue(
     if ( pcbActual )
     {
         *pcbActual = cbActual;
+    }
     }
     
 HandleError:

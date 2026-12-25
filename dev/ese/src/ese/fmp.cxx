@@ -803,6 +803,7 @@ ERR FMP::ErrCreateFlushMap( const JET_GRBIT grbit )
     CallS( err );
     Call( err );
     
+    {
     const ULONG_PTR ulParam = UlParam( Pinst(), JET_paramPersistedLostFlushDetection );
     const BOOL fPersisted = ( ( ulParam & JET_bitPersistedLostFlushDetectionEnabled ) != 0 &&
                                 ( ErrFMFormatFeatureEnabled( JET_efvPersistedLostFlushMapStagedToDebug, pfmtversDesired->fmv ) >= JET_errSuccess ) );
@@ -817,6 +818,7 @@ ERR FMP::ErrCreateFlushMap( const JET_GRBIT grbit )
 
     m_pflushmap = pflushmap;
     pflushmap = NULL;
+    }
 
 HandleError:
 
@@ -1292,6 +1294,7 @@ ERR FMP::ErrNewAndWriteLatch(
     }
 
     ifmp = g_ifmpMax;
+    {
     BOOL fFoundMatchingFmp = fFalse;
 
     Assert( !FMP::FAllocatedFmp( ifmp ) );
@@ -1356,6 +1359,7 @@ ERR FMP::ErrNewAndWriteLatch(
         }
     }
 
+    {
     //  We did not find a match when searching for it, so now find a usable FMP (preferring
     //  ones with no unattached cache, and lower ifmps over higher ones)...
     ULONG cFmpsEvaluated = 0;
@@ -1499,6 +1503,7 @@ ERR FMP::ErrNewAndWriteLatch(
     }
 
     //  Now fall through (and probably allocate a new FMP)
+    }
 
 SelectedIfmp:
 
@@ -1572,6 +1577,7 @@ SelectedIfmp:
 
     *pifmp = ifmp;
     err = JET_errSuccess;
+    }
 
 HandleError:
     PERFSetDatabaseNames( pfsapi );
@@ -1843,6 +1849,7 @@ ERR FMP::ErrNewOneFmp( const IFMP ifmp )
 
     Alloc( prangelockPrealloc0 = (RANGELOCK*)PvOSMemoryHeapAlloc( cbrangelock ) );
     Alloc( prangelockPrealloc1 = (RANGELOCK*)PvOSMemoryHeapAlloc( cbrangelock ) );
+    {
 #ifdef ENABLE_MICROSOFT_MANAGED_DATACENTER_LEVEL_OPTICS
     const BOOL fDatacenterGranularStats = fTrue;
 #else
@@ -1906,6 +1913,7 @@ ERR FMP::ErrNewOneFmp( const IFMP ifmp )
     //
 
     Assert( pfmpT->m_dbid == dbidMax );
+    }
 
 #ifdef DEBUG
     g_rgfmp[ ifmp ].SetDatabaseSizeMax( 0xFFFFFFFF );

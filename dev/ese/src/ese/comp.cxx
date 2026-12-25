@@ -1147,6 +1147,7 @@ LOCAL ERR ErrCMPCopyTable(
                 JET_ColInfoList|JET_ColInfoGrbitCompacting,
                 fFalse ) );
 
+    {
     QWORD qwAutoIncExtHdrMax = 0;
     if ( pfucbSrc->u.pfcb->Ptdb()->FidAutoincrement() )
     {
@@ -1353,6 +1354,7 @@ LOCAL ERR ErrCMPCopyTable(
 
             Call( ErrCMPRECSetAutoInc( pfucbDest, qwAutoIncSet ) );
         }
+    }
     }
 
     if ( err >= 0 )

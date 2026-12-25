@@ -490,6 +490,7 @@ ERR FINALIZETASK<TDelta>::ErrExecuteDbTask( PIB * const ppib )
     TDelta  tColumnValue;
     tColumnValue = *( (UnalignedLittleEndian< TDelta > *)( (BYTE *)pfucb->kdfCurr.data.Pv() + m_ibRecordOffset ) );
 
+    {
     //  verify refcount is still at zero and there are
     //  no outstanding record updates
     const BOOL fDeletable = 0 == tColumnValue
@@ -506,6 +507,7 @@ ERR FINALIZETASK<TDelta>::ErrExecuteDbTask( PIB * const ppib )
     Call( ErrDIRCommitTransaction( ppib, JET_bitCommitLazyFlush ) );
     Assert( 0 == ppib->Level() );
     fInTrx = fFalse;
+    }
 
 HandleError:
     if ( fInTrx )
@@ -1202,6 +1204,7 @@ ERR RECTASKBATCHER::ErrPost( RECTASK * prectask )
     // batch object. If we aren't and there is a free slot then create a new
     // batch task, otherwise dispatch the task directly
 
+    {
     bool fFoundBatchTask = false;
     
     INT ipbatchtaskFree = m_cbatchesMax;
@@ -1267,6 +1270,7 @@ ERR RECTASKBATCHER::ErrPost( RECTASK * prectask )
         Assert( m_ctasksBatched == m_ctasksBatchedMax );
         Call( ErrPostAllPending() );
         Assert( 0 == m_ctasksBatched );
+    }
     }
 
 HandleError:

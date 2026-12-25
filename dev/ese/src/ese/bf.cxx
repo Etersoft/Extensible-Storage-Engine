@@ -3602,6 +3602,7 @@ ERR ErrBFPreparePageRangeForExternalZeroing( const IFMP ifmp, const PGNO pgnoFir
         goto HandleError;
     }
 
+    {
     // Go through each page in the range.
     const BFLatchFlags bflf = BFLatchFlags( bflfNoTouch | bflfNoUncached | bflfNoFaultFail | bflfUninitPageOk | bflfLatchAbandoned );
     const BFPriority bfpri = BfpriBFMake( g_pctCachePriorityNeutral, (BFTEMPOSFILEQOS)0 /* should not matter - NoUncached */ );
@@ -3724,6 +3725,7 @@ ERR ErrBFPreparePageRangeForExternalZeroing( const IFMP ifmp, const PGNO pgnoFir
 
         BFWriteUnlatch( &bfl );
         fLatched = fFalse;
+    }
     }
 
 HandleError:
@@ -4025,6 +4027,7 @@ void BFUnlockPageRangeForExternalZeroing( const DWORD_PTR dwContext, const Trace
         goto HandleError;
     }
 
+    {
     FMP* const pfmp = &g_rgfmp[ pbfprl->ifmp ];
 
     // Rollback range locks if needed.
@@ -4045,6 +4048,7 @@ void BFUnlockPageRangeForExternalZeroing( const DWORD_PTR dwContext, const Trace
 
         pfmp->RangeUnlockAndLeave( pbfprl->pgnoFirst, pbfprl->pgnoLast, pbfprl->irangelock );
         pbfprl->fRangeLocked = fFalse;
+    }
     }
 
     // Rollback page latches if needed.
@@ -5844,6 +5848,7 @@ ERR ErrBFPatchPage(
     // update / patch the page
     //
 
+    {
     BOOL fPatched = fFalse;
     Call( PagePatching::ErrDoPatch( ifmp, pgno, &bfl, pvToken, cbToken, pvPageImage, cbPageImage, &fPatched ) );
     if ( !fPatched )
@@ -5852,6 +5857,7 @@ ERR ErrBFPatchPage(
         // Maybe we should error out, but there are tests that depend on
         // this not erroring out
         goto HandleError;
+    }
     }
 
     //
@@ -7016,6 +7022,7 @@ ERR ErrBFICacheInit( _In_ const LONG cbPageSizeMax )
     //  -  how much over the total physical RAM we are willing to reserve
     //  -  the minimum configured cache size
 
+    {
     const QWORD cbCacheReserveMost = min(   size_t( (double)OSMemoryPageReserveTotal() * fracVAMax ),
                                             max(    pctOverReserve * OSMemoryTotal() / 100,
                                                     UlParam( JET_paramCacheSizeMin ) * g_rgcbPageSize[g_icbCacheMax] ) );
@@ -7069,6 +7076,7 @@ ERR ErrBFICacheInit( _In_ const LONG cbPageSizeMax )
     RFSUnsuppressFaultInjection( 61192 );
 
     return JET_errSuccess;
+    }
 
 HandleError:
     BFICacheTerm();
@@ -10228,6 +10236,7 @@ ERR ErrBFIMaintAvailPoolRequest( const BFIMaintAvailPoolRequestType bfmaprt )
         goto HandleError;
     }
 
+    {
     const BOOL fSmallPool = ( ( cbfAvailPoolHigh - cbfAvailPoolLow ) < 10 ) || ( cbfAvailPoolLow < 5 );
     const BOOL fLowPool = ( cbfAvail <= (DWORD)cbfAvailPoolLow );
 
@@ -10332,6 +10341,7 @@ ERR ErrBFIMaintAvailPoolRequest( const BFIMaintAvailPoolRequestType bfmaprt )
                 psemMaintAvailPoolRequest->Release();
             }
         }
+    }
     }
 
 HandleError:
@@ -10801,12 +10811,14 @@ INLINE OSFILEQOS QosBFIMaintScavengePages( const ULONG_PTR ulIoPriority, const U
         goto HandleError;
     }
 
+    {
     // Othewrwise, scale linearly.
     const INT iUrgentLevel =
             qosIODispatchUrgentBackgroundLevelMin +
             (INT)( ( ( (__int64)( qosIODispatchUrgentBackgroundLevelMax - qosIODispatchUrgentBackgroundLevelMin ) ) *
             ( (__int64)( ulScavengeSev - ( ulMaintScavengeSevMin + 1 ) ) ) ) / ( (__int64)( ( ulMaintScavengeSevMax - 1 ) - ( ulMaintScavengeSevMin + 1 ) ) ) );
     qosIoDispatch = QosOSFileFromUrgentLevel( iUrgentLevel );
+    }
 
 HandleError:
     return ( qosIoDispatch | qosIoOsPriority );
@@ -14353,6 +14365,7 @@ void BFIMaintIdleCacheStatsITask( VOID *pvGroupContext, VOID * )
         goto Reschedule;
     }
 
+    {
     // If the cache is not fixed and quiesced, and we're running on low-memory or low-power profiles,
     // do not bother updating statistics: always try to aggressively shrink the cache so we can quiesce
     // this task.
@@ -14440,6 +14453,7 @@ void BFIMaintIdleCacheStatsITask( VOID *pvGroupContext, VOID * )
     // Restore cleanup checking
 
     FOSSetCleanupState( fCleanUpStateSaved );
+    }
 
 Reschedule:
 
@@ -14805,6 +14819,7 @@ INLINE ERR ErrBFIMaintCacheSizeRequest( OnDebug( BOOL* const pfAcquiredSemaphore
     //  the asynchronous buffer quiescing task needs to go through
     //  the buffers to evict/flush them first.
 
+    {
     const LONG_PTR cbfCacheTargetT = cbfCacheTarget;
 
     if ( cbfCacheTargetT > cbfCacheSize )
@@ -14850,6 +14865,7 @@ INLINE ERR ErrBFIMaintCacheSizeRequest( OnDebug( BOOL* const pfAcquiredSemaphore
         OnNonRTM( g_tickMaintCacheSizeRequestAsyncLastSuccess = TickOSTimeCurrent() );
         fReleaseSemaphore = fFalse;
         OSTrace( JET_tracetagBufferManagerMaintTasks, OSFormat( "%s:  started Cache Size Maintenance", __FUNCTION__ ) );
+    }
     }
 
 HandleError:
@@ -15868,6 +15884,7 @@ void BFIMaintTelemetryITask( VOID *, VOID * pvContext )
         rgrgtickMinByIfmpTce[ ifmpT ] = NULL;
     }
 
+    {
     const TICK tickNow = TickOSTimeCurrent();
 
     for ( IBF ibf = 0; ibf < cbfInit; ibf++ )
@@ -15969,6 +15986,7 @@ void BFIMaintTelemetryITask( VOID *, VOID * pvContext )
     }
 
     //  release our resources
+    }
 
 HandleError:
     for ( IFMP ifmpT = 0; ifmpT < g_ifmpMax; ifmpT++ )
@@ -17106,6 +17124,7 @@ ERR ErrBFICachePage(    PBF* const ppbf,
 
     //  calculated the needed buffer
 
+    {
     const INT icbPageSize = IcbBFIPageSize( pfmp->CbPage() );
 
     Assert( icbPageSize == IcbBFIBufferSize( pfmp->CbPage() ) );
@@ -17308,6 +17327,7 @@ ERR ErrBFICachePage(    PBF* const ppbf,
     *pfRepeatedRead = fRepeatedlyRead;
 
     return JET_errSuccess;
+    }
 
 HandleError:
     AssertRTL( err > -65536 && err < 65536 );
@@ -17359,6 +17379,7 @@ ERR ErrBFICacheViewFreshen( PBF pbf, const OSFILEQOS qosIoPriorities, const Trac
                                                     (BYTE*)pbf->pv,
                                                     CbBFIPageSize( pbf ),
                                                     IFileAPI::FileMmIoReadFlag( IFileAPI::fmmiorfKeepCleanMapped | IFileAPI::fmmiorfPessimisticReRead ) ) );
+    {
     //  We don't know for sure if this was an IO or not, but we're going to assume if it was over 100 mics, that 
     //  it was in fact an IO.  < 100 mics, probably just in the OS FS cache / view mapped.  Note it would take
     //  an IO device cable of 10k IOPS to stop tracking this latency.
@@ -17371,6 +17392,7 @@ ERR ErrBFICacheViewFreshen( PBF pbf, const OSFILEQOS qosIoPriorities, const Trac
     //Ptls()->threadstats.cPageRead++;
 
     pbf->tickViewLastRefreshed = TickBFIHashedLatchTime( TickOSTimeCurrent() );
+    }
 
 HandleError:
 
@@ -17630,6 +17652,7 @@ ERR ErrBFIMaintImpedingPageLatch( PBF pbf, _In_ const BOOL fOwnsWrite, BFLatch* 
         }
     }
 
+    {
     //  cache this info, so we when we unlatch below we know if we were doing this action to
     //  unburden a Write IO..
     const BOOL fInIo = !FBFIUpdatablePage( pbf );
@@ -17693,6 +17716,7 @@ ERR ErrBFIMaintImpedingPageLatch( PBF pbf, _In_ const BOOL fOwnsWrite, BFLatch* 
 
         err = ErrERRCheck( wrnBFLatchMaintConflict );
 
+    }
     }
 
 HandleError:
@@ -17862,6 +17886,7 @@ ERR ErrBFIVersionPage( PBF pbf, PBF* ppbfOld, const BOOL fWait )
 
     //  Note: we use icbPage not icbBuffer because we know this buffer will be written out (hopefully soon)
     
+    {
     const ICBPage icbNewOrigBuffer = (ICBPage)pbf->icbBuffer;
 
     //  Because the buffer is dirty, we expect it to be fully hydrated.
@@ -17953,6 +17978,7 @@ ERR ErrBFIVersionPage( PBF pbf, PBF* ppbfOld, const BOOL fWait )
     Assert( pbf->icbBuffer == (*ppbfOld)->icbBuffer );
 
     UtilMemCpy( (*ppbfOld)->pv, pbf->pv, g_rgcbPageSize[icbNewOrigBuffer] );
+    }
 
     //  copy the error state
 
@@ -18108,6 +18134,7 @@ ERR ErrBFIVersionCopyPage( PBF pbfOrigOld, PBF* ppbfNewCurr, const BOOL fWait, _
     //  allocate a new BF to contain the NEW version of the given BF
 
 
+    {
     //  Note: We use the current buffer size, but when we version we could consider compressing since we have
     //  to move it anyway.
     const ICBPage icbNewCurrBuffer = (ICBPage)pbfOrigOld->icbBuffer;
@@ -18227,6 +18254,7 @@ ERR ErrBFIVersionCopyPage( PBF pbfOrigOld, PBF* ppbfNewCurr, const BOOL fWait, _
 
 
     UtilMemCpy( (*ppbfNewCurr)->pv, pbfOrigOld->pv, g_rgcbPageSize[icbNewCurrBuffer] );
+    }
 
     //  copy the error state
 
@@ -21657,6 +21685,7 @@ ERR ErrBFIPrepareFlushPage(
     //  because the act of removing undo info will almost certainly update
     //  lgposModify beyond the waypoint
 
+    {
     LOG * const plog = PinstFromIfmp( pbf->ifmp )->m_plog;
 
     LGPOS lgposWaypoint;
@@ -21975,6 +22004,7 @@ ERR ErrBFIPrepareFlushPage(
     }
 
     BFIAssertReadyForWrite( pbf );
+    }
 
 HandleError:
 
@@ -22404,6 +22434,7 @@ ERR CBFOpportuneWriter::ErrPrepareBFForOpportuneWrite_( const PBF pbf  )
 
     Call( ErrBFIPrepareFlushPage( pbf, bfltExclusive, m_iorBase, m_qos, fFalse ) );
 
+    {
     // we should not fail here, and if we could we can't jump to the error clause as 
     // is because we would orphan a range lock.
     const ERR errAddBF = ErrAddBF_( pbf );
@@ -22412,6 +22443,7 @@ ERR CBFOpportuneWriter::ErrPrepareBFForOpportuneWrite_( const PBF pbf  )
     AssertTrack( errAddBF == JET_errSuccess, OSFormat( "BFPrepOpWriteErrAddBf:%d", errAddBF ) );
 
     return err;
+    }
 
 HandleError:
     return err;
@@ -22903,6 +22935,7 @@ ERR ErrBFIEvictPage( PBF pbf, BFLRUK::CLock* plockLRUK, const BFEvictFlags bfefD
     fOwnsLatch = fTrue;
     AssertTrack( pbf->err != JET_errFileIOBeyondEOF, "BFIEvictPageEof" );
 
+    {
     //  Normally, we won't loop below, but the loop is necessary because the flush completion
     //  path releases both the BF hash lock and the page lock, so we need to re-check for pending
     //  flushes once we re-acquire the locks.
@@ -23249,6 +23282,7 @@ ERR ErrBFIEvictPage( PBF pbf, BFLRUK::CLock* plockLRUK, const BFEvictFlags bfefD
     fOwnsLatch = fFalse;    // BFIFreePage releases ownership ...
 
     Assert( JET_errSuccess == err );
+    }
 
 
 HandleError:
@@ -24277,6 +24311,7 @@ ERR ErrBFIFlushPendingStatus( PBF pbf )
         Error( ErrERRCheck( errBFIPageFlushPending ) );
     }
 
+    {
     const BYTE pctIOLatencyToHung = PctBFIIsIOHung( pbf, pvIOContext );
     Expected( pctIOLatencyToHung <= 100 );
     BFIReleaseIOContext( pbf, pvIOContext );
@@ -24296,6 +24331,7 @@ ERR ErrBFIFlushPendingStatus( PBF pbf )
     }
 
     err = ErrERRCheck( errBFIPageFlushPending );
+    }
 
 HandleError:
     Assert( ( err == errBFIPageFlushPending ) ||

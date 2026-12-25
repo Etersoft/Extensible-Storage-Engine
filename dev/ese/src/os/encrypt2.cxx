@@ -48,6 +48,7 @@ ErrOSIBCryptAESProviderInit()
         Error( ErrOSErrFromWin32Err( g_pfnRtlNtStatusToDosError( status )));
     }
 
+    {
     ULONG cbData = 0;
     if( !NT_SUCCESS( status = g_pfnBCryptGetProperty(
                                 g_hBCryptAesAlg, 
@@ -79,6 +80,7 @@ ErrOSIBCryptAESProviderInit()
     if ( cbData != sizeof( cbBlockSize ) || cbBlockSize != BLOCK_SIZE_AES256 )
     {
         Error( ErrERRCheck( JET_errInvalidParameter ) );
+    }
     }
 
 HandleError:

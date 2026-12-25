@@ -3360,6 +3360,7 @@ ERR PrereadContext::ErrPrereadBookmarkRanges(
         Error( ErrERRCheck( JET_errInvalidParameter ) );
     }
 
+    {
     //  compute how many pages we want to preread
     CPG cpgPrereadMax = (CPG)cPageCacheMax;
     if ( grbit & bitPrereadSingletonRanges )
@@ -3488,6 +3489,7 @@ ERR PrereadContext::ErrPrereadBookmarkRanges(
     if ( *pcbmRangesPreread == 0 )
     {
         *pcbmRangesPreread = 1;
+    }
     }
 
 HandleError:
@@ -5050,6 +5052,7 @@ ERR ErrBTIIGetReachablePageCount( FUCB* const pfucb, CSR* pcsr, CPG* const pcpg 
         goto HandleError;
     }
 
+    {
     const CPG cpgSubtreePrereadMax = 16;
     PGNO rgpgnoSubtree[ cpgSubtreePrereadMax + 1 ] = { pgnoNull };
 
@@ -5095,6 +5098,7 @@ ERR ErrBTIIGetReachablePageCount( FUCB* const pfucb, CSR* pcsr, CPG* const pcpg 
         Call( ErrBTIIGetReachablePageCount( pfucb, &csrChild, pcpg ) );
         csrChild.ReleasePage();
         csrChild.Reset();
+    }
     }
 
 HandleError:
@@ -5914,6 +5918,7 @@ Insert:
     cbUncFreeDBG = Pcsr( pfucb )->Cpage().CbUncommittedFree();
 #endif
 
+    {
     //  cursor is at insertion point
     //
     //  check if node fits in page
@@ -6069,6 +6074,7 @@ Insert:
         }
         Assert ( errPMOutOfPageSpace != err );
         Call( err );
+    }
     }
 
     Assert( err >= 0 );
@@ -7189,12 +7195,14 @@ ERR ErrBTIGetBookmarkFromPage(
     csr.SetILine(0);
     NDGet( pfucb, &csr );
 
+    {
     const INT cbKey = pfucb->kdfCurr.key.Cb();
     Alloc( pb = new BYTE[cbKey] );
     pfucb->kdfCurr.key.CopyIntoBuffer(pb, cbKey);
     pbm->key.suffix.SetPv( pb );
     pbm->key.suffix.SetCb( cbKey );
     pb = NULL;
+    }
 
 HandleError:
     csr.ReleasePage();
@@ -13936,6 +13944,7 @@ LOCAL ERR ErrBTICreateMergePath( FUCB                       *pfucb,
         Error( ErrERRCheck( errBTShallowTree ) );
     }
 
+    {
     BOOL    fLeftEdgeOfBtree    = fTrue;
     BOOL    fRightEdgeOfBtree   = fTrue;
 
@@ -14079,6 +14088,7 @@ LOCAL ERR ErrBTICreateMergePath( FUCB                       *pfucb,
             Error( ErrERRCheck( JET_errRecordNotFound ) );
         }
     }
+    }
 
 HandleError:
 #ifdef DEBUG
@@ -14210,6 +14220,7 @@ LOCAL ERR ErrBTISelectMerge(
     Call( ErrBTINewMerge( pmergePathLeaf ) );
     Assert( NULL != pmergePathLeaf->pmerge );
 
+    {
     MERGE * const pmerge = pmergePathLeaf->pmerge;
     pmerge->mergetype = mergetypeNone;
 
@@ -14310,6 +14321,7 @@ LOCAL ERR ErrBTISelectMerge(
         default:
             Assert( mergetypeNone == pmerge->mergetype
                 || mergetypeEmptyTree == pmerge->mergetype );
+    }
     }
 
 HandleError:
@@ -16060,6 +16072,7 @@ LOCAL ERR ErrBTIPageMove(
     BTIMergeReleaseUnneededPages( pmergePath );
     Call( ErrBTIMergeUpgradeLatches( pfucb->ifmp, pmergePath ) );
 
+    {
     const BOOL fLogging = !( dirflag & fDIRNoLog ) && g_rgfmp[pfucb->ifmp].FLogOn();
     if( fLogging )
     {
@@ -16071,6 +16084,7 @@ LOCAL ERR ErrBTIPageMove(
             Call( err );
         }
         BTIMergeSetLgpos( pmergePath, lgpos );
+    }
     }
 
     // make sure the pages are correct before the move
@@ -16315,6 +16329,7 @@ ERR ErrBTContiguousExtentMove(
     BTIReleaseMergePaths( pmergePath );
     pmergePath = NULL;
 
+    {
     // If we have only one page to move, fallback to single page move.
     // If we have multiple pages to move, reserve the exact space needed and move one by one.
     // Note that, because we don't keep everything latched, things might have changed underneath us, so
@@ -16353,6 +16368,7 @@ ERR ErrBTContiguousExtentMove(
 
         bmbNext.CopyInto( &bmbCurr );
         bmbNext.NullifyAndSetPvsToBuffer();
+    }
     }
 
 HandleError:
@@ -17738,6 +17754,7 @@ ERR ErrBTUTLAcross(
     Alloc( pvPageBuffer = PvOSMemoryPageAlloc( g_rgfmp[ ifmp ].CbPage(), NULL ) );
     memset( pvPageBuffer, 0x42, g_rgfmp[ ifmp ].CbPage() );
 
+    {
     //  Walk the queue of pages ...
     //
     CStupidQueue::ERR errQueue = CStupidQueue::ERR::errSuccess;
@@ -17803,6 +17820,7 @@ ERR ErrBTUTLAcross(
     {
         AssertSz( fFalse, "This should be impossible." );
         Error( ErrERRCheck( JET_errInvalidParameter ) );
+    }
     }
 
 HandleError:    // cleanup.

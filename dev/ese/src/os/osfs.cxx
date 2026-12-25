@@ -1773,12 +1773,14 @@ ERR COSFileSystem::ErrFileCreate(   _In_z_ const WCHAR* const       wszPath,
 
     //  Get a volume and disk this file ...
 
+    {
     IVolumeAPI * pvolapi = NULL;
     Call( ErrOSVolumeConnect( this, wszAbsPath, &pvolapi ) );
     Assert( pvolapi );
     posv = PosvFromVolAPI( pvolapi );
     ASSERT_VALID( posv );
     Assert( posv->CRef() >= 1 );
+    }
 
     Call( ErrFileSectorSize( wszAbsPath, &cbSectorSize ) );
     if ( cbSectorSize > 4096 )
@@ -1954,6 +1956,7 @@ ERR COSFileSystem::ErrFileOpen( _In_z_ const WCHAR* const       wszPath,
 
     //  create the file, retrying for a limited time on access denied
 
+    {
     const DWORD dwDesiredAccess = DwDesiredAccessFromFileModeFlags( fmf );
     const DWORD dwShareMode = DwShareModeFromFileModeFlags( fmf );
     const DWORD dwCreationDisposition = DwCreationDispositionFromFileModeFlags( fFalse, fmf );
@@ -2100,6 +2103,7 @@ ERR COSFileSystem::ErrFileOpen( _In_z_ const WCHAR* const       wszPath,
         CloseHandle( hEvent );
 
         return ErrFileOpen( wszAbsPath, fmf, ppfapi );
+    }
     }
 
     if ( !( bhfi.dwFileAttributes & FILE_ATTRIBUTE_SPARSE_FILE ) )
@@ -2345,6 +2349,7 @@ ERR COSFileSystem::ErrDiskId(   const WCHAR* const wszVolumeCanonicalPath,
         Call( ErrGetLastError() );
     }
 
+    {
     BOOL fGetVolumeExtents = fFalse;
 
     //  We need to loop until there's enough space to retrieve valid data.
@@ -2476,6 +2481,7 @@ ERR COSFileSystem::ErrDiskId(   const WCHAR* const wszVolumeCanonicalPath,
             AssertSz( fFalse, "We should not have a partition of this type (%u)!", pdli->PartitionStyle );
             Call( ErrERRCheck( JET_errInternalError ) );
             break;
+    }
     }
 
 HandleError:
@@ -3394,6 +3400,7 @@ ERR ErrOSVolumeConnect(
     Assert( JET_errSuccess == err || NULL == *ppvolapi &&
                 JET_errSuccess != err || NULL != *ppvolapi );
 
+    {
     const WCHAR * wszDiskIdToUse = wszDiskId;
 
     if ( *ppvolapi )
@@ -3443,6 +3450,7 @@ ERR ErrOSVolumeConnect(
     Assert( ( pidiskapi == NULL && *ppidiskapi != NULL ) || pidiskapi == *ppidiskapi );
 
     err = JET_errSuccess;
+    }
 
 HandleError:
 

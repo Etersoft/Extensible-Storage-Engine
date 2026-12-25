@@ -1785,6 +1785,7 @@ INLINE ERR BOOKMARK_BUFFER::ErrAllocAndCopyKeyData( const KEY& keySrc, const DAT
         goto HandleError;
     }
 
+    {
     // Make sure we are able to hold our key in RESBOOKMARK (never expected to fail).
     const DWORD_PTR cb = keySrc.Cb() + dataSrc.Cb();
     DWORD_PTR cbMax = 0;
@@ -1801,6 +1802,7 @@ INLINE ERR BOOKMARK_BUFFER::ErrAllocAndCopyKeyData( const KEY& keySrc, const DAT
     }
 
     CopyKeyData( keySrc, dataSrc );
+    }
 
 HandleError:
     return err;

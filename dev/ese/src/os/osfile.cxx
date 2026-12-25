@@ -1530,6 +1530,7 @@ ERR ErrIOWriteContiguous(   IFileAPI* const                         pfapi,
 
     //  perform the I/O asynchronously
 
+    {
     QWORD ibOffsetCurrent = ibOffset;
     size_t iData = 0;
     for ( iData = 0; iData < cData; ++iData )
@@ -1572,6 +1573,7 @@ ERR ErrIOWriteContiguous(   IFileAPI* const                         pfapi,
         }
     }
     CallSx( err, wrnIOSlow );
+    }
 
 HandleError:
     if ( fAllocatedFromHeap )
@@ -1856,6 +1858,7 @@ ERR COSFile::ErrMMRead( const QWORD     ibOffset,
     //  IMPORTANT: if another request comes in for *any* other page, then an
     //  entirely new 64k mapping will be made!
 
+    {
     const QWORD ibOffsetAlign   = ( ibOffset / g_cbMMSize ) * g_cbMMSize;
     const QWORD ibOffsetBias    = ibOffset - ibOffsetAlign;
     const QWORD cbViewSize      = min( m_rgcbFileSize[ group ] - ibOffsetAlign, ( ( ibOffsetBias + cbSize + g_cbMMSize - 1 ) / g_cbMMSize ) * g_cbMMSize );
@@ -1881,6 +1884,7 @@ ERR COSFile::ErrMMRead( const QWORD     ibOffset,
         Call( ErrOSFileIGetLastError() );
     }
     Assert( ( DWORD_PTR( pvMap ) / g_cbMMSize ) * g_cbMMSize == DWORD_PTR( pvMap ) - ibOffsetBias );
+    }
 
     //  RFS:  in-page error
 
@@ -3049,8 +3053,10 @@ ERR COSFile::ErrIOSetFileSparse(
         sizeof( filesetsparsebuffer ),
         &errorSystem ) );
 
+    {
     const FileModeFlags fmfNew = *(FileModeFlags*)&m_fmf | fmfSparse;
     m_fmf = fmfNew;
+    }
 
 HandleError:
     return err;

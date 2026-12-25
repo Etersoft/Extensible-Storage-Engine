@@ -4975,6 +4975,7 @@ PostAttachTasks:
 
     pfmp->m_isdlAttach.Trigger( eAttachDeleteMSysUnicodeFixup );
 
+    {
     BOOL fOsLocaleVersionOutOfDate = fFalse;
 
     // JET_paramEnableIndexCleanup was off by default pre-Win8 (despite being documented
@@ -5132,9 +5133,11 @@ PostAttachTasks:
     return err;
 
     #pragma pop_macro( "Call" )
+    }
 
 HandleError:
 
+    {
     ULONG rgul[4] = { (ULONG)ifmp, (ULONG)err, PefLastThrow()->UlLine(), UlLineLastCall() };
     OSTraceWriteRefLog( ostrlSystemFixed, sysosrtlAttachFail|sysosrtlContextFmp, pfmp, rgul, sizeof(rgul) );
 
@@ -5211,6 +5214,7 @@ HandleError:
     }
 
     return err;
+    }
 
 MoreAttachedThanDetached:
 
@@ -5654,6 +5658,7 @@ StartDetaching:
         AssertTrack( pfmp->Pfapi()->CioNonFlushed() == 0, "UnexpectedPendingFlushesDetach" );
     }
 
+    {
     // Clean flush map.
     CFlushMapForAttachedDb* const pfm = pfmp->PFlushMap();
     if ( !pfmp->FReadOnlyAttach() && ( pfm != NULL ) )
@@ -5796,6 +5801,7 @@ StartDetaching:
     if ( pfm != NULL )
     {
         pfm->TermFlushMap();
+    }
     }
 
     pfmp->m_isdlDetach.Trigger( eDetachUpdateHeader );
@@ -6356,6 +6362,7 @@ ERR ISAMAPI ErrIsamResizeDatabase(
     }
 
 DoneWithResizing:
+    {
     // Update the output parameter.
     QWORD cbActual = 0;
 
@@ -6376,6 +6383,7 @@ DoneWithResizing:
     Assert( cpgActual > 0 );
 
     Assert( JET_errSuccess == err );
+    }
 
 HandleError:
     if ( pcpgActual != NULL )

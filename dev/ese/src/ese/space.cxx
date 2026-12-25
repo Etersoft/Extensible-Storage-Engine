@@ -3407,6 +3407,7 @@ ERR ErrSPCreate(
 
     tcScope->nParentObjectClass = TceFromFUCB( pfucb );
 
+    {
     FCB *pfcb   = pfucb->u.pfcb;
     Assert( pfcbNil != pfcb );
 
@@ -3501,6 +3502,7 @@ ERR ErrSPCreate(
 
     Assert( !FFUCBSpace( pfucb ) );
     Assert( !FFUCBVersioned( pfucb ) );
+    }
 
 HandleError:
     Assert( ( pfucb != pfucbNil ) || ( err < JET_errSuccess ) );
@@ -3919,6 +3921,7 @@ LOCAL ERR ErrSPIConvertToMultipleExtent( FUCB *pfucb, CPG cpgReq, CPG cpgMin, BO
     Assert( !FFUCBVersioned( pfucbT ) );
     Assert( !FFUCBSpace( pfucbT ) );
 
+    {
     const BOOL fLogging = !pfucb->u.pfcb->FDontLogSpaceOps() && g_rgfmp[ pfucb->ifmp ].FLogOn();
 
     //  get pgnoOE and depend on pgnoRoot
@@ -3979,6 +3982,7 @@ LOCAL ERR ErrSPIConvertToMultipleExtent( FUCB *pfucb, CPG cpgReq, CPG cpgMin, BO
         FireWall( "ConvertToMultiExtDbTimeTooLow" );
         OSUHAEmitFailureTag( PinstFromPfucb( pfucb ), HaDbFailureTagCorruption, L"b4c2850e-04f0-4476-b967-2420fdcb6663" );
         err = ErrERRCheck( JET_errDbTimeCorrupted );
+    }
     }
 
     // see if we have to revert the time on the page
@@ -4811,6 +4815,7 @@ ERR ErrSPIGetSpaceCategoryObject(
         goto HandleError;
     }
 
+    {
     // Get a reference line from the page.
 #ifdef DEBUG
     const INT iline = ( ( cpage.Clines() - 1 ) * ( rand() % 5 ) ) / 4;
@@ -4947,6 +4952,7 @@ ERR ErrSPIGetSpaceCategoryObject(
     //
 
     spcatf = spcatfUnknown;
+    }
 
 HandleError:
     if ( fPageLatched )
@@ -5639,6 +5645,7 @@ ERR ErrSPGetSpaceCategoryRange(
         Error( ErrERRCheck( JET_errObjectNotFound ) );
     }
 
+    {
     const CPG cpgPrereadMax = LFunctionalMax( 1, (CPG)( UlParam( JET_paramMaxCoalesceReadSize ) / g_cbPage ) );
     PGNO pgnoPrereadWaypoint = pgnoFirst, pgnoPrereadNext = pgnoFirst;
     OBJID objidHint = objidNil;
@@ -5674,6 +5681,7 @@ ERR ErrSPGetSpaceCategoryRange(
 
         // Issue callback.
         pfnCallback( pgnoCurrent, objidCurrent, spcatfCurrent, pvContext );
+    }
     }
 
 HandleError:
@@ -6209,6 +6217,7 @@ LOCAL ERR ErrSPIGetExt(
 
     *ppgnoFirst = cspaei.PgnoFirst();
 
+    {
     const CPG cpgDb = (CPG)g_rgfmp[ pfucbAE->ifmp ].PgnoLast();
 
     if ( pfcb->PgnoFDP() == pgnoSystemRoot )
@@ -6283,6 +6292,7 @@ LOCAL ERR ErrSPIGetExt(
     // Make sure the values are correct after we're done.
     //
     SPIValidateCpgOwnedAndAvail( pfucbSrc );
+    }
 
 NewFDP:
     //  initialize extent as new tree, including support for
@@ -6344,6 +6354,7 @@ NewFDP:
     //
     err = JET_errSuccess;
 
+    {
     CPG cpgExt = *pcpgReq;
 
     if ( fSPFlags & fSPNewFDP)
@@ -6392,6 +6403,7 @@ NewFDP:
     {
         TLS* const ptls = Ptls();
         ptls->threadstats.cPageTableAllocated += cpgExt;
+    }
     }
 
 HandleError:
@@ -7827,6 +7839,7 @@ ERR ErrSPIAERemoveInsertionRegion(
     }
     Call( err );
 
+    {
     BOOL    fOnNextExtent   = fFalse;
 
     //  found an available extent node ... what is it.
@@ -8025,6 +8038,7 @@ ERR ErrSPIAERemoveInsertionRegion(
         //  Not matching criteria, no insertion region to remove, success.
         //
         err = JET_errSuccess;
+    }
     }
 
 HandleError:
@@ -8662,6 +8676,7 @@ ERR ErrSPCaptureSpaceTreePages( FUCB* const pfucbParent, FCB* pfcb, CPG* pcpgSna
         JET_bitPrereadForward | bitPrereadSkip | bitIncludeNonLeafRead,
         NULL ) );
 
+    {
     PGNO* rgLeafPgnos       = context.RgPgno( PrereadContext::PrereadPgType::LeafPages );
     PGNO* rgNonLeafPgnos    = context.RgPgno( PrereadContext::PrereadPgType::NonLeafPages );
     CPG   cpgLeafPgnos      = context.CPgnos( PrereadContext::PrereadPgType::LeafPages );
@@ -8677,6 +8692,7 @@ ERR ErrSPCaptureSpaceTreePages( FUCB* const pfucbParent, FCB* pfcb, CPG* pcpgSna
     // Ignore the pgnoNull
     memcpy( rgPgnos, rgNonLeafPgnos, ( cpgNonLeafPgnos - 1 ) * sizeof( PGNO ) );
     memcpy( rgPgnos + cpgNonLeafPgnos - 1, rgLeafPgnos, ( cpgLeafPgnos - 1 ) * sizeof( PGNO ) );
+    }
 
     std::sort( rgPgnos, rgPgnos + cpgno, CmpPgno );
 
@@ -9087,6 +9103,7 @@ ERR ErrSPTryCoalesceAndFreeAvailExt( FUCB* const pfucb, const PGNO pgnoInExtent,
     }
     BTUp( pfucbOE );
 
+    {
     const PGNO pgnoOeFirst = speiContaining.PgnoFirst();
     const PGNO pgnoOeLast = speiContaining.PgnoLast();
     const CPG cpgOwnExtent = speiContaining.CpgExtent();
@@ -9283,6 +9300,7 @@ ERR ErrSPTryCoalesceAndFreeAvailExt( FUCB* const pfucb, const PGNO pgnoInExtent,
     *pfCoalesced = fTrue;
 
     SPIValidateCpgOwnedAndAvail( pfucb );
+    }
 
 HandleError:
     if ( pfucbAE != pfucbNil )
@@ -9975,6 +9993,7 @@ LOCAL ERR ErrSPILRProcessPotentiallyLeakedPage(
             &spcatf,
             &pSpCatCtx ) );
 
+    {
     // To be safe, only proceed if we get one of the expected categories.
     const BOOL fRootDb = ( ( pSpCatCtx != NULL ) && ( pSpCatCtx->pfucb != pfucbNil ) ) ?
                              ( PgnoFDP( pSpCatCtx->pfucb ) == pgnoSystemRoot ) :
@@ -10010,6 +10029,7 @@ LOCAL ERR ErrSPILRProcessPotentiallyLeakedPage(
     if ( !( *pfLeaked ) )
     {
         Call( ErrErrBitmapToJetErr( pspbmOwned->ErrSet( pgno - 1, fTrue ) ) );
+    }
     }
 
 HandleError:
@@ -12340,6 +12360,7 @@ ERR ErrSPShrinkTruncateLastExtent(
     fExtMaint = fTrue;
     hrtExtMaintStart = HrtHRTCount();
 
+    {
     // We'll now scan the last owned extent to see if it is fully available.
     // We can only proceed if it is either fully available or if all gaps
     // in availability are filled by shelved pages.
@@ -12666,6 +12687,7 @@ ERR ErrSPShrinkTruncateLastExtent(
 
     *pdhrtFileTruncation += DhrtHRTElapsedFromHrtStart( hrtFileTruncationStart );
     fFileTruncation = fFalse;
+    }
 
 HandleError:
     Assert( !( fExtMaint && fFileTruncation ) );
@@ -13513,6 +13535,7 @@ LOCAL ERR ErrSPIReserveSPBufPages(
         }
     }
 
+    {
     const PGNO pgnoLastAfter = pfmp->PgnoLast();
 
     // Unshelving normally happens as part of growing the database to add secondary extents
@@ -13522,6 +13545,7 @@ LOCAL ERR ErrSPIReserveSPBufPages(
     {
         Call( ErrSPIUnshelvePagesInRange( pfucb, pgnoLastBefore + 1, pgnoLastAfter ) );
         Call( ErrSPIReserveSPBufPages( pfucb, pfucbParentLocal, cpgAddlReserveOE, cpgAddlReserveAE, pgnoReplace ) );
+    }
     }
 
 HandleError:
@@ -14430,6 +14454,7 @@ LOCAL ERR ErrSPITrimRegion(
         goto HandleError;
     }
 
+    {
     QWORD ibStartZeroes = 0;
     QWORD cbZeroLength = 0;
     Call( ErrIOTrimNormalizeOffsetsAndPgnos(
@@ -14519,6 +14544,7 @@ LOCAL ERR ErrSPITrimRegion(
                 Assert( *pcpgSparseAfterThisExtent >= *pcpgSparseBeforeThisExtent );
             }
         }
+    }
     }
 
 HandleError:
@@ -15392,6 +15418,7 @@ ERR ErrSPGetInfo(
 
     memset( pbResult, '\0', cbMax );
 
+    {
     //  setup up return information.  owned extent is followed by available extent.
     //  This is followed by extent list for both trees
     //
@@ -16001,6 +16028,7 @@ ERR ErrSPGetInfo(
             Call( ErrDIRCommitTransaction( ppib, NO_GRBIT ) );
         }
     }
+    }
 
 HandleError:
     if ( pfucbSpace != pfucbNil )
@@ -16369,6 +16397,7 @@ ERR ErrSPGetExtentInfo(
         }
     }
 
+    {
     ULONG cextMax = 10;
     ULONG cextMac = 0;
     Alloc( prgext = new BTREE_SPACE_EXTENT_INFO[cextMax] );
@@ -16579,6 +16608,7 @@ ERR ErrSPGetExtentInfo(
         // We've succeeded, set out params ...
         *pulExtentList = cextMac;
         *pprgExtentList = prgext;
+    }
     }
 
 HandleError:
@@ -17232,6 +17262,7 @@ LOCAL ERR ErrSPITrimDBITaskPerIFMP( const IFMP ifmp )
         goto HandleError;
     }
 
+    {
     const ULONG dbstate = g_rgfmp[ ifmp ].Pdbfilehdr()->Dbstate();
     if ( ( dbstate == JET_dbstateIncrementalReseedInProgress ) ||
         ( dbstate == JET_dbstateDirtyAndPatchedShutdown ) || 
@@ -17247,6 +17278,7 @@ LOCAL ERR ErrSPITrimDBITaskPerIFMP( const IFMP ifmp )
 
         err = JET_errSuccess;
         goto HandleError;
+    }
     }
 
 #ifdef DEBUG

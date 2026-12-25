@@ -2830,6 +2830,7 @@ _RmtfTouchResource( CInvasiveContext* const pic, const WORD pctCachePriority, co
     //  touches by taking the difference between the last touch time and
     //  the most recent touch time in our history
 
+    {
     const LONG dtickCorrelationPeriod = _DtickDelta( pic->m_rgtick[ 1 - 1 ], tickLast );
     RESMGRAssert( dtickCorrelationPeriod >= 0 );
 
@@ -2849,6 +2850,7 @@ _RmtfTouchResource( CInvasiveContext* const pic, const WORD pctCachePriority, co
     pic->m_rgtick[ 1 - 1 ] = tickNow;
     
     rmtf = ( ( m_K == 1 ) ? k1Touch : k2Touch );
+    }
 
 CheckComputeIndexTarget:
 

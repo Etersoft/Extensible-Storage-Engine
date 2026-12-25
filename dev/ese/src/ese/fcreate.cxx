@@ -5361,6 +5361,7 @@ ERR ErrFILEBuildAllIndexes(
     Alloc( rgpfucbSort = (FUCB **)PvOSMemoryHeapAlloc( ( sizeof(FUCB *) + sizeof(ULONG) ) * cIndexBatchMax ) );
     memset( rgpfucbSort, 0, sizeof(FUCB *) * cIndexBatchMax );
 
+    {
     //  arrays of index context pointers, primary key buffers, and secondary key buffers
     //  hangs off the end of the array of index contexts
     CREATEINDEXCONTEXT **   rgpidxcontext   = (CREATEINDEXCONTEXT **)( (BYTE *)rgidxcontext + ( sizeof(CREATEINDEXCONTEXT) * cProcs ) );
@@ -5721,6 +5722,7 @@ NextBuild:
     else
     {
         err = JET_errSuccess;
+    }
     }
 
 HandleError:
@@ -7894,6 +7896,7 @@ LOCAL ERR ErrFILEIProcessDeferredPopulateIndexWorker(
             Call( err );
     }
 
+    {
     // Walk the primary index and populate the secondary one.
     //  We take a read lock on each row we walk on in the primary in order to conflict
     //  with someone else updating the row and affecting the 2ndary index we're currently
@@ -7942,6 +7945,7 @@ LOCAL ERR ErrFILEIProcessDeferredPopulateIndexWorker(
 
         // Save the current bookmark as the last bookmark we've successfully processed.
         pfucbTable->bmCurr.key.suffix.CopyInto( bookmark.key.suffix );
+    }
     }
 
     Assert( pfucbTable->bmCurr.key.prefix.FNull() );
@@ -8319,6 +8323,7 @@ ERR VTAPI ErrIsamCreateIndex(
     Call( ErrIDXCheckUnicodeFlagAndDefn( pindexcreate, cIndexCreate ) );
     Call( ErrPIBOpenTempDatabase ( ppib ) );
 
+    {
 #ifdef MINIMAL_FUNCTIONALITY
     // For minimal functionality:
     //        * Always create indices one by one (not batch).
@@ -8407,6 +8412,7 @@ ERR VTAPI ErrIsamCreateIndex(
     {
         Call( ErrDIRCommitTransaction( ppib, fLazyCommit ? JET_bitCommitLazyFlush : 0 ) );
         fInTransaction = fFalse;
+    }
     }
 HandleError:
     if ( fInTransaction )

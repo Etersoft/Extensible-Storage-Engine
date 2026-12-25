@@ -1146,6 +1146,7 @@ ERR ErrLGICheckVersionCompatibility( const INST * const pinst, const LGFILEHDR* 
 
     //  Evaluate the allowed/desired version.
 
+    {
     const FormatVersions * pfmtversAllowed = NULL;
     JET_ENGINEFORMATVERSION efvUser = pinst ?
                                         (JET_ENGINEFORMATVERSION)UlParam( pinst, JET_paramEngineFormatVersion ) :
@@ -1221,6 +1222,7 @@ ERR ErrLGICheckVersionCompatibility( const INST * const pinst, const LGFILEHDR* 
         }
         
         Call( ErrERRCheck( JET_errEngineFormatVersionSpecifiedTooLowForLogVersion ) );
+    }
     }
 
 HandleError:
@@ -1529,6 +1531,7 @@ ERR ErrLGRecoveryControlCallback(
     OSTrace( JET_tracetagCallbacks, OSFormat( "ErrLGRecoveryControlCallback( snt=%d, errDefault=%d, lgen=%d ) @ %hs:%d \n",
                 sntRecCtrl, errDefault, lgen, szFile, lLine ) );
 
+    {
     const HRT hrtStart = HrtHRTCount();
     Ptls()->fInCallback = fTrue;
     TRY
@@ -1542,6 +1545,7 @@ ERR ErrLGRecoveryControlCallback(
     }
     Ptls()->fInCallback = fFalse;
     pinst->m_isdlInit.AddCallbackTime( DblHRTElapsedTimeFromHrtStart( hrtStart ) );
+    }
 
     OSTrace( JET_tracetagCallbacks, OSFormat( "ErrLGRecoveryControlCallback( ... ) @ %hs:%d returned --> %d\n", szFile, lLine, err ) );
 
@@ -2011,6 +2015,7 @@ ERR LOG::ErrLGUpdateGenRequired(
 
         BOOL fHeaderUpdateMaxRequired, fHeaderUpdateMaxCommitted, fHeaderUpdateMinRequired, fHeaderUpdateMinConsistent;
         fHeaderUpdateMaxRequired = fHeaderUpdateMaxCommitted = fHeaderUpdateMinRequired = fHeaderUpdateMinConsistent = fFalse;
+        {
         BOOL fHeaderUpdateGenMaxCreateTime = fFalse;
         BOOL fLogtimeGenMaxRequiredEfvEnabled = ( pfmpT->ErrDBFormatFeatureEnabled( JET_efvLogtimeGenMaxRequired ) == JET_errSuccess );
 
@@ -2163,6 +2168,7 @@ ERR LOG::ErrLGUpdateGenRequired(
 #endif
 
         } // .dtor releases PdbfilehdrReadWrite
+        }
 
         //  Just double checking above pre-flush 
         if ( err >= JET_errSuccess && fHeaderUpdateMinRequired )
@@ -3232,6 +3238,7 @@ ERR LOG::ErrLGIUpdateCheckpointFile( const BOOL fForceUpdate, CHECKPOINT * pchec
     /*  update checkpoint
     /**/
     LGIUpdateCheckpoint( pcheckpointT );
+    {
     const BOOL fCheckpointUpdated =
         ( ( lgposCheckpointT.lGeneration < pcheckpointT->checkpoint.le_lgposCheckpoint.le_lGeneration ) ||
           ( lgposCheckpointT.isec < pcheckpointT->checkpoint.le_lgposCheckpoint.le_isec ) ||
@@ -3350,6 +3357,7 @@ ERR LOG::ErrLGIUpdateCheckpointFile( const BOOL fForceUpdate, CHECKPOINT * pchec
                             fUpdateWaypoint,
                             OSFormatLgpos( LGPOS( pcheckpointT->checkpoint.le_lgposCheckpoint ) ) ) );
     }
+    }
 
 HandleError:
     if ( fCheckpointTAlloc )
@@ -3454,6 +3462,7 @@ ERR LOG::ErrLGUpdateWaypointIFMP( IFileSystemAPI *const pfsapi, _In_ const IFMP 
         }
     }
 
+    {
     const LONG lGenCommitted = LGGetCurrentFileGenWithLock( &tmCreate );
 
     //  updatable waypoint
@@ -3496,6 +3505,7 @@ ERR LOG::ErrLGUpdateWaypointIFMP( IFileSystemAPI *const pfsapi, _In_ const IFMP 
     // fSkippedAttachDetach can happen if we're trying to update all IFMPs and some of them
     // have not yet been reattached.
     Assert( !fSkippedAttachDetach || ifmpTarget == ifmpNil );
+    }
 
 HandleError:
     if ( fOwnsChkptCritSec )

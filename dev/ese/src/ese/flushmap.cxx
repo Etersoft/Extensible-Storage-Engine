@@ -244,6 +244,7 @@ CFMPG CFlushMap::CfmpgGetPreferredFmDataPageCount_( const PGNO pgnoReq )
     // Initially, the file sizes (i.e., pgnoReq) are tipically small, so we'll estimate how large the database might get in the future by
     // looking at the database extension size. Assume 10x the extension size.
 
+    {
     const ULONG cpgActual = pgnoReq + 1;
     ULONG cpgEstimate = 10 * cpgDbExtension;
 
@@ -269,6 +270,7 @@ CFMPG CFlushMap::CfmpgGetPreferredFmDataPageCount_( const PGNO pgnoReq )
     if ( cfmpgPreferredFmDataPageCount >= cfmpgWriteMax )
     {
         cfmpgPreferredFmDataPageCount = UlFunctionalMax( rounddn( cfmpgPreferredFmDataPageCount, cfmpgWriteMax ), cfmpgRequiredFmDataPageCount );
+    }
     }
 
 Return:
@@ -889,6 +891,7 @@ ERR CFlushMap::ErrAllocateDescriptorsCapacity_( const CFMPG cfmdNeeded )
         m_cbfmdCommitted = 0;
     }
 
+    {
     // Check if we need to commit more descriptor pages.
     const DWORD cbfmdCommitted = (DWORD)roundup( m_cfmdCommitted * sizeof( FlushMapPageDescriptor ), m_cbDescriptorPage );
     const DWORD cbfmdCommittedNeeded = (DWORD)roundup( cfmdNeeded * sizeof( FlushMapPageDescriptor ), m_cbDescriptorPage );
@@ -912,6 +915,7 @@ ERR CFlushMap::ErrAllocateDescriptorsCapacity_( const CFMPG cfmdNeeded )
 
     m_cbfmdCommitted = cbfmdCommittedNeeded;
     m_cfmdCommitted = cfmdCommittedNeeded;
+    }
 
 HandleError:
 
@@ -2808,6 +2812,7 @@ ERR CFlushMap::ErrCleanFlushMap()
 
     Call( ErrUtilFlushFileBuffers( m_pfapi, iofrFmTerm ) );
 
+    {
     FMFILEHDR* const pfmfilehdr = (FMFILEHDR*)( m_fmdFmHdr.pvWriteBuffer );
     LGIGetDateTime( &pfmfilehdr->logtimeDetach );
     pfmfilehdr->lGenMinRequired = 0;
@@ -2826,6 +2831,7 @@ ERR CFlushMap::ErrCleanFlushMap()
     Call( err );
 
     Call( ErrUtilFlushFileBuffers( m_pfapi, iofrFmTerm ) ); // unfortunately, flushing only one page
+    }
 
 HandleError:
 
@@ -3064,6 +3070,7 @@ BOOL CFlushMap::FRequestFmSectionWrite( _In_ const QWORD cbLogGenerated, _In_ co
         goto HandleError;
     }
 
+    {
     // Compare flush progress against log tip progress and suggest a flush if flush progress is behind
     // in such a way that a complete flush is not on track for a certain percantage of the preferred
     // checkpoint depth.
@@ -3090,6 +3097,7 @@ BOOL CFlushMap::FRequestFmSectionWrite( _In_ const QWORD cbLogGenerated, _In_ co
     }
 
     fRequest = ( cbLogGenerated >= cbFlushMapFlushedProgress );
+    }
 
 HandleError:
 

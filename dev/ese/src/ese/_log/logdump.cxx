@@ -1199,6 +1199,7 @@ ERR LOG::ErrLGDumpLog( IFileAPI *const pfapi, LOGDUMP_OP * const plogdumpOp, LGF
         Call( ErrERRCheck( JET_errBadLogSignature ) );
     }
 
+    {
     WCHAR const * wszLogHeaderGeneralInfo   = L"LHGI";
 
     if( plogdumpOp->m_pcpfCsvOutW )
@@ -1237,6 +1238,7 @@ ERR LOG::ErrLGDumpLog( IFileAPI *const pfapi, LOGDUMP_OP * const plogdumpOp, LGF
                 (ULONG)(SHORT)m_pLogStream->GetCurrentFileHdr()->lgfilehdr.le_cbSec
                 );
 
+    }
     }
 
     if ( fPrint )

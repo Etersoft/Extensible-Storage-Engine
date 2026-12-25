@@ -2060,6 +2060,7 @@ ERR DBMScanReader::ErrReadPage( const PGNO pgno, PIB* const ppib, DBMObjectCache
     Call( ErrBFRDWLatchPage( &bfl, m_ifmp, pgno, BFLatchFlags( bflfNoTouch | bflfNoFaultFail | bflfUninitPageOk | bflfExtensiveChecks | bflfDBScan ), BfpriBackgroundRead( m_ifmp, ppibNil ), *tcScope ) );
     fLatched = fTrue;
     Assert( FBFRDWLatched( m_ifmp, pgno ) );
+    {
     const ERR errPageStatus = ErrBFLatchStatus( &bfl );
     if( errPageStatus < JET_errSuccess && errPageStatus != JET_errPageNotInitialized )
     {
@@ -2135,6 +2136,7 @@ ERR DBMScanReader::ErrReadPage( const PGNO pgno, PIB* const ppib, DBMObjectCache
             objidState );
 
         cpage.UnloadPage();
+    }
     }
 
 
@@ -2623,6 +2625,7 @@ void DBMScanObserverFileCheck::StartedPass_( const IDBMScanState * const )
     // approaching the limit.
     Expected( cbAttributeListSize <= 256 * 1024 );
 
+    {
     const QWORD cbAttributeListSizeThreshold = UlConfigOverrideInjection( 38735, 200 * 1024 );
 
     if ( cbAttributeListSize >= cbAttributeListSizeThreshold )
@@ -2649,6 +2652,7 @@ void DBMScanObserverFileCheck::StartedPass_( const IDBMScanState * const )
             PinstFromIfmp( m_ifmp ) );
         
         OSUHAEmitFailureTag( PinstFromIfmp( m_ifmp ), HaDbFailureTagAlertOnly, L"56b7d404-da5c-4065-8104-9a1449cd1ce5" );
+    }
     }
 
 HandleError:
@@ -3243,6 +3247,7 @@ void DBMScanObserverCleanup::ReadPage_( const IDBMScanState * const pstate, cons
 
     Call( csr.ErrGetRIWPage( m_ppib, m_ifmp, pgno, BFLatchFlags( bflfNoTouch | bflfNoEventLogging | bflfDBScan ) ) );
 
+    {
     ObjidState ois = ois::Unknown;
     if ( !FIgnorablePage_( csr ) )
     {
@@ -3309,6 +3314,7 @@ void DBMScanObserverCleanup::ReadPage_( const IDBMScanState * const pstate, cons
             AssertSz( fFalse, "UnknownObjidState" );
             break;
     }
+    }
 
 HandleError:
 
@@ -3334,6 +3340,7 @@ ERR DBMScanObserverCleanup::ErrGetHighestCommittedObjid_()
 
     m_objidMaxCommitted = g_rgfmp[m_ifmp].ObjidLast();
 
+    {
     INT cLoop = 0;
     while ( TrxOldest( pinst ) != m_ppib->trxBegin0 )
     {
@@ -3372,6 +3379,7 @@ ERR DBMScanObserverCleanup::ErrGetHighestCommittedObjid_()
     
     CallS( ErrDIRCommitTransaction( m_ppib, NO_GRBIT ) );
     Call( err );
+    }
     
 HandleError:
 
@@ -4141,6 +4149,7 @@ VOID DBMScanObserverCleanup::RedeleteRevertedFDP_( CSR* const pcsr, DBMObjectCac
 
     Call( err );
 
+    {
     // Re-deleting table.
     const JET_SESID sesid = (JET_SESID) m_ppib;
     const JET_DBID  dbid = (JET_DBID) m_ifmp;
@@ -4151,6 +4160,7 @@ VOID DBMScanObserverCleanup::RedeleteRevertedFDP_( CSR* const pcsr, DBMObjectCac
 
     // We have marked table for delete. Mark cached object invalid, if it exists.
     Assert( pdbmObjectCache->PfucbGetCachedObject( objidTable ) == pfucbNil );
+    }
 
 HandleError:
     if ( fFDPExists )

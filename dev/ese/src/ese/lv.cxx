@@ -1086,6 +1086,7 @@ ERR ErrLVPrereadLongValue(
         goto HandleError;
     }
 
+    {
     //  compute the offset range to preread aligned to chunk boundaries
     const LONG  cbLVChunkMost       = pfucbLV->u.pfcb->PfcbTable()->Ptdb()->CbLVChunkMost();
     const ULONG ulOffsetPreread     = ( ulOffset / cbLVChunkMost ) * cbLVChunkMost;
@@ -1118,6 +1119,7 @@ ERR ErrLVPrereadLongValue(
     rgpvEnd[ cRange ] = (VOID *) &rglvkeyEnd[ cRange ];
     rgcbEnd[cRange] = keyT.Cb();
     cRange++;
+    }
 
     //  preread these ranges of the LV tree but only up to our sequential preread limit
 
@@ -3575,6 +3577,7 @@ ERR ErrRECAOSeparateLV(
         Error( ErrERRCheck( JET_errColumnNoChunk ) );
     }
 
+    {
     //  if we have more than one reference we have to burst the long value.
     //  We also have to burst the LV if the copy buffer was prepared for
     //  InsertCopyDelete/ReplaceOriginal, since only through bursting the LV
@@ -3732,6 +3735,7 @@ ERR ErrRECAOSeparateLV(
         Assert( !Pcsr( pfucb )->FLatched() );
         Call( ErrRECAffectSeparateLV( pfucb, &lidCurr, fLVDereference ) );
         Assert( JET_wrnCopyLongValue != err );
+    }
     }
 
     Assert( 1 == lvroot.ulReference );
@@ -4638,6 +4642,7 @@ ERR ErrRECRetrieveSLongField(
 
     //  move to long field instance
 
+    {
     const ULONG cbToPreread = (0 == ibGraphic && NULL != pb ) ? cbMax : 0;
     Call( ErrDIRDownLVRootPreread( pfucbLV, lid, dirflag, cbToPreread ) );
     if ( ( !fAfterImage && FNDPossiblyVersioned( pfucbLV, Pcsr( pfucbLV ) ) ) || prceBase )
@@ -4895,6 +4900,7 @@ ERR ErrRECRetrieveSLongField(
     }
 
     err = ( fComparing ? ErrERRCheck( JET_errMultiValuedDuplicate ) : JET_errSuccess );
+    }
 
 HandleError:
     if ( pfucbNil != pfucbLV )
@@ -5147,6 +5153,7 @@ ERR ErrRECGetLVSize(
         goto HandleError;
     }
 
+    {
     ULONG ulOffset = ulLVOffsetFirst;
     // UNDONE: if pfucbLV->cpgPrereadNotConsumed is 0 then use ErrDIRDownLVDataPreread
     while ( ( err = ErrDIRNext( pfucbLV, fDIRSameLIDOnly ) ) >= JET_errSuccess )
@@ -5181,6 +5188,7 @@ ERR ErrRECGetLVSize(
         Call( err );
     }
     err = JET_errSuccess;
+    }
 
 HandleError:
     if ( pfucbNil != pfucbLV )
@@ -5254,8 +5262,10 @@ ERR ErrRECDoesSLongFieldExist( FUCB * const pfucb, const LvId lid, BOOL* const p
 
     //  the LV must have a non zero ref count to exist
 
+    {
     ULONG ulRef = UlLVIVersionedRefcount( pfucbLV );
     *pfExists = ( ulRef > 0 && !FPartiallyDeletedLV( ulRef ) );
+    }
 
 HandleError:
     if ( pfucbNil != pfucbLV )
@@ -5599,6 +5609,7 @@ ERR ErrRECICreateLvRootAndChunks(
 
     // first chunk
 
+    {
     ULONG ulOffset = ulLVOffsetFirst;
 
     if ( pcpgLvSpaceRequired && *pcpgLvSpaceRequired != 0 )
@@ -5658,6 +5669,7 @@ ERR ErrRECICreateLvRootAndChunks(
     err = ErrERRCheck( JET_wrnCopyLongValue );
 
     Assert( pdataField->Cb() == cbInserted );
+    }
 HandleError:
 
     if ( pcpgLvSpaceRequired && CpgDIRActiveSpaceRequestReserve( pfucbLV ) )

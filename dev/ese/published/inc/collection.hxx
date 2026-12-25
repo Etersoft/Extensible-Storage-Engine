@@ -5601,6 +5601,7 @@ inline CStupidQueue::ERR CStupidQueue::ErrAdjustSize( void )
     m_cAlloc = cNew;
     m_rg = rgNew;
 
+    {
     //  So we're not quite right yet ... move front part (from 0 to iTail+1) of 
     //  queue into newly allocated last half ... 
     //      Note slightly inefficient O(1.5n) instead of O(n), more cunning coding
@@ -5619,6 +5620,7 @@ inline CStupidQueue::ERR CStupidQueue::ErrAdjustSize( void )
     }
 
     err = ERR::errSuccess;
+    }
 
 HandleError:
     AssertValid();
@@ -6476,6 +6478,7 @@ InvasiveRedBlackTree<KEY, CObject, OffsetOfILE>::ErrInsert_( const KEY& key, Nod
         goto HandleError;
     }
 
+    {
     Node* pnodeRoot = *ppnodeRoot;
 
     if( key == pnodeRoot->Key() )
@@ -6499,6 +6502,7 @@ InvasiveRedBlackTree<KEY, CObject, OffsetOfILE>::ErrInsert_( const KEY& key, Nod
     pnodeRoot = Fixup_( pnodeRoot );
     pnodeRoot->AssertValid();
     *ppnodeRoot = pnodeRoot;
+    }
 
 HandleError:
     COLLAssert( ERR::errSuccess == err || ERR::errOutOfMemory == err || ERR::errDuplicateEntry == err );

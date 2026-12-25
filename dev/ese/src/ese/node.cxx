@@ -2480,6 +2480,7 @@ ERR LOCAL ErrNDISetExternalHeader( _In_ FUCB* const pfucb, _In_ const IFMP ifmp,
     Assert( noderfRequested != noderfWhole );
     Assert( pcsr->Cpage().FRootPage() && !pcsr->Cpage().FSpaceTree() );
 
+    {
     BYTE* pb = (BYTE*)line.pv;
     BYTE fStoredFlag = 0;
     if ( line.cb == sizeof(SPACE_HEADER) )
@@ -2574,6 +2575,7 @@ ERR LOCAL ErrNDISetExternalHeader( _In_ FUCB* const pfucb, _In_ const IFMP ifmp,
     }
 
     pcsr->Cpage().SetExternalHeader( &newData, 1, 0 ); //  external header has no flags -- yet
+    }
 
 HandleError:
     // WARNING: some callers depend on this never failing if fLogging is false.

@@ -127,6 +127,7 @@ LOCAL ERR ErrSHKIMoveLastExtent(
     // Move pages one by one.
     //
 
+    {
     PGNO pgnoCurrent = eiLastOE.PgnoFirst();
 
     // The first extent is never supposed to be moved, it's the bootstrap of the database.
@@ -860,6 +861,7 @@ LOCAL ERR ErrSHKIMoveLastExtent(
             break;
         }
     }  // end while ( fTrue )
+    }
 
 HandleError:
     Assert( !( fPageMove && !fPageProcessing ) );
@@ -1694,6 +1696,7 @@ LOCAL ERR ErrSHKICreateRootMove( ROOTMOVE* const prm, FUCB* const pfucb, const O
     // Latch root, OA and AE pages (current and new).
     //
 
+    {
     // Latch new pages.
     const BOOL fLogging = g_rgfmp[ifmp].FLogOn();
     Call( prm->csrNewFDP.ErrGetNewPreInitPage(
@@ -1728,6 +1731,7 @@ LOCAL ERR ErrSHKICreateRootMove( ROOTMOVE* const prm, FUCB* const pfucb, const O
 
     // Get the dbtime of the overall operation.
     prm->dbtimeAfter = g_rgfmp[ifmp].DbtimeIncrementAndGet();
+    }
 
 HandleError:
     if ( fCatalogLatched )
@@ -2243,6 +2247,7 @@ ERR ErrSHKRootPageMove(
 
     // Open/initialize full-fledged cursor.
     Assert( objid != objidSystemRoot );
+    {
     PGNO pgnoFDPT = pgnoNull;
     const OBJID objidParent = fRootObject ? objidSystemRoot : objidTable;
     Call( ErrCATGetCursorsFromObjid(
@@ -2377,6 +2382,7 @@ ERR ErrSHKRootPageMove(
     pfcb = pfucb->u.pfcb;
     Assert( pgnoFDPT == rm.pgnoNewFDP );
     Assert( pgnoFDPParentAfter == pgnoFDPParentBefore );
+    }
 
     // Parent's root must not have changed.
     if ( pfucbParent->u.pfcb->PgnoFDP() != pgnoFDPParentBefore )

@@ -956,6 +956,7 @@ ERR PagePatching::ErrDoPatch(
 
     Call( ErrValidatePatchArguments( ifmp, pgno, pvToken, cbToken, pvData, cbData ) );
 
+    {
     const PAGE_PATCH_TOKEN * const ptoken = (PAGE_PATCH_TOKEN *)pvToken;
     const INST * const pinst = PinstFromIfmp( ifmp );
     const LOG * const plog = pinst->m_plog;
@@ -993,6 +994,7 @@ ERR PagePatching::ErrDoPatch(
         // status should have been reset here
         Assert( ErrBFLatchStatus( pbfl ) >= JET_errSuccess );   // the status should be OK now, so the page can be used.
         LogPatchEvent( ifmp, pgno );
+    }
     }
 
 HandleError:
@@ -1178,10 +1180,12 @@ ERR PagePatching::ErrValidatePatchArguments(
         Error( ErrERRCheck( JET_errInvalidParameter ) );
     }
 
+    {
     const PAGE_PATCH_TOKEN * const ptoken = (PAGE_PATCH_TOKEN *)pvToken;
     if ( sizeof(PAGE_PATCH_TOKEN) != ptoken->cbStruct )
     {
         Error( ErrERRCheck( JET_errInvalidParameter ) );
+    }
     }
 
 HandleError:
