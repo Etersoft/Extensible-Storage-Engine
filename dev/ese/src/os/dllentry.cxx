@@ -7,7 +7,7 @@
 #define _DECL_DLLMAIN
 #include <process.h>
 
-#if defined( __clang__ ) && !defined( _DLL )
+#if ( defined( __clang__ ) || defined( __GNUC__ ) ) && !defined( _DLL )
 //  without the DLL runtime of MSVC (/MD) there is no _CRT_INIT(), the CRT of
 //  the DLL is not initialized from here
 #define _CRT_INIT( hinstDLL, fdwReason, lpvReserved )   TRUE
@@ -33,7 +33,7 @@ volatile DWORD  g_tidDLLEntryPoint;
 
 extern "C" {
 
-#ifndef __clang__
+#if !defined( __clang__ ) && !defined( __GNUC__ )
     void __cdecl __security_init_cookie(void);
 #endif  //  !__clang__
 
@@ -134,7 +134,7 @@ extern "C" {
         if ( fdwReason == DLL_PROCESS_ATTACH )
         {
             //  init /GS cookie
-#ifndef __clang__
+#if !defined( __clang__ ) && !defined( __GNUC__ )
             __security_init_cookie();
 #endif  //  !__clang__
         }

@@ -28,6 +28,9 @@ inline XECHECKSUM MakeChecksumFromECCXORAndPgno(
 #ifdef __clang__
 //  this file is only used when the processor has AVX2, see the comment above
 #pragma clang attribute push( __attribute__(( target( "avx2,popcnt" ) )), apply_to = function )
+#elif defined( __GNUC__ )
+#pragma GCC push_options
+#pragma GCC target( "avx2,popcnt" )
 #endif  //  __clang__
 
 typedef unsigned __int64 XECHECKSUM;
@@ -337,6 +340,8 @@ Start:
 
 #ifdef __clang__
 #pragma clang attribute pop
+#elif defined( __GNUC__ )
+#pragma GCC pop_options
 #endif  //  __clang__
 
 #else

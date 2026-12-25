@@ -390,7 +390,7 @@ inline LONG AtomicExchangeAdd( LONG * const plTarget, const LONG lValue )
 {
     OSSYNCAssert( IsAtomicallyModifiable( plTarget ) );
 
-#ifdef __clang__
+#if defined( __clang__ ) || defined( __GNUC__ )
     //  adding 0 is used to touch a page for write (copy on write, fault in),
     //  but clang turns an atomic add of a constant 0 into a fenced read; a
     //  compare exchange always writes and returns the same value

@@ -16761,7 +16761,7 @@ JET_ERR JET_API JetCreateIndexW(
     _In_ JET_TABLEID                    tableid,
     _In_ JET_PCWSTR                     wszIndexName,
     _In_ JET_GRBIT                      grbit,
-    __in_bcount( cbKey ) const WCHAR *  wszKey,
+    __in_bcount( cbKey ) const JET_WCHAR *  wszKey,
     _In_ ULONG                  cbKey,
     _In_ ULONG                  lDensity )
 {

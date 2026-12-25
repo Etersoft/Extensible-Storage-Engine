@@ -1355,7 +1355,7 @@ std::string DumpBBTBuff( const BBTBuff& bbtBuff, INT level, INT ib /* = 0 */ )
 
 // Force includes the function even if there are no calls to it.
 // This allows the function to be available for debugging in VS.
-#if !defined( __clang__ )
+#if !defined( __clang__ ) && !defined( __GNUC__ )
 #pragma comment(linker, "/include:" __FUNCDNAME__)
 #endif
 }

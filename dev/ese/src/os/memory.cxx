@@ -4061,7 +4061,7 @@ void OSMemorySecureZero( PVOID pv, SIZE_T cnt )
 
 //  Global C++ Heap Allocation Operators, see memory.hxx
 
-#if defined( OS_LAYER_USE_NEW_OVERRIDE ) && defined( __clang__ )
+#if defined( OS_LAYER_USE_NEW_OVERRIDE ) && ( defined( __clang__ ) || defined( __GNUC__ ) )
 
 #pragma push_macro("new")
 #undef new

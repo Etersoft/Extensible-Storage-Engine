@@ -87,7 +87,7 @@ typedef void               JET_VOID;
 typedef void *             JET_PVOID;
 typedef const void *       JET_PCVOID;
 typedef char               JET_CHAR;
-#if !defined(_NATIVE_WCHAR_T_DEFINED)
+#if !defined(_NATIVE_WCHAR_T_DEFINED) && !( defined(__GNUC__) && !defined(__clang__) && defined(__cplusplus) )
 typedef unsigned short     JET_WCHAR;
 #else
 typedef wchar_t            JET_WCHAR;

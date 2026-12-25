@@ -6293,7 +6293,7 @@ DWORD OSDiskIFillFSEAddress(
     for ( DWORD cb = 0; cb < cbData && cospage < cfse; cb += OSMemoryPageCommitGranularity() )
     {
         //  Must cast to avoid sign extension of pbData.
-        rgfse[ cospage ].Buffer = PVOID64( ULONG_PTR( pbData ) );
+        rgfse[ cospage ].Alignment = ULONG_PTR( pbData );    //  Buffer is a 64-bit pointer, which GCC does not have
 
         Assert( rgfse[ cospage ].Buffer != NULL );
         Assert( 0 == (ULONG64)rgfse[ cospage ].Buffer % OSMemoryPageCommitGranularity() );
@@ -6360,7 +6360,7 @@ void OSDiskIIOPrepareScatterGatherIO(
 
     //  null terminate the scatter list
     Assert( cospage < cfse );
-    rgfse[ cospage ].Buffer = NULL;
+    rgfse[ cospage ].Alignment = 0;
 }
 
 

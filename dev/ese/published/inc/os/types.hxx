@@ -32,7 +32,9 @@
 
 //  use x86 assembly for endian conversion
 
+#ifdef _MSC_VER
 #define TYPES_USE_X86_ASM
+#endif
 
 
 //  select the native word size for the checksumming code in LOG::UlChecksumBytes
@@ -399,7 +401,7 @@ inline unsigned __int16 ReverseBytes< unsigned __int16 >( const unsigned __int16
     return ReverseTwoBytes( (const unsigned __int16) w );
 }
 
-#if _MSC_FULL_VER < 13009111
+#if defined( _MSC_FULL_VER ) && _MSC_FULL_VER < 13009111
 template<>
 inline SHORT ReverseBytes< SHORT >( const SHORT w )
 {

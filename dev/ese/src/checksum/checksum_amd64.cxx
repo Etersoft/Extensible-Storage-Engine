@@ -1014,6 +1014,9 @@ inline LONG lParityMask( const __m128i dq )
 
 #ifdef __clang__
 #pragma clang attribute push( __attribute__(( target( "popcnt" ) )), apply_to = function )
+#elif defined( __GNUC__ )
+#pragma GCC push_options
+#pragma GCC target( "popcnt" )
 #endif  //  __clang__
 
 //  ================================================================
@@ -1055,6 +1058,8 @@ inline LONG lParityMaskPopcnt( const LONG dw )
 
 #ifdef __clang__
 #pragma clang attribute pop
+#elif defined( __GNUC__ )
+#pragma GCC pop_options
 #endif  //  __clang__
 
 //  A table containing 3-bit parity values for a byte.

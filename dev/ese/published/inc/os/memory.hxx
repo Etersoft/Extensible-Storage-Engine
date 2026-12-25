@@ -265,7 +265,7 @@ ULONG UlNewLine();
 //  runtime: with clang they are defined once, in memory.cxx
 
 _Ret_maybenull_ _Post_writable_byte_size_(cbSize)
-#ifdef __clang__
+#if defined( __clang__ ) || defined( __GNUC__ )
 void* __cdecl operator new( const size_t cbSize );
 #else  //  !__clang__
 INLINE void* __cdecl operator new( const size_t cbSize )
@@ -290,7 +290,7 @@ BOOL FOSMemoryNewMemCheck_( __in_z const CHAR* const szFileName, const ULONG ulL
 #define new     ( g_fMemCheck && !FOSMemoryNewMemCheck_( __FILE__, __LINE__ ) ) ? NULL : new
 #endif  //  MEM_CHECK
 
-#ifdef __clang__
+#if defined( __clang__ ) || defined( __GNUC__ )
 
 void __cdecl operator delete( void* const pv );
 

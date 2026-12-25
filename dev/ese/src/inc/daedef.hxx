@@ -1287,7 +1287,7 @@ INLINE std::string DATA::ToString()
 
     // Force includes the function even if there are no calls to it.
     // This allows the function to be available for debugging in VS.
-#if !defined( __clang__ )
+#if !defined( __clang__ ) && !defined( __GNUC__ )
 #pragma comment(linker, "/include:" __FUNCDNAME__)
 #endif
 }
@@ -1483,7 +1483,7 @@ INLINE std::string KEY::ToString()
 
     // Force includes the function even if there are no calls to it.
     // This allows the function to be available for debugging in VS.
-#if !defined( __clang__ )
+#if !defined( __clang__ ) && !defined( __GNUC__ )
 #pragma comment(linker, "/include:" __FUNCDNAME__)
 #endif
 }

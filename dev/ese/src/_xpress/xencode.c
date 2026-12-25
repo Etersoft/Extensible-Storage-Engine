@@ -3,7 +3,7 @@
 
 //  clang does not know the Microsoft assembler syntax of the x86 version, use the C code
 
-#ifdef __clang__
+#if defined( __clang__ ) || defined( __GNUC__ )
 #define NOASM 1
 #endif
 

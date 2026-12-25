@@ -12,6 +12,10 @@
 #error "Please define PRODUCT_MAJOR, PRODUCT_MINOR, BUILD_MAJOR, and BUILD_MINOR in the build environment"
 #endif
 
+#ifndef _XCR_XFEATURE_ENABLED_MASK
+#define _XCR_XFEATURE_ENABLED_MASK 0
+#endif
+
 #ifndef RTM
 LOCAL VOID GetSystemVersionOverridesFromRegistry();
 #else
@@ -553,6 +557,9 @@ BOOL FDeterminePopcntCapabilities()
 #endif
 }
 
+#if defined( __GNUC__ ) && !defined( __clang__ ) && ( defined( __x86_64__ ) || defined( __i386__ ) )
+__attribute__(( target( "xsave" ) ))
+#endif
 BOOL FDetermineAVXCapabilities()
 {
 #if ( defined( _M_AMD64 ) && !defined( _M_ARM64EC )) || (defined( _M_IX86 ) && !defined( _M_HYBRID ))

@@ -23,15 +23,24 @@
 
 #endif
 
+#if defined( __GNUC__ ) && !defined( __clang__ )
+#include "esecompat.hxx"     //  the keywords and the macros of MSVC, before the other headers
+#endif
 #include <string>
 
 //
 //      Source Annotation Language (SAL)
 //
 
-#ifdef _MSC_VER
+#ifdef _WIN32
 
     #include <sal.h>
+
+    #if defined( __GNUC__ ) && !defined( __clang__ )
+
+    #include <specstrings.h>
+
+    #endif // __GNUC__ && !__clang__
 
     // These conflict with definitions in headers such as <algorithm> on non-Windows platforms.
     // _In_ and _Out_ should be used instead anyway, according to Microsoft's SAL documentation.
@@ -290,11 +299,11 @@ static_assert( qwMax   == UINT64_MAX );
 //      Call type overrides
 //
 
-#ifdef _MSC_VER
+#ifdef _WIN32
 
     // None
 
-#else // !_MSC_VER
+#else // !_WIN32
 
     // Only the Microsoft VC++ in some build environment has alternate calling conventions as default at play and 
     // thus requires cdecl to be declared where we want the classic calling convention, so on we can just 
@@ -311,7 +320,7 @@ static_assert( qwMax   == UINT64_MAX );
 
 #define OffsetOf(s,m)    __builtin_offsetof( s, m )
 
-#ifdef _MSC_VER
+#ifdef _WIN32
 
     // No need for _stricmp, it's defined by MSVC
     // No need for _countof, it's defined by MSVC
@@ -351,11 +360,15 @@ static_assert( qwMax   == UINT64_MAX );
 
 #else // !_MSC_VER
 
-    // None
+    #define Unused( var ) ( (void)( var ) )
 
 #endif
 
-#if !defined(BEGIN_PRAGMA_OPTIMIZE_DISABLE)
+#if defined( __GNUC__ ) && !defined( __clang__ )
+    #define BEGIN_PRAGMA_OPTIMIZE_DISABLE(flags, bug, reason)
+    #define BEGIN_PRAGMA_OPTIMIZE_ENABLE(flags, bug, reason)
+    #define END_PRAGMA_OPTIMIZE()
+#elif !defined(BEGIN_PRAGMA_OPTIMIZE_DISABLE)
     #define BEGIN_PRAGMA_OPTIMIZE_DISABLE(flags, bug, reason) \
         __pragma(optimize(flags, off))
     #define BEGIN_PRAGMA_OPTIMIZE_ENABLE(flags, bug, reason) \

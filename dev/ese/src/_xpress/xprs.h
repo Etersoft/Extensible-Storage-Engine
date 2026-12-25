@@ -124,7 +124,7 @@
 #define uchar unsigned char     /* useful types */
 #define schar signed char
 
-#ifdef _M_IX86
+#if defined (_M_IX86) || (defined (__GNUC__) && !defined (__clang__))
 #define __unaligned             /* x86 does not have __unaligned keyword    */
 #endif
 

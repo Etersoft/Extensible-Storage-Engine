@@ -84,6 +84,9 @@ BOOL g_fProcessorSupportsCRC32 = fFalse;
 
 #ifdef __clang__
 #pragma clang attribute push( __attribute__(( target( "sse4.2" ) )), apply_to = function )
+#elif defined( __GNUC__ )
+#pragma GCC push_options
+#pragma GCC target( "sse4.2" )
 #endif  //  __clang__
 
 ULONG
@@ -123,6 +126,8 @@ ProcessorComputeCRC32(
 
 #ifdef __clang__
 #pragma clang attribute pop
+#elif defined( __GNUC__ )
+#pragma GCC pop_options
 #endif  //  __clang__
 
 #endif // #if defined (_M_AMD64) || defined (_M_IX86)
