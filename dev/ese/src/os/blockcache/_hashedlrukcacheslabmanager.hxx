@@ -111,6 +111,59 @@ class TCachedBlockSlabManager  //  cbsm
         CCachedBlockSlabHash                                                                m_slabHash;
 };
 
+//  CCachedBlockSlabReference:  a reference to an ICachedBlockSlab implementation.
+
+class CCachedBlockSlabReference : public CCachedBlockSlabWrapper
+{
+    public:  //  specialized API
+
+        CCachedBlockSlabReference(  _In_    TCachedBlockSlabManager<ICachedBlockSlabManager>* const pcbsm,
+                                    _Inout_ CCachedBlockSlabTableEntry** const                      ppste,
+                                    _In_    CCachedBlockSlab* const                                 pcbs,
+                                    _In_    const BOOL                                              fIgnoreVerificationErrors )
+            :   CCachedBlockSlabWrapper( pcbs ),
+                m_pcbsm( pcbsm ),
+                m_pste( *ppste ),
+                m_pcbs( pcbs ),
+                m_fIgnoreVerificationErrors( fIgnoreVerificationErrors )
+        {
+            *ppste = NULL;
+            m_pcbs->SetIgnoreVerificationErrors( fIgnoreVerificationErrors );
+        }
+
+        virtual ~CCachedBlockSlabReference()
+        {
+            RevertUpdates();
+            m_pcbs->SetIgnoreVerificationErrors( fFalse );
+            m_pcbsm->RemoveSlabReference( &m_pste );
+        }
+
+#pragma push_macro( "new" )
+#undef new
+
+        using CPool = TPool<CCachedBlockSlabReference>;
+
+        void* operator new( _In_ const size_t cb )
+        {
+            return CPool::PvAllocate();
+        }
+
+        void operator delete( _In_opt_ void* const pv )
+        {
+            void* pvT = pv;
+            CPool::Free( &pvT );
+        }
+
+#pragma pop_macro( "new" )
+
+    private:
+
+        TCachedBlockSlabManager<ICachedBlockSlabManager>* const m_pcbsm;
+        CCachedBlockSlabTableEntry*                             m_pste;
+        CCachedBlockSlab* const                                 m_pcbs;
+        const BOOL                                              m_fIgnoreVerificationErrors;
+};
+
 template< class I  >
 INLINE ERR TCachedBlockSlabManager<I>::ErrGetSlabForCachedBlock(    _In_    const CCachedBlockId&   cbid,
                                                                     _Out_   QWORD* const            pib )
@@ -596,58 +649,4 @@ class CCachedBlockSlabManager  //  cbsm
                                                                     clnoMax )
         {
         }
-};
-
-
-//  CCachedBlockSlabReference:  a reference to an ICachedBlockSlab implementation.
-
-class CCachedBlockSlabReference : public CCachedBlockSlabWrapper
-{
-    public:  //  specialized API
-
-        CCachedBlockSlabReference(  _In_    TCachedBlockSlabManager<ICachedBlockSlabManager>* const pcbsm,
-                                    _Inout_ CCachedBlockSlabTableEntry** const                      ppste,
-                                    _In_    CCachedBlockSlab* const                                 pcbs,
-                                    _In_    const BOOL                                              fIgnoreVerificationErrors )
-            :   CCachedBlockSlabWrapper( pcbs ),
-                m_pcbsm( pcbsm ),
-                m_pste( *ppste ),
-                m_pcbs( pcbs ),
-                m_fIgnoreVerificationErrors( fIgnoreVerificationErrors )
-        {
-            *ppste = NULL;
-            m_pcbs->SetIgnoreVerificationErrors( fIgnoreVerificationErrors );
-        }
-
-        virtual ~CCachedBlockSlabReference()
-        {
-            RevertUpdates();
-            m_pcbs->SetIgnoreVerificationErrors( fFalse );
-            m_pcbsm->RemoveSlabReference( &m_pste );
-        }
-
-#pragma push_macro( "new" )
-#undef new
-
-        using CPool = TPool<CCachedBlockSlabReference>;
-
-        void* operator new( _In_ const size_t cb )
-        {
-            return CPool::PvAllocate();
-        }
-
-        void operator delete( _In_opt_ void* const pv )
-        {
-            void* pvT = pv;
-            CPool::Free( &pvT );
-        }
-
-#pragma pop_macro( "new" )
-
-    private:
-
-        TCachedBlockSlabManager<ICachedBlockSlabManager>* const m_pcbsm;
-        CCachedBlockSlabTableEntry*                             m_pste;
-        CCachedBlockSlab* const                                 m_pcbs;
-        const BOOL                                              m_fIgnoreVerificationErrors;
 };

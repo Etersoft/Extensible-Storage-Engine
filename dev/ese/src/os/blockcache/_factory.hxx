@@ -3,6 +3,22 @@
 
 #pragma once
 
+//  CCacheFactory:  the cache implementations it can create
+
+INLINE CCacheFactory::PfnFactory CCacheFactory::PfnGetFactory( _In_reads_( cbGuid ) const BYTE* const rgbCacheType )
+{
+    if ( memcmp( CPassThroughCache::RgbCacheType(), rgbCacheType, cbGuid ) == 0 )
+    {
+        return CPassThroughCache::PcCreate;
+    }
+    else if ( memcmp( CHashedLRUKCache::RgbCacheType(), rgbCacheType, cbGuid ) == 0 )
+    {
+        return CHashedLRUKCache::PcCreate;
+    }
+
+    return NULL;
+}
+
 //  Block Cache Factory
 
 class COSBlockCacheFactoryImpl : public IBlockCacheFactory

@@ -177,6 +177,37 @@ class TCacheRepository  //  crep
         CInvasiveList<CCachePathTableEntry, CCachePathTableEntry::OffsetOfILE>  m_ilCachePathTableEntries;
 };
 
+//  CCacheReference:  a reference to an ICache implementation.
+
+class CCacheReference : public TCacheWrapper<ICache>
+{
+    public:  //  specialized API
+
+        CCacheReference(    _In_ TCacheRepository<ICacheRepository>* const                          pcrep,
+                            _In_ TCacheRepository<ICacheRepository>::CCachePathTableEntry* const    pcpte )
+            :   TCacheWrapper<ICache>( pcpte->Pc() ),
+                m_pcrep( pcrep ),
+                m_pcpte( pcpte )
+        {
+            m_pcrep->AddCacheReference( this, m_pcpte );
+        }
+
+        virtual ~CCacheReference()
+        {
+            m_pcrep->RemoveCacheReference( this, m_pcpte );
+        }
+
+    private:
+
+        friend SIZE_T CCacheReferenceOffsetOfILE();
+
+        TCacheRepository<ICacheRepository>* const                               m_pcrep;
+        TCacheRepository<ICacheRepository>::CCachePathTableEntry* const         m_pcpte;
+        CInvasiveList< CCacheReference, CCacheReferenceOffsetOfILE >::CElement  m_ile;
+};
+
+static SIZE_T CCacheReferenceOffsetOfILE() { return OffsetOf( CCacheReference, m_ile ); }
+
 template< class I >
 TCacheRepository<I>::TCacheRepository(  _In_ IFileIdentification* const pfident,
                                         _In_ ICacheTelemetry* const     pctm )
@@ -888,34 +919,3 @@ class CCacheRepository : public TCacheRepository<ICacheRepository>
 
         virtual ~CCacheRepository() {}
 };
-
-//  CCacheReference:  a reference to an ICache implementation.
-
-class CCacheReference : public TCacheWrapper<ICache>
-{
-    public:  //  specialized API
-
-        CCacheReference(    _In_ TCacheRepository<ICacheRepository>* const                          pcrep,
-                            _In_ TCacheRepository<ICacheRepository>::CCachePathTableEntry* const    pcpte )
-            :   TCacheWrapper<ICache>( pcpte->Pc() ),
-                m_pcrep( pcrep ),
-                m_pcpte( pcpte )
-        {
-            m_pcrep->AddCacheReference( this, m_pcpte );
-        }
-
-        virtual ~CCacheReference()
-        {
-            m_pcrep->RemoveCacheReference( this, m_pcpte );
-        }
-
-    private:
-
-        friend SIZE_T CCacheReferenceOffsetOfILE();
-
-        TCacheRepository<ICacheRepository>* const                               m_pcrep;
-        TCacheRepository<ICacheRepository>::CCachePathTableEntry* const         m_pcpte;
-        CInvasiveList< CCacheReference, CCacheReferenceOffsetOfILE >::CElement  m_ile;
-};
-
-static SIZE_T CCacheReferenceOffsetOfILE() { return OffsetOf( CCacheReference, m_ile ); }

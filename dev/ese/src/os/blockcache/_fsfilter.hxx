@@ -626,6 +626,49 @@ class TFileSystemFilter  //  fsf
         CInvasiveList<CDestagingFile, CDestagingFile::OffsetOfILE>                          m_ilDestagingFiles;
 };
 
+//  CFileFilterReference:  a reference to an IFileFilter implementation.
+
+class CFileFilterReference : public CFileFilterWrapper
+{
+    public:  //  specialized API
+
+        CFileFilterReference(   _In_ TFileSystemFilter<IFileSystemFilter>* const    pfsf,
+                                _In_ CFilePathTableEntry::COpenFile* const          pof,
+                                _In_ const IFileAPI::FileModeFlags                  fmf,
+                                _In_ const BOOL                                     fCacheOpen )
+            :   CFileFilterWrapper( pof->Pff(), fCacheOpen ? iomRaw : iomEngine ),
+                m_pfsf( pfsf ),
+                m_pof( pof ),
+                m_fmf( fmf ),
+                m_fCacheOpen( fCacheOpen )
+        {
+            m_pfsf->AddFileReference( this, m_pof );
+        }
+
+        virtual ~CFileFilterReference()
+        {
+            m_pfsf->RemoveFileReference( this, m_pof );
+        }
+
+        BOOL FCacheOpen() const { return m_fCacheOpen; }
+
+    public:  //  IFileAPI
+
+        FileModeFlags Fmf() const override { return m_fmf; }
+
+    private:
+
+        friend SIZE_T CFileFilterReferenceOffsetOfILE();
+
+        TFileSystemFilter<IFileSystemFilter>* const                                         m_pfsf;
+        CFilePathTableEntry::COpenFile* const                                               m_pof;
+        const IFileAPI::FileModeFlags                                                       m_fmf;
+        const BOOL                                                                          m_fCacheOpen;
+        CInvasiveList< CFileFilterReference, CFileFilterReferenceOffsetOfILE >::CElement    m_ile;
+};
+
+static SIZE_T CFileFilterReferenceOffsetOfILE() { return OffsetOf( CFileFilterReference, m_ile ); }
+
 template< class I >
 TFileSystemFilter<I>::TFileSystemFilter(    _In_    IFileSystemConfiguration* const pfsconfig,
                                             _Inout_ IFileSystemAPI** const          ppfsapi,
@@ -2247,48 +2290,10 @@ class CFileSystemFilter : public TFileSystemFilter<IFileSystemFilter>
         virtual ~CFileSystemFilter() {}
 };
 
-//  CFileFilterReference:  a reference to an IFileFilter implementation.
-
-class CFileFilterReference : public CFileFilterWrapper
+INLINE const WCHAR* WszStreamCached()
 {
-    public:  //  specialized API
-
-        CFileFilterReference(   _In_ TFileSystemFilter<IFileSystemFilter>* const    pfsf,
-                                _In_ CFilePathTableEntry::COpenFile* const          pof,
-                                _In_ const IFileAPI::FileModeFlags                  fmf,
-                                _In_ const BOOL                                     fCacheOpen )
-            :   CFileFilterWrapper( pof->Pff(), fCacheOpen ? iomRaw : iomEngine ),
-                m_pfsf( pfsf ),
-                m_pof( pof ),
-                m_fmf( fmf ),
-                m_fCacheOpen( fCacheOpen )
-        {
-            m_pfsf->AddFileReference( this, m_pof );
-        }
-
-        virtual ~CFileFilterReference()
-        {
-            m_pfsf->RemoveFileReference( this, m_pof );
-        }
-
-        BOOL FCacheOpen() const { return m_fCacheOpen; }
-
-    public:  //  IFileAPI
-
-        FileModeFlags Fmf() const override { return m_fmf; }
-
-    private:
-
-        friend SIZE_T CFileFilterReferenceOffsetOfILE();
-
-        TFileSystemFilter<IFileSystemFilter>* const                                         m_pfsf;
-        CFilePathTableEntry::COpenFile* const                                               m_pof;
-        const IFileAPI::FileModeFlags                                                       m_fmf;
-        const BOOL                                                                          m_fCacheOpen;
-        CInvasiveList< CFileFilterReference, CFileFilterReferenceOffsetOfILE >::CElement    m_ile;
-};
-
-static SIZE_T CFileFilterReferenceOffsetOfILE() { return OffsetOf( CFileFilterReference, m_ile ); }
+    return CFileSystemFilter::c_wszStreamCached;
+}
 
 INLINE ERR CFilePathTableEntry::COpenFile::ErrAccessCheck(  _In_ const IFileAPI::FileModeFlags  fmf,
                                                             _In_ const BOOL                     fCreate,

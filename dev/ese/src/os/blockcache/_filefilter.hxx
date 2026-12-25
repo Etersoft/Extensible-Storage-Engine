@@ -3,6 +3,10 @@
 
 #pragma once
 
+//  The name of the alternate data stream that marks a file as cached.
+
+INLINE const WCHAR* WszStreamCached();
+
 //  TFileFilter:  core implementation of IFileFilter and its derivatives.
 //
 //  This class provides the most important interaction between the file system filter and the block cache.  It is
@@ -3339,7 +3343,7 @@ ERR TFileFilter<I>::ErrMarkAsNotCached()
 
     Call( TFileFilter<I>::ErrPath( wszCachedFile ) );
     Call( ErrOSStrCbCopyW( wszStreamCachedPath, _cbrg( wszStreamCachedPath ), wszCachedFile ) );
-    Call( ErrOSStrCbAppendW( wszStreamCachedPath, _cbrg( wszStreamCachedPath ), CFileSystemFilter::c_wszStreamCached ) );
+    Call( ErrOSStrCbAppendW( wszStreamCachedPath, _cbrg( wszStreamCachedPath ), WszStreamCached() ) );
     Call( m_pfsf->ErrFileDelete( wszStreamCachedPath ) );
 
 HandleError:
