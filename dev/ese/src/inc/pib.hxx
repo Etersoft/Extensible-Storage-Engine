@@ -1347,7 +1347,7 @@ INLINE VOID PIBResetTrxBegin0( PIB * const ppib )
 INLINE ERR PIB::ErrPIBSetSessionContext( const DWORD_PTR dwContext )
 {
     Assert( dwPIBSessionContextNull != dwContext );
-    if ( dwPIBSessionContextNull != AtomicCompareExchangePointer( (void**)&dwSessionContext, (void*)dwPIBSessionContextNull, (void*)dwContext ) )
+    if ( (void*)dwPIBSessionContextNull != AtomicCompareExchangePointer( (void**)&dwSessionContext, (void*)dwPIBSessionContextNull, (void*)dwContext ) )
         return ErrERRCheck( JET_errSessionContextAlreadySet );
 
     Assert( 0 == dwSessionContextThreadId );

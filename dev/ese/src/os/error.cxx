@@ -1618,7 +1618,7 @@ INLINE TESTINJECTION* PinjectionFind_( const ULONG ulID )
 {
     if( 0 == g_cTestInjections )
     {
-        return fFalse;
+        return NULL;
     }
 
     TESTINJECTION injectionSearch( ulID, NULL, 0, 0x0 );
@@ -2222,6 +2222,11 @@ ERR ErrOSErrorInit()
 //  Usable bits/flags defined in jethdr.w (fDeletingLogFiles is first enum)
 DWORD   g_grbitNegativeTesting  = 0x0;
 #endif
+
+BOOL FNegTestInvalidUsage()
+{
+    return FNegTest( fInvalidUsage );
+}
 
 
 //Repair/Integrity Utility

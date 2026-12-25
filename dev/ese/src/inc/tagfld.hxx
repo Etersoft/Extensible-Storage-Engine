@@ -148,6 +148,8 @@ INLINE ERR TAGFLD_HEADER::ErrMultiValueRetrievalResult(
     
 
 PERSISTED
+class TAGFIELDS;
+
 class TAGFLD
 {
     //  must use TAGFIELDS to access individual TAGFLD's

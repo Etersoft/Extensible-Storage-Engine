@@ -9427,7 +9427,7 @@ inline QWORD CCacheRAM::GetOptimalResourcePoolSize()
 void CCacheRAM::UpdateStatistics()
 {
     Assert( g_critCacheSizeSetTarget.FOwner() );
-    __super::UpdateStatistics();
+    CDBAResourceAllocationManager< cMaintCacheSamplesAvg >::UpdateStatistics();
 }
 
 void CCacheRAM::ConsumeResourceAdjustments( _Out_ double * const pdcbTotalResource, _In_ const double cbResourceSize )
@@ -9442,7 +9442,7 @@ void CCacheRAM::ConsumeResourceAdjustments( _Out_ double * const pdcbTotalResour
     }
     else
     {
-        __super::ConsumeResourceAdjustments( pdcbTotalResource, cbResourceSize );
+        CDBAResourceAllocationManager< cMaintCacheSamplesAvg >::ConsumeResourceAdjustments( pdcbTotalResource, cbResourceSize );
     }
 }
 
@@ -9847,16 +9847,16 @@ ERR ErrBFIMaintInit()
 
     //  Allocate timer tasks first, since timers can reschedule each other
 
-    Call( ErrOSTimerTaskCreate( BFIMaintIdleDatabaseITask, /* global key */ &ErrBFIMaintInit, &g_posttBFIMaintIdleDatabaseITask ) );
-    Call( ErrOSTimerTaskCreate( BFIMaintCacheResidencyITask, /* global key */ &ErrBFIMaintInit, &g_posttBFIMaintCacheResidencyITask ) );
-    Call( ErrOSTimerTaskCreate( BFIMaintIdleCacheStatsITask, /* global key */ &ErrBFIMaintInit, &g_posttBFIMaintIdleCacheStatsITask ) );
-    Call( ErrOSTimerTaskCreate( BFIMaintCacheStatsITask, /* global key */ &ErrBFIMaintInit, &g_posttBFIMaintCacheStatsITask ) );
-    Call( ErrOSTimerTaskCreate( BFIMaintTelemetryITask, /* global key */ &ErrBFIMaintInit, &g_posttBFIMaintTelemetryITask ) );
-    Call( ErrOSTimerTaskCreate( BFIMaintCacheSizeITask, /* global key */ &ErrBFIMaintInit, &g_posttBFIMaintCacheSizeITask ) );
-    Call( ErrOSTimerTaskCreate( BFIMaintCheckpointITask, /* global key */ &ErrBFIMaintInit, &g_posttBFIMaintCheckpointITask ) );
-    Call( ErrOSTimerTaskCreate( BFIMaintCheckpointDepthITask, /* global key */ &ErrBFIMaintInit, &g_posttBFIMaintCheckpointDepthITask ) );
-    Call( ErrOSTimerTaskCreate( BFIMaintAvailPoolIUrgentTask, /* global key */ &ErrBFIMaintInit, &g_posttBFIMaintAvailPoolIUrgentTask ) );
-    Call( ErrOSTimerTaskCreate( BFIMaintAvailPoolITask, /* global key */ &ErrBFIMaintInit, &g_posttBFIMaintAvailPoolITask ) );
+    Call( ErrOSTimerTaskCreate( BFIMaintIdleDatabaseITask, /* global key */ (const void*)&ErrBFIMaintInit, &g_posttBFIMaintIdleDatabaseITask ) );
+    Call( ErrOSTimerTaskCreate( BFIMaintCacheResidencyITask, /* global key */ (const void*)&ErrBFIMaintInit, &g_posttBFIMaintCacheResidencyITask ) );
+    Call( ErrOSTimerTaskCreate( BFIMaintIdleCacheStatsITask, /* global key */ (const void*)&ErrBFIMaintInit, &g_posttBFIMaintIdleCacheStatsITask ) );
+    Call( ErrOSTimerTaskCreate( BFIMaintCacheStatsITask, /* global key */ (const void*)&ErrBFIMaintInit, &g_posttBFIMaintCacheStatsITask ) );
+    Call( ErrOSTimerTaskCreate( BFIMaintTelemetryITask, /* global key */ (const void*)&ErrBFIMaintInit, &g_posttBFIMaintTelemetryITask ) );
+    Call( ErrOSTimerTaskCreate( BFIMaintCacheSizeITask, /* global key */ (const void*)&ErrBFIMaintInit, &g_posttBFIMaintCacheSizeITask ) );
+    Call( ErrOSTimerTaskCreate( BFIMaintCheckpointITask, /* global key */ (const void*)&ErrBFIMaintInit, &g_posttBFIMaintCheckpointITask ) );
+    Call( ErrOSTimerTaskCreate( BFIMaintCheckpointDepthITask, /* global key */ (const void*)&ErrBFIMaintInit, &g_posttBFIMaintCheckpointDepthITask ) );
+    Call( ErrOSTimerTaskCreate( BFIMaintAvailPoolIUrgentTask, /* global key */ (const void*)&ErrBFIMaintInit, &g_posttBFIMaintAvailPoolIUrgentTask ) );
+    Call( ErrOSTimerTaskCreate( BFIMaintAvailPoolITask, /* global key */ (const void*)&ErrBFIMaintInit, &g_posttBFIMaintAvailPoolITask ) );
 
     Call( ErrOSCreateLowMemoryNotification(
                 BFIMaintLowMemoryCallback,

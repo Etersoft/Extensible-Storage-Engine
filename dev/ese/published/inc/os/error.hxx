@@ -289,7 +289,11 @@ void AssertErr( const ERR err, const CHAR* szFilename, const LONG lLine );
 //
 //  called whenever something suspicious happens - we've added code to handle it, but don't know why it is occurring
 
-#define FireWallAt( szTag, szFilename, lLine )  if ( !FNegTest( fInvalidUsage ) )                                                                               \
+//  fInvalidUsage is not declared yet where the templates of the published headers use these
+
+BOOL FNegTestInvalidUsage();
+
+#define FireWallAt( szTag, szFilename, lLine )  if ( !FNegTestInvalidUsage() )                                                                               \
                                                 {                                                                                                               \
                                                     OSTraceSuspendGC_();                                                                                        \
                                                     const CHAR* const szTagT = szTag;                                                                           \
@@ -303,7 +307,7 @@ void AssertErr( const ERR err, const CHAR* szFilename, const LONG lLine );
 //  AssertTrack is a more serious version of FireWall, for cases which are not handled. Ideally, we should move all AssertTrack()s to AssertRTL()s. once the latter
 //  ones get cleaned up.
 
-#define AssertTrackAt( exp, szTag, szFilename, lLine )  if ( !( exp ) && !FNegTest( fInvalidUsage ) )                                                                   \
+#define AssertTrackAt( exp, szTag, szFilename, lLine )  if ( !( exp ) && !FNegTestInvalidUsage() )                                                                   \
                                                         {                                                                                                               \
                                                             OSTraceSuspendGC_();                                                                                        \
                                                             const CHAR* const szTagT = szTag;                                                                           \
@@ -491,7 +495,7 @@ public:
 
 };
 
-__forceinline CErrFrameSimple * PefLastThrow();
+CErrFrameSimple * PefLastThrow();
 
 //  Returns the line of the last call that failed out w/ an error, presumably within this frame.
 

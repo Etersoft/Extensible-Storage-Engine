@@ -578,9 +578,9 @@ public:
     INT CsecLGFromSize( LONG lLogFileSize ) const
     {
         INT csec = (INT)max( (INT)( ( sizeof( LGFILEHDR ) + CbSec() - 1 + 2 * g_cbPage ) / CbSec() ), // smallest size that can accomodate the largest possible LR
-                         min( ( __int64( lLogFileSize ) * 1024 ) / CbSec(), // requested size
+                         min( ( (__int64)( lLogFileSize ) * 1024 ) / CbSec(), // requested size
                               65535 /* max possible number of sectors */ ) );
-        AssertRTL( csec == min( ( __int64( lLogFileSize ) * 1024 ) / CbSec(), 65535 /* max possible number of sectors */ ) );
+        AssertRTL( csec == min( ( (__int64)( lLogFileSize ) * 1024 ) / CbSec(), 65535 /* max possible number of sectors */ ) );
         return csec;
     }
 
@@ -1007,7 +1007,7 @@ private:
         return ErrLGIWriteSectorData( pfapi, &ior, lgenData, ibLogData, &cbLogData, &pbLogData, 1, dwLogIdErr, pfFlushed, fGeneralizeError );
     };
 
-    ERR ErrLGIFlushLogFileBuffers( IFileAPI * const pfapiLog, const IOFLUSHREASON iofr, BOOL *pfFlushed = fFalse );
+    ERR ErrLGIFlushLogFileBuffers( IFileAPI * const pfapiLog, const IOFLUSHREASON iofr, BOOL *pfFlushed = NULL );
 
     VOID LGSzFromLogId( __out_bcount( cbFName ) PWSTR wszLogFileName, size_t cbFName, LONG lGeneration );
 

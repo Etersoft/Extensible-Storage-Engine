@@ -3071,7 +3071,7 @@ ERR ErrLGForceWriteLog( PIB * ppib )
 
 ERR ErrLGForceLogRollover(
     PIB * const         ppib,
-    _In_ PSTR           szTrace,    //  UNDONE: better to make this PCSTR, but may be impossible b/c we pass it to Data::SetPv()
+    _In_ PCSTR          szTrace,
     LGPOS* const        plgposLogRec )
 {
     INST * const        pinst       = PinstFromPpib( ppib );

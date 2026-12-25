@@ -266,7 +266,7 @@ DWORD_PTR BFGetLatchHint( const BFLatch* pbfl );
 void BFMarkAsSuperCold( IFMP ifmp, PGNO pgno, const BFLatchFlags bflf = bflfDefault );
 void BFMarkAsSuperCold( BFLatch* pbfl );
 
-enum BFDirtyFlags;
+enum BFDirtyFlags : int;
 void BFCacheStatus( const IFMP ifmp, const PGNO pgno, BOOL* const pfInCache, ERR* const perrBF = NULL, BFDirtyFlags* const pbfdf = NULL, BOOL* const pfInRangeLock = NULL );
 BOOL FBFInCache( const IFMP ifmp, const PGNO pgno );
 BOOL FBFPreviouslyCached( const IFMP ifmp, const PGNO pgno );
@@ -317,7 +317,7 @@ BOOL FBFUpdatableLatch( const BFLatch* pbfl );
 
 ERR ErrBFLatchStatus( const BFLatch * pbfl );
 
-enum BFDirtyFlags  //  bfdf
+enum BFDirtyFlags : int  //  bfdf
 {
     bfdfMin     = 0,
     bfdfClean   = 0,        //  the page will not be written

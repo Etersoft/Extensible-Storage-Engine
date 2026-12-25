@@ -1035,7 +1035,7 @@ void BBTBuff::MergeAndDelNodes(
     memcpy(
             PbPage( 0 ) + IbHeader(),
             rgpbPage[ 0 ] + IbHeader(),
-            PFormat()->cbRoot );
+            PFormat()->cbBBTRoot );
 
     // if the last node fits perfectly at the end of the last page, ibMicFree can point to the next page
     int ipgLast = min( Cpg() - 1, IpgOffsetFromLink( m_pHeader->le_ibMicFree ).ipg );

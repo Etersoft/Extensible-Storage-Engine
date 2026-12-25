@@ -18068,9 +18068,9 @@ VOID INST::Dump( CPRINTF * pcprintf, DWORD_PTR dwOffset ) const
                 SYMBOL_LEN_MAX,
                 "m_rgparam",
                 INT( 2 * sizeof( this ) ),
-                __int64( (char*)(this) + dwOffset + OffsetOf( INST, m_rgparam ) ),
-                __int64( sizeof( (this)->m_rgparam ) ),
-                __int64( (char*)(this) + dwOffset ) /* debugee offset of this, not m_rgparam */,
+                (__int64)( (char*)(this) + dwOffset + OffsetOf( INST, m_rgparam ) ),
+                (__int64)( sizeof( (this)->m_rgparam ) ),
+                (__int64)( (char*)(this) + dwOffset ) /* debugee offset of this, not m_rgparam */,
                 m_rgparam );
 
     (*pcprintf)( FORMAT_INT( INST, this, m_grbitCommitDefault, dwOffset ) );
@@ -20313,7 +20313,7 @@ void COSFile::Dump( CPRINTF* pcprintf, DWORD_PTR dwOffset ) const
     {
         COSDisk * posdOsv = PosdEDBGGetDisk( &osv );
         EDBGPrintfDml( " = { m_cref = %u, <link cmd=\"!ese dump COSDisk 0x%I64x\">m_posd</link> = <link cmd=\"dt %ws!COSDisk 0x%I64x\">0x%I64x</link>, paths = %ws -> %ws }\n",
-            osv.CRef(), __int64( posdOsv ), WszUtilImageName(), __int64( posdOsv ), __int64( posdOsv ), osv.WszVolPath(), osv.WszVolCanonicalPath() );
+            osv.CRef(), (__int64)( posdOsv ), WszUtilImageName(), (__int64)( posdOsv ), (__int64)( posdOsv ), osv.WszVolPath(), osv.WszVolCanonicalPath() );
     }
     else
     {
@@ -20343,7 +20343,7 @@ void COSDisk::Dump( CPRINTF* pcprintf, DWORD_PTR dwOffset ) const
 {
     //  Basic Disk Id
 
-    EDBGPrintfDml( "Dumping COSDisk <link cmd=\"dt %ws!COSDisk %I64x\">0x%0*I64X</link> ...\n", WszUtilImageName(), __int64( (char*)(this) + dwOffset ), INT( 2 * sizeof( this ) ), __int64( (char*)(this) + dwOffset ) );
+    EDBGPrintfDml( "Dumping COSDisk <link cmd=\"dt %ws!COSDisk %I64x\">0x%0*I64X</link> ...\n", WszUtilImageName(), (__int64)( (char*)(this) + dwOffset ), INT( 2 * sizeof( this ) ), (__int64)( (char*)(this) + dwOffset ) );
 
     (*pcprintf)( "\n    Basic Disk Id:\n" );
     // skip: CInvasiveList< COSDisk, OffsetOfILE >::CElement m_ile;
@@ -20363,7 +20363,7 @@ void COSDisk::Dump( CPRINTF* pcprintf, DWORD_PTR dwOffset ) const
             // and fFakeNoSeekPenalty would be TRUE in debugged binary.
             FSeekPenalty(),
             double( m_osdi.m_ossad.MaximumTransferLength ) / 1024.0,
-            WszUtilImageName(), __int64( (char*)(this) + dwOffset + OffsetOf( COSDisk, m_osdi ) ) );
+            WszUtilImageName(), (__int64)( (char*)(this) + dwOffset + OffsetOf( COSDisk, m_osdi ) ) );
     if ( m_osdi.m_szDiskModelSmart[0] != '\0' &&
             strstr( m_osdi.m_szDiskModelSmart, m_osdi.m_szDiskModel ) != NULL )
     {
@@ -20423,8 +20423,8 @@ void COSDisk::Dump( CPRINTF* pcprintf, DWORD_PTR dwOffset ) const
                         SYMBOL_LEN_MAX + 4, \
                         #member "->" #submember, \
                         INT( 2 * sizeof( pointer ) - 4 ), \
-                        __int64( OffsetOf( CLASS, submember ) ), \
-                        __int64( sizeof( (pointer)->member->submember ) ), \
+                        (__int64)( OffsetOf( CLASS, submember ) ), \
+                        (__int64)( sizeof( (pointer)->member->submember ) ), \
                         (unsigned __int64)( (pointer)->member->submember ), \
                         (unsigned __int64)( (pointer)->member->submember )
 
@@ -20434,8 +20434,8 @@ void COSDisk::Dump( CPRINTF* pcprintf, DWORD_PTR dwOffset ) const
                         SYMBOL_LEN_MAX + 4, \
                         #member "->" #submember, \
                         INT( 2 * sizeof( pointer ) - 4 ), \
-                        __int64( OffsetOf( CLASS, submember ) ), \
-                        __int64( sizeof( (pointer)->member->submember ) ), \
+                        (__int64)( OffsetOf( CLASS, submember ) ), \
+                        (__int64)( sizeof( (pointer)->member->submember ) ), \
                         WszUtilImageName(), \
                         SUBMEMBERCLASSSZ, \
                         (unsigned __int64)( (pointer)->member->submember ), \
@@ -20635,9 +20635,9 @@ VOID DumpOneIOREQ(
     {
         dprintf( FORMAT_( IOREQ, pioreq, p_osf, dwOffset ) );
         EDBGPrintfDml( "0x%0*I64X = { <link cmd=\"!ese dump COSDisk 0x%I64x\">m_posd</link> = <link cmd=\"dt %ws!COSDisk 0x%I64x\">0x%I64x</link>, hFile = 0x%I64x }\n",
-            INT( 2 * sizeof( pioreq->p_osf ) ), __int64( pioreq->p_osf ),
-            __int64( _osf.m_posd ), WszUtilImageName(), __int64( _osf.m_posd ), __int64( _osf.m_posd ),
-            __int64( _osf.hFile ) );
+            INT( 2 * sizeof( pioreq->p_osf ) ), (__int64)( pioreq->p_osf ),
+            (__int64)( _osf.m_posd ), WszUtilImageName(), (__int64)( _osf.m_posd ), (__int64)( _osf.m_posd ),
+            (__int64)( _osf.hFile ) );
         memset( &_osf, 0, sizeof( _osf ) ); // defeat .dtor from trying to free things
     }
     else
@@ -20809,12 +20809,12 @@ VOID DumpOneIOREQ(
                 SYMBOL_LEN_MAX, \
                 #member, \
                 INT( 2 * sizeof( pointer ) ), \
-                __int64( (char*)(pointer) + offset + OffsetOf( CLASS, member ) ), \
-                __int64( sizeof( (pointer)->member ) ), \
+                (__int64)( (char*)(pointer) + offset + OffsetOf( CLASS, member ) ), \
+                (__int64)( sizeof( (pointer)->member ) ), \
                 INT( 2 * sizeof( (pointer)->member ) ), \
-                __int64( (pointer)->member ), \
+                (__int64)( (pointer)->member ), \
                 INT( 2 * sizeof( (pointer)->member ) ), \
-                __int64( (pointer)->member )
+                (__int64)( (pointer)->member )
             EDBGPrintfDml( FORMAT_POINTER_BF_DML( IOREQ, pioreq, dwCompletionKey, dwOffset ) );
         }
 

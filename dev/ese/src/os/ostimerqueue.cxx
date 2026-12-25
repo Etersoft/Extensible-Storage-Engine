@@ -251,7 +251,7 @@ void WINAPI COSTimerTaskEntry::OSTimerTaskIThreadpoolTimerCompletion(
     //  begin tracking info
 
     OSTrace( JET_tracetagTimerQueue, OSFormat( "OSTimerTaskIThreadpoolTimerCompletion( %p ) %d ms since last run.\n", ptte->m_pfnTask, DtickDelta( ptte->m_tickExecEndLast, TickOSTimeCurrent() ) ) );
-    ETTimerTaskRun( ptte, ptte->m_pfnTask, ptte->m_pvTaskGroupContext, pvTaskRuntimeContext, ptte->m_cRuns );
+    ETTimerTaskRun( ptte, (const void*)ptte->m_pfnTask, ptte->m_pvTaskGroupContext, pvTaskRuntimeContext, ptte->m_cRuns );
 
     ptte->m_tidExec = GetCurrentThreadId();
     const TICK tickStart = TickOSTimeCurrent();
@@ -519,7 +519,7 @@ VOID COSTimerTaskEntry::OSTimerTaskScheduleITask(
 
     OSTrace( JET_tracetagTimerQueue, OSFormat( "Scheduling SetThreadpoolTimer() for between %d and %d ms out ...\n",
                 dtickMinDelay, dtickMinDelay + dtickSlopDelay ) );
-    ETTimerTaskSchedule( ptte, ptte->m_pfnTask, ptte->m_pvTaskGroupContext, ptte->m_pvTaskRuntimeContext, ptte->m_dtickDelay, ptte->m_dtickSlop );
+    ETTimerTaskSchedule( ptte, (const void*)ptte->m_pfnTask, ptte->m_pvTaskGroupContext, ptte->m_pvTaskRuntimeContext, ptte->m_dtickDelay, ptte->m_dtickSlop );
 
     g_pfnSetThreadpoolTimer( ptte->m_pOSThreadpoolTimer, (FILETIME*)&dftMinDelay, 0, dtickSlopDelay );
 
@@ -604,7 +604,7 @@ VOID COSTimerTaskEntry::OSTimerTaskCancelITask( _Out_opt_ const void ** ppvRunti
 
     ptte->m_critSchedule.Leave();
 
-    ETTimerTaskCancel( ptte, ptte->m_pfnTask, ptte->m_pvTaskGroupContext );
+    ETTimerTaskCancel( ptte, (const void*)ptte->m_pfnTask, ptte->m_pvTaskGroupContext );
 
     //  this function can't actually fail that I can see, which is great for a cleanup code path!
 }

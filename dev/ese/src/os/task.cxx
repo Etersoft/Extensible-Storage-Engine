@@ -301,7 +301,7 @@ ERR CTaskManager::ErrTMPost(    CTaskManager::PfnCompletion pfnCompletion,
 
         Assert( m_hIOCPTaskDispatch );
 
-        ETTaskManagerPost( this, pfnCompletion, dwCompletionKey1, (void*)dwCompletionKey2 );
+        ETTaskManagerPost( this, (const void*)pfnCompletion, dwCompletionKey1, (void*)dwCompletionKey2 );
 
         //  post the task to the I/O completion port
 
@@ -328,7 +328,7 @@ ERR CTaskManager::ErrTMPost(    CTaskManager::PfnCompletion pfnCompletion,
         ptn->m_dwCompletionKey1 = dwCompletionKey1;
         ptn->m_dwCompletionKey2 = dwCompletionKey2;
 
-        ETTaskManagerPost( this, pfnCompletion, dwCompletionKey1, (void*)dwCompletionKey2 );
+        ETTaskManagerPost( this, (const void*)pfnCompletion, dwCompletionKey1, (void*)dwCompletionKey2 );
 
         //  post the task
 
@@ -716,7 +716,7 @@ VOID CTaskManager::TMIDispatch( const DWORD_PTR dwThreadContext )
             if ( !FTMIFileIOCompletion( cpi.pfnCompletion ) )
             {
                 ETTaskManagerRun( this,
-                              cpi.pfnCompletion,
+                              (const void*)cpi.pfnCompletion,
                               cpi.dwCompletionKey1,
                               (void*)cpi.dwCompletionKey2,
                               cpi.gle,
@@ -967,7 +967,7 @@ ERR CGPTaskManager::ErrTMPost( PfnCompletion pfnCompletion, VOID *pvParam, TaskI
                 pTaskInfo->NotifyPost();
             }
 
-            ETGPTaskManagerPost( this, pfnCompletion, pvParam, pTaskInfo );
+            ETGPTaskManagerPost( this, (const void*)pfnCompletion, pvParam, pTaskInfo );
 
             //  choose the proper dispatch function based on used thread pool manager
             if ( g_pfnQueueUserWorkItem.ErrIsPresent() < JET_errSuccess )
@@ -1037,7 +1037,7 @@ DWORD __stdcall CGPTaskManager::TMIDispatchGP( VOID *pvParam )
     //  to be at the top of a stack and not in a callback within the JET API.
     CLockDeadlockDetectionInfo::AssertCleanApiExit( 0, 0, 0 );
 
-    ETGPTaskManagerRun( ptmCallWrap->pThis, ptmCallWrap->pfnCompletion, ptmCallWrap->pvParam, ptmCallWrap->pTaskInfo );
+    ETGPTaskManagerRun( ptmCallWrap->pThis, (const void*)ptmCallWrap->pfnCompletion, ptmCallWrap->pvParam, ptmCallWrap->pTaskInfo );
 
     extern BOOL g_fCatchExceptions;
     if ( g_fCatchExceptions && g_pfnQueueUserWorkItem.ErrIsPresent() >= JET_errSuccess )

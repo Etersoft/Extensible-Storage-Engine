@@ -3,6 +3,7 @@
 
 #pragma once
 #include "encrypt.hxx"
+#include "syncu.hxx"
 #include "perfctrs.hxx"
 
 struct FUCB;

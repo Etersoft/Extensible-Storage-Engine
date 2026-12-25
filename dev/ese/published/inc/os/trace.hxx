@@ -215,17 +215,17 @@ inline const char* OSFormatBoolean( const BOOL f )
 
 inline const char* OSFormatPointer( const void* const pv )
 {
-    return ( NULL != pv ? OSFormat( "%0*I64X", (INT)(2 * sizeof( pv )), __int64( pv ) ) : OSTRACENULLPARAM );
+    return ( NULL != pv ? OSFormat( "%0*I64X", (INT)(2 * sizeof( pv )), (__int64)( pv ) ) : OSTRACENULLPARAM );
 }
 
 inline const char* OSFormatSigned( const LONG_PTR l )
 {
-    return OSFormat( "%I64d", __int64( l ) );
+    return OSFormat( "%I64d", (__int64)( l ) );
 }
 
 inline const char* OSFormatUnsigned( const ULONG_PTR ul )
 {
-    return OSFormat( "%I64u", __int64( ul ) );
+    return OSFormat( "%I64u", (__int64)( ul ) );
 }
 
 const char* OSFormatFileLine( const char* const szFile, const INT iLine );

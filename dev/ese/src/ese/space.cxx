@@ -4735,7 +4735,7 @@ ERR ErrSPIGetSpaceCategoryObject(
         if ( fSPBufAEContains || fSPBufOEContains )
         {
             Assert( !( fSPBufAEContains && fSPBufOEContains ) );
-            spcatf |= ( spcatfSplitBuffer | spcatfAvailable | ( fSPBufAEContains ? spcatfSpaceAE : spcatfSpaceOE ) );
+            spcatf |= SpaceCategoryFlags( spcatfSplitBuffer | spcatfAvailable | ( fSPBufAEContains ? spcatfSpaceAE : spcatfSpaceOE ) );
             goto HandleError;
         }
     }
@@ -4888,7 +4888,7 @@ ERR ErrSPIGetSpaceCategoryObject(
         err = ErrBTContainsPage( pfucb, pbmb->Bm(), pgno, fLeafPage);
         if ( err >= JET_errSuccess )
         {
-            spcatf |= ( fLeafPage ? spcatfStrictlyLeaf : spcatfStrictlyInternal );
+            spcatf |= SpaceCategoryFlags( fLeafPage ? spcatfStrictlyLeaf : spcatfStrictlyInternal );
             goto HandleError;
         }
         else if ( err == JET_errRecordNotFound )
@@ -4911,7 +4911,7 @@ ERR ErrSPIGetSpaceCategoryObject(
         err = ErrBTContainsPage( pfucbSpace, pbmb->Bm(), pgno, fLeafPage);
         if ( err >= JET_errSuccess )
         {
-            spcatf |= ( spcatfSpaceAE | ( fLeafPage ? spcatfStrictlyLeaf : spcatfStrictlyInternal ) );
+            spcatf |= SpaceCategoryFlags( spcatfSpaceAE | ( fLeafPage ? spcatfStrictlyLeaf : spcatfStrictlyInternal ) );
             goto HandleError;
         }
         else if ( err == JET_errRecordNotFound )
@@ -4935,7 +4935,7 @@ ERR ErrSPIGetSpaceCategoryObject(
         err = ErrBTContainsPage( pfucbSpace, pbmb->Bm(), pgno, fLeafPage);
         if ( err >= JET_errSuccess )
         {
-            spcatf |= ( spcatfSpaceOE | ( fLeafPage ? spcatfStrictlyLeaf : spcatfStrictlyInternal ) );
+            spcatf |= SpaceCategoryFlags( spcatfSpaceOE | ( fLeafPage ? spcatfStrictlyLeaf : spcatfStrictlyInternal ) );
             goto HandleError;
         }
         else if ( err == JET_errRecordNotFound )

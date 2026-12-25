@@ -855,13 +855,13 @@ ERR ISAMAPI ErrIsamInit(    JET_INSTANCE    inst,
     //  Check all the system parameter before we continue
 
     // log file size should be multiple of sector size
-    if ( 0 != ( __int64( ( UlParam( pinst, JET_paramLogFileSize ) ) * 1024 ) % plog->CSecLGFile() ) )
+    if ( 0 != ( (__int64)( ( UlParam( pinst, JET_paramLogFileSize ) ) * 1024 ) % plog->CSecLGFile() ) )
     {
         return ErrERRCheck( JET_errInvalidSettings );
     }
 
     // number of sectors should be correctly set based on sector size
-    if ( plog->CbLGSec() != (ULONG) ( __int64( UlParam( pinst, JET_paramLogFileSize ) ) * 1024 / plog->CSecLGFile() ) )
+    if ( plog->CbLGSec() != (ULONG) ( (__int64)( UlParam( pinst, JET_paramLogFileSize ) ) * 1024 / plog->CSecLGFile() ) )
     {
         return ErrERRCheck( JET_errInvalidSettings );
     }
@@ -1020,7 +1020,7 @@ ERR ISAMAPI ErrIsamInit(    JET_INSTANCE    inst,
 
         CallJ( err, TermLG );
 
-        Assert( plog->CSecLGFile() == __int64( ( UlParam( pinst, JET_paramLogFileSize ) ) * 1024 ) / plog->CbLGSec() );
+        Assert( plog->CSecLGFile() == (__int64)( ( UlParam( pinst, JET_paramLogFileSize ) ) * 1024 ) / plog->CbLGSec() );
 
         /*  add the first log record
         /**/

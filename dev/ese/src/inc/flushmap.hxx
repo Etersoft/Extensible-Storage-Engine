@@ -195,29 +195,21 @@ class CFlushMap
         PERSISTED
         struct FMFILEHDR : public CZeroInit
         {
-            union
-            {
-                // This is the fixed part of the header. Changes to the FM file header format must not
-                // change this struct/union. Instead, the rest of the structure is supposed to be interpreted
-                // based on the version read from the fixed part.
-                PERSISTED
-                struct
-                {
-                    LittleEndian<LONG>  checksum;                   // Checksum of the FM file header.
-                    // 4 bytes.
+            // This is the fixed part of the header. Changes to the FM file header format must not
+            // change this part. Instead, the rest of the structure is supposed to be interpreted
+            // based on the version read from the fixed part.
 
-                    LittleEndian<ULONG>         le_ulFmVersionMajor;            // FM version (major).
-                    LittleEndian<ULONG>         le_ulFmVersionUpdateMajor;      // FM version (update major).
-                    LittleEndian<ULONG>         le_ulFmVersionUpdateMinor;      // FM version (update minor).
-                    // 16 bytes.
+            LittleEndian<LONG>          checksum;                       // Checksum of the FM file header.
+            // 4 bytes.
 
-                    BYTE                        rgbFlagsAlignmentPadding[ 36 - 16 /* OffsetOf( FMFILEHDR, rgbFlagsAlignmentPadding ) */ ];
-                    LittleEndian<ULONG>         fFlags;                     // Generic flags (see masks below).
-                    // 40 bytes.
-                };
+            LittleEndian<ULONG>         le_ulFmVersionMajor;            // FM version (major).
+            LittleEndian<ULONG>         le_ulFmVersionUpdateMajor;      // FM version (update major).
+            LittleEndian<ULONG>         le_ulFmVersionUpdateMinor;      // FM version (update minor).
+            // 16 bytes.
 
-                BYTE                            rgbFixedSizeBlob[ 40 ];
-            };
+            BYTE                        rgbFlagsAlignmentPadding[ 36 - 16 /* OffsetOf( FMFILEHDR, rgbFlagsAlignmentPadding ) */ ];
+            LittleEndian<ULONG>         fFlags;                         // Generic flags (see masks below).
+            // 40 bytes, the end of the fixed part.
 
             LOGTIME                     logtimeCreate;              // Time at which the FM was created.
             LOGTIME                     logtimeAttach;              // Last time at which the FM was last attached.

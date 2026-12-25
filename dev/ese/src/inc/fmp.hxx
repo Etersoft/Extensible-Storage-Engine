@@ -992,7 +992,7 @@ public:
 
        CPG CpgOfCb( const QWORD cb ) const          { return (CPG) ( cb / CbPage() ); }
        QWORD CbOfCpg( const CPG cpg ) const         { return ( QWORD( cpg ) * CbPage() ); }
-       __int64 CbOfCpgSigned( const CPG cpg ) const { return ( __int64( cpg ) * CbPage() ); }
+       __int64 CbOfCpgSigned( const CPG cpg ) const { return ( (__int64)( cpg ) * CbPage() ); }
 
     // =====================================================================
     // Initialize/terminate FMP array

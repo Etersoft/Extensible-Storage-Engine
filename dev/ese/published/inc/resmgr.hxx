@@ -853,7 +853,7 @@ class CLRUKResourceUtilityManager
                 CHistory*   m_phist;
         };
 
-    private:
+    public:
 
         //  table that maps CKeys to CHistoryEntrys
 

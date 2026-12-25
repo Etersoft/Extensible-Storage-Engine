@@ -745,7 +745,7 @@ BOOL FOSSysinfoPreinit()
     //  cache image name and path
 
     MEMORY_BASIC_INFORMATION mbi;
-    if ( !VirtualQueryEx( GetCurrentProcess(), FOSSysinfoPreinit, &mbi, sizeof( mbi ) ) )
+    if ( !VirtualQueryEx( GetCurrentProcess(), (LPCVOID)FOSSysinfoPreinit, &mbi, sizeof( mbi ) ) )
     {
         goto HandleError;
     }

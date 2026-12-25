@@ -358,8 +358,8 @@ class CPRINTFFILE : public CPRINTF
         ERR   m_errLast;
 
     private:
-        void __cdecl CPRINTFFILE::PutBytesInFile_( BYTE *pb, ULONG cb );
-        void __cdecl CPRINTFFILE::VerifyOnlyDOSTextFileLineReturns_( PCWSTR wsz );
+        void __cdecl PutBytesInFile_( BYTE *pb, ULONG cb );
+        void __cdecl VerifyOnlyDOSTextFileLineReturns_( PCWSTR wsz );
         void* m_hFile;
         void* m_hMutex;
         FILEENCODING  m_feEncodingType;

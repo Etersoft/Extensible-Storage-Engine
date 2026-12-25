@@ -2834,12 +2834,12 @@ ERR ErrLGForceWriteLog(
 
 ERR ErrLGForceLogRollover(
     PIB * const         ppib,
-    _In_ PSTR           szTrace,
+    _In_ PCSTR          szTrace,
     LGPOS* const        plgposLogRec    = NULL );
 
 inline ERR ErrLGForceLogRollover(
     INST * const        pinst,
-    _In_ PSTR           szTrace,
+    _In_ PCSTR          szTrace,
     LGPOS* const        plgposLogRec    = NULL )
 {
     PIB pibFake;

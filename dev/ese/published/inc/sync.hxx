@@ -1308,7 +1308,7 @@ inline void CSyncPerfWait::StartWait()
     //
     //  we simply choose to go ahead and do the subtraction now to save storage
 
-    AtomicAdd( (QWORD*)&m_qwHRTWaitElapsed, QWORD( -__int64( QwOSSyncIHRTCount() ) ) );
+    AtomicAdd( (QWORD*)&m_qwHRTWaitElapsed, QWORD( -(__int64)( QwOSSyncIHRTCount() ) ) );
 
 #endif  //  SYNC_ANALYZE_PERFORMANCE
 }
@@ -3262,7 +3262,7 @@ inline void CLockPerfHold::StartHold()
     //
     //  we simply choose to go ahead and do the subtraction now to save storage
 
-    AtomicAdd( (QWORD*)&m_qwHRTHoldElapsed, QWORD( -__int64( QwOSSyncIHRTCount() ) ) );
+    AtomicAdd( (QWORD*)&m_qwHRTHoldElapsed, QWORD( -(__int64)( QwOSSyncIHRTCount() ) ) );
 
 #endif  //  SYNC_ANALYZE_PERFORMANCE
 }

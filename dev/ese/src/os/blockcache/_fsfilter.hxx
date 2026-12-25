@@ -1554,7 +1554,7 @@ ERR TFileSystemFilter<I>::ErrTryMarkAsEverEligibleForCaching(   _In_z_  const WC
                                                     &pfapiEverEligible );
         Call( err == JET_errFileAlreadyExists ? JET_errSuccess : err );
         delete pfapiEverEligible;
-        pfapiEverEligible = fFalse;
+        pfapiEverEligible = NULL;
         *pfMarked = fTrue;
     }
 
@@ -1570,7 +1570,7 @@ ERR TFileSystemFilter<I>::ErrTryMarkAsEverEligibleForCaching(   _In_z_  const WC
             err = TFileSystemWrapper<I>::ErrFileCreate( wszStreamCachedPath, IFileAPI::fmfNone, &pfapiCached );
             Call( err == JET_errFileAlreadyExists ? JET_errSuccess : err );
             delete pfapiCached;
-            pfapiCached = fFalse;
+            pfapiCached = NULL;
         }
         Call( err );
     }

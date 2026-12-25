@@ -248,7 +248,7 @@ ERR ErrMultiLoadPfn(
         {
             OnDebug( OSLibraryTrackingLoad( mwszzDlls ) );
 
-            void * pfn = GetProcAddress( hmodule, szFunction );
+            void * pfn = (void*)GetProcAddress( hmodule, szFunction );
             if ( pfn )
             {
                 PreinitTrace( L"\tLOADED: proc: %hs (0x%p) from DLL: %ws (0x%p)\n", szFunction, pfn, &(mwszzDlls[ichDll]), hmodule );

@@ -279,7 +279,7 @@ inline BOOL FUtilSystemBetaFeatureEnabled_( const INST * const pinst, BOOL * con
 
 #define RgfStaticFeatures( pinst )          ( ( pinst == NULL ) ?  NULL : ( (BOOL*)(pinst->m_rgfStaticBetaFeatures) ) )
 #define FUtilSystemBetaFeatureEnabled( pinst, featureid )       \
-                FUtilSystemBetaFeatureEnabled_( pinst, RgfStaticFeatures( pinst ), (UtilSystemBetaSiteMode)UlParam( pinst, JET_paramStageFlighting ), featureid, L#featureid )
+                FUtilSystemBetaFeatureEnabled_( pinst, RgfStaticFeatures( pinst ), (UtilSystemBetaSiteMode)UlParam( pinst, JET_paramStageFlighting ), featureid, L"" #featureid )
 
 //  returns fTrue if idle activity should be avoided
 

@@ -80,6 +80,10 @@ extern INT NtstatusThunkNotSupported();
 //  FunctionLoader() error thunk implementations, see NTOSFunc* macros for usage and meaning.
 //
 
+//  the Windows headers may come after this one
+
+extern "C" __declspec( dllimport ) void __stdcall SetLastError( unsigned long );
+
 template< typename... Args >
 INLINE VOID __stdcall VoidWithGLE( Args... )
 {
@@ -324,7 +328,7 @@ public:
         Assert( oslfHookable & m_fOsLoadFlags ); // hookable is not set for this function loader
 
         //  we use *this here (instead of m_pfn) to force it to load the function if it hasn't been yet.
-        const void* const pfnOld = *this;
+        const void* const pfnOld = (const void*)(pfnT)*this;
         Assert( pfnOld != NULL );
         Assert( pfnNew != NULL );
 

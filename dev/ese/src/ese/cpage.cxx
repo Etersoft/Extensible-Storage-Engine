@@ -4769,7 +4769,7 @@ ERR CPAGE::ErrCheckPage(
         const __int64 cbMinLine = 4; // Except ext hdr, every node has cbKey + 1 byte of key? + 1 byte of data ... i.e. 4 bytes _min_min_.
         // Note: There is a early phase of page init, and as well some wonky pages created in the CPAGE and Node unit tests that do
         // not have proper external headers > cbMinLine, so we subtract one from ctags to remove ext hdr from consideration.
-        if ( __int64( __int64( pbPageDataEnd - pbPageDataStart ) - ( ( ctags - 1 ) * cbMinLine ) ) < 0 )
+        if ( (__int64)( (__int64)( pbPageDataEnd - pbPageDataStart ) - ( ( ctags - 1 ) * cbMinLine ) ) < 0 )
         {
             MakeCorruptionDetailsSz( L"itagMicFree / tag array too large for real data left over (%I64d / %d,%p,%p)", ctags, CbTagArray_(), pbPageDataEnd, pbPageDataStart );
             (*pcprintf)( "%ws\r\n", wszCorruptionDetails );
@@ -6753,7 +6753,7 @@ ERR CPAGE::DumpTags( CPRINTF * pcprintf, DWORD_PTR dwOffset ) const
                 (*pcprintf)(
                         "TAG %3d:  pb=0x%I64x,cb=0x%04x,ib=0x%04x  flags=0x%04x %s",
                         itag,
-                        __int64( dwAddress ),
+                        (__int64)( dwAddress ),
                         ptag->Cb( FSmallPageFormat() ),
                         ptag->Ib( FSmallPageFormat() ),
                         ptag->FFlags( this, FSmallPageFormat() ),
@@ -6773,7 +6773,7 @@ ERR CPAGE::DumpTags( CPRINTF * pcprintf, DWORD_PTR dwOffset ) const
                         (*pcprintf)(
                                 "TAG %3d:  pb=0x%I64x,cb=0x%04x,ib=0x%04x SP: %ws: %d,%d-%d flags=0x%04x %s",
                                 itag,
-                                __int64( dwAddress ),
+                                (__int64)( dwAddress ),
                                 ptag->Cb( FSmallPageFormat() ),
                                 ptag->Ib( FSmallPageFormat() ),
                                 wsczPoolName,
@@ -6792,13 +6792,13 @@ ERR CPAGE::DumpTags( CPRINTF * pcprintf, DWORD_PTR dwOffset ) const
                     (*pcprintf)(
                             "TAG %3d:  pb=0x%I64x,cb=0x%04x,ib=0x%04x  prefix:cb=0x%04x  suffix:pb=0x%I64x,cb=0x%04x  data:pb=0x%I64x,cb=0x%04x  flags=0x%04x %s",
                             itag,
-                            __int64( dwAddress ),
+                            (__int64)( dwAddress ),
                             ptag->Cb( FSmallPageFormat() ),
                             ptag->Ib( FSmallPageFormat() ),
                             kdf.key.prefix.Cb(),
-                            __int64( (BYTE *)kdf.key.suffix.Pv() + dwOffset ),
+                            (__int64)( (BYTE *)kdf.key.suffix.Pv() + dwOffset ),
                             kdf.key.suffix.Cb(),
-                            __int64( (BYTE *)kdf.data.Pv() + dwOffset ),
+                            (__int64)( (BYTE *)kdf.data.Pv() + dwOffset ),
                             kdf.data.Cb(),
                             ptag->FFlags( this, FSmallPageFormat() ),
                             szTagFlags );
@@ -6903,13 +6903,13 @@ VOID CPAGE::DumpTag( CPRINTF * pcprintf, const INT iline, const DWORD_PTR dwOffs
     (*pcprintf)(
             "TAG %d:  pb=0x%I64x,cb=0x%04x,ib=0x%04x  prefix:cb=0x%04x  suffix:pb=0x%I64x,cb=0x%04x  data:pb=0x%I64x,cb=0x%04x  flags=0x%04x %s\n",
             itag,
-            __int64( PbFromIb_( 0 ) +  ptag->Ib( FSmallPageFormat() ) + dwOffset ),
+            (__int64)( PbFromIb_( 0 ) +  ptag->Ib( FSmallPageFormat() ) + dwOffset ),
             ptag->Cb( FSmallPageFormat() ),
             ptag->Ib( FSmallPageFormat() ),
             kdf.key.prefix.Cb(),
-            __int64( (BYTE *)kdf.key.suffix.Pv() + dwOffset ),
+            (__int64)( (BYTE *)kdf.key.suffix.Pv() + dwOffset ),
             kdf.key.suffix.Cb(),
-            __int64( (BYTE *)kdf.data.Pv() + dwOffset ),
+            (__int64)( (BYTE *)kdf.data.Pv() + dwOffset ),
             kdf.data.Cb(),
             ptag->FFlags( this, FSmallPageFormat() ),
             szTagFlags );

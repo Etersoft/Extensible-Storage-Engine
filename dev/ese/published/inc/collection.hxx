@@ -457,7 +457,7 @@ public:
     // Enable/disable the test-centric behaviors controlled by static variables.
     VOID EnableExtensiveValidation() { fDoExtensiveValidation = fTrue; }
     VOID DisableExtensiveValidation() { fDoExtensiveValidation = fFalse; }
-    VOID EnableAssertOnCountAndSize() { fAssertOnCountandSize = fTrue; }
+    VOID EnableAssertOnCountAndSize() { fAssertOnCountAndSize = fTrue; }
     VOID DisableAssertOnCountAndSize() { fAssertOnCountAndSize = fFalse; }
 
 private:

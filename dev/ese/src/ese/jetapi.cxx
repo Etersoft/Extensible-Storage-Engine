@@ -1892,7 +1892,7 @@ __int64 CIsamSequenceDiagLog::UsecTimer( _In_ INT seqBegin, _In_ const INT seqEn
         return 0;
     }
 
-    const __int64 retT = __int64( DblHRTDelta( m_rgDiagInfo[seqBegin].hrtEnd, m_rgDiagInfo[seqEnd].hrtEnd ) * 1000000.0 );
+    const __int64 retT = (__int64)( DblHRTDelta( m_rgDiagInfo[seqBegin].hrtEnd, m_rgDiagInfo[seqEnd].hrtEnd ) * 1000000.0 );
     Assert( retT >= 0 );
     return retT;
 }
@@ -2191,9 +2191,9 @@ void CIsamSequenceDiagLog::SprintTimings( _Out_writes_bytes_(cbTimeSeq) WCHAR * 
                 cbCurrLeft -= ( cchUsed * 2 );
             }
 
-            #define DckbMemDelta( cbBefore, cbAfter )       ( __int64( cbBefore <= cbAfter ) ?                          \
-                                                                __int64( ( cbAfter - cbBefore ) / 1024 ) :              \
-                                                                __int64( __int64( cbBefore - cbAfter ) / 1024LL * -1 ) )
+            #define DckbMemDelta( cbBefore, cbAfter )       ( (__int64)( cbBefore <= cbAfter ) ?                          \
+                                                                (__int64)( ( cbAfter - cbBefore ) / 1024 ) :              \
+                                                                (__int64)( (__int64)( cbBefore - cbAfter ) / 1024LL * -1 ) )
 
             const __int64 dckbCacheMem = DckbMemDelta( m_rgDiagInfo[seqBefore].cbCacheMem, m_rgDiagInfo[seq].cbCacheMem );
             const size_t dckbWorkingSetSize = DckbMemDelta( m_rgDiagInfo[seqBefore].memstat.cbWorkingSetSize, m_rgDiagInfo[seq].memstat.cbWorkingSetSize );
@@ -18884,7 +18884,7 @@ LOCAL JET_ERR JetExternalRestoreEx(
         // We can't assert() this b/c the instance we just created, it's log file size is just complete ignored
         // by external restore, nor set when it figures out the size of the log files.  I'd like to assert this
         // after the log re-write.
-        //Assert( pinst->m_plog->CSecLGFile() == __int64( ( UlParam( pinst, JET_paramLogFileSize ) ) * 1024 ) / pinst->m_plog->m_cbSec );
+        //Assert( pinst->m_plog->CSecLGFile() == (__int64)( ( UlParam( pinst, JET_paramLogFileSize ) ) * 1024 ) / pinst->m_plog->m_cbSec );
 
 //      OSUTerm();
 
@@ -22457,7 +22457,7 @@ LOCAL JET_ERR JetRestoreInstanceEx(
         err = ErrIsamRestore( (JET_INSTANCE) pinst, wsz, wszDest, InitCallbackWrapper::PfnWrapper, &initCallbackWrapper );
 
         // log is termed by ErrIsamRestore, so this assert does not make sense
-        // Assert( err < JET_errSuccess || pinst->m_plog->CSecLGFile() == __int64( ( UlParam( pinst, JET_paramLogFileSize ) ) * 1024 ) / pinst->m_plog->CbSec() || fAllocateInstance );
+        // Assert( err < JET_errSuccess || pinst->m_plog->CSecLGFile() == (__int64)( ( UlParam( pinst, JET_paramLogFileSize ) ) * 1024 ) / pinst->m_plog->CbSec() || fAllocateInstance );
 
 //      OSUTerm();
 
@@ -23824,7 +23824,7 @@ JET_ERR JET_API JetTestHook(
                     Call( ErrERRCheck( JET_errInvalidParameter ) );
                 }
 
-                pParams->pfnOld = g_pfnEnforceContextFail;
+                pParams->pfnOld = (JET_PCVOID)g_pfnEnforceContextFail;
                 g_pfnEnforceContextFail = ( decltype( g_pfnEnforceContextFail ) ) pParams->pfnNew;
             #endif
         }

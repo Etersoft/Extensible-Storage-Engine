@@ -401,7 +401,7 @@ DWORD WINAPI UtilThreadIThreadBase( _THREAD* const p_thread )
     //  to be at the top of a stack and not in a callback within the JET API.
     CLockDeadlockDetectionInfo::AssertCleanApiExit( 0, 0, 0 );
 
-    ETThreadStart( p_thread, p_thread->pfnStart, (void*)p_thread->dwParam );
+    ETThreadStart( p_thread, (const void*)p_thread->pfnStart, (void*)p_thread->dwParam );
 
     //  call thread function, catching any exceptions that might happen
     //  if requested
@@ -511,7 +511,7 @@ const ERR ErrUtilThreadICreate(
         SetThreadPriorityBoost( p_thread->hThread, TRUE );
     }
 
-    ETThreadCreate( p_thread, p_thread->pfnStart, (void*)p_thread->dwParam );
+    ETThreadCreate( p_thread, (const void*)p_thread->pfnStart, (void*)p_thread->dwParam );
 
     //  activate the thread
 

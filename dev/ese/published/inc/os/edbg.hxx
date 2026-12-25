@@ -77,8 +77,8 @@ INLINE QWORD QwMaskForSmallerTypes( const size_t cbType )
     SYMBOL_LEN_MAX, \
     #member, \
     INT( 2 * sizeof( pointer ) ), \
-    __int64( (char*)(pointer) + offset + OffsetOf( CLASS, member ) ), \
-    __int64( sizeof( (pointer)->member ) )
+    (__int64)( (char*)(pointer) + offset + OffsetOf( CLASS, member ) ), \
+    (__int64)( sizeof( (pointer)->member ) )
 
 //  the '\n' will be added by SzEDBGHexDump
 #define FORMAT_VOID( CLASS, pointer, member, offset )   \
@@ -87,8 +87,8 @@ INLINE QWORD QwMaskForSmallerTypes( const size_t cbType )
     SYMBOL_LEN_MAX, \
     #member, \
     INT( 2 * sizeof( pointer ) ), \
-    __int64( (char*)(pointer) + offset + OffsetOf( CLASS, member ) ), \
-    __int64( sizeof( (pointer)->member ) ), \
+    (__int64)( (char*)(pointer) + offset + OffsetOf( CLASS, member ) ), \
+    (__int64)( sizeof( (pointer)->member ) ), \
     SzEDBGHexDump( (VOID *)(&((pointer)->member)), ( VOID_CB_DUMP > sizeof( (pointer)->member ) ) ? sizeof( (pointer)->member ) : VOID_CB_DUMP )
 
 #define FORMAT_POINTER( CLASS, pointer, member, offset )    \
@@ -97,10 +97,10 @@ INLINE QWORD QwMaskForSmallerTypes( const size_t cbType )
     SYMBOL_LEN_MAX, \
     #member, \
     INT( 2 * sizeof( pointer ) ), \
-    __int64( (char*)(pointer) + offset + OffsetOf( CLASS, member ) ), \
-    __int64( sizeof( (pointer)->member ) ), \
+    (__int64)( (char*)(pointer) + offset + OffsetOf( CLASS, member ) ), \
+    (__int64)( sizeof( (pointer)->member ) ), \
     INT( 2 * sizeof( (pointer)->member ) ), \
-    __int64( (pointer)->member )
+    (__int64)( (pointer)->member )
 
 #define FORMAT_POINTER_NOLINE( CLASS, pointer, member, offset ) \
     "\t%*.*s <0x%0*I64X,%3I64u>:  0x%0*I64X", \
@@ -108,10 +108,10 @@ INLINE QWORD QwMaskForSmallerTypes( const size_t cbType )
     SYMBOL_LEN_MAX, \
     #member, \
     INT( 2 * sizeof( pointer ) ), \
-    __int64( (char*)(pointer) + offset + OffsetOf( CLASS, member ) ), \
-    __int64( sizeof( (pointer)->member ) ), \
+    (__int64)( (char*)(pointer) + offset + OffsetOf( CLASS, member ) ), \
+    (__int64)( sizeof( (pointer)->member ) ), \
     INT( 2 * sizeof( (pointer)->member ) ), \
-    __int64( (pointer)->member )
+    (__int64)( (pointer)->member )
 
 //  Note: !ese dump fmp xxxx is the perfect test because it has one small, and one long / truncated
 //  member.
@@ -122,18 +122,18 @@ INLINE QWORD QwMaskForSmallerTypes( const size_t cbType )
     max( 0, LONG( SYMBOL_LEN_MAX - strlen( #member ) ) ), \
     ' ', \
     #PTRCLASS,  \
-    __int64( (pointer)->member ), \
+    (__int64)( (pointer)->member ), \
     min( SYMBOL_LEN_MAX - 1, strlen( #member ) ), \
     #member, \
     INT( 2 * sizeof( pointer ) ), \
-    __int64( (char*)(pointer) + offset + OffsetOf( CLASS, member ) ), \
-    __int64( sizeof( (pointer)->member ) ), \
+    (__int64)( (char*)(pointer) + offset + OffsetOf( CLASS, member ) ), \
+    (__int64)( sizeof( (pointer)->member ) ), \
     WszUtilImageName(), \
     #PTRCLASS,  \
     INT( 2 * sizeof( (pointer)->member ) ), \
-    __int64( (pointer)->member ), \
+    (__int64)( (pointer)->member ), \
     INT( 2 * sizeof( (pointer)->member ) ), \
-    __int64( (pointer)->member )
+    (__int64)( (pointer)->member )
 
 //  Assumes pcprintf passed in ...
 #define EDBGDumplinkDml( CLASS, pointer, PTRCLASS, member, offset )     \
@@ -152,14 +152,14 @@ INLINE QWORD QwMaskForSmallerTypes( const size_t cbType )
     SYMBOL_LEN_MAX, \
     #member, \
     INT( 2 * sizeof( pointer ) ), \
-    __int64( (char*)(pointer) + offset + OffsetOf( CLASS, member ) ), \
-    __int64( sizeof( (pointer)->member ) ), \
+    (__int64)( (char*)(pointer) + offset + OffsetOf( CLASS, member ) ), \
+    (__int64)( sizeof( (pointer)->member ) ), \
     WszUtilImageName(), \
     #PTRCLASS,  \
     INT( 2 * sizeof( (pointer)->member ) ), \
-    __int64( (pointer)->member ), \
+    (__int64)( (pointer)->member ), \
     INT( 2 * sizeof( (pointer)->member ) ), \
-    __int64( (pointer)->member )
+    (__int64)( (pointer)->member )
 
 // Less prefered than EDBGDumplinkDml if we have a specific !ese dump TYPE extension
 #define EDBGDumptypeDml( CLASS, pointer, PTRCLASS, member, offset )     \
@@ -191,7 +191,7 @@ INLINE QWORD QwMaskForSmallerTypes( const size_t cbType )
     SYMBOL_LEN_MAX, \
     #member, \
     INT( 2 * sizeof( pointer ) ), \
-    __int64( (char*)(pointer) + offset + OffsetOf( CLASS, member ) )
+    (__int64)( (char*)(pointer) + offset + OffsetOf( CLASS, member ) )
 
 #define FORMAT_INT( CLASS, pointer, member, offset )    \
         "\t%*.*s <0x%0*I64X,%3I64u>:  %I64i (0x%I64X)\n", \
@@ -199,10 +199,10 @@ INLINE QWORD QwMaskForSmallerTypes( const size_t cbType )
         SYMBOL_LEN_MAX, \
         #member, \
         INT( 2 * sizeof( pointer ) ), \
-        __int64( (char*)(pointer) + offset + OffsetOf( CLASS, member ) ), \
-        __int64( sizeof( (pointer)->member ) ), \
-        __int64( (pointer)->member ), \
-        __int64( (pointer)->member ) & QwMaskForSmallerTypes( sizeof( (pointer)->member ) )
+        (__int64)( (char*)(pointer) + offset + OffsetOf( CLASS, member ) ), \
+        (__int64)( sizeof( (pointer)->member ) ), \
+        (__int64)( (pointer)->member ), \
+        (__int64)( (pointer)->member ) & QwMaskForSmallerTypes( sizeof( (pointer)->member ) )
     
 #define FORMAT_INT_NOLINE( CLASS, pointer, member, offset ) \
         "\t%*.*s <0x%0*I64X,%3I64u>:  %I64i (0x%I64X)", \
@@ -210,10 +210,10 @@ INLINE QWORD QwMaskForSmallerTypes( const size_t cbType )
         SYMBOL_LEN_MAX, \
         #member, \
         INT( 2 * sizeof( pointer ) ), \
-        __int64( (char*)(pointer) + offset + OffsetOf( CLASS, member ) ), \
-        __int64( sizeof( (pointer)->member ) ), \
-        __int64( (pointer)->member ), \
-        __int64( (pointer)->member ) & QwMaskForSmallerTypes( sizeof( (pointer)->member ) )
+        (__int64)( (char*)(pointer) + offset + OffsetOf( CLASS, member ) ), \
+        (__int64)( sizeof( (pointer)->member ) ), \
+        (__int64)( (pointer)->member ), \
+        (__int64)( (pointer)->member ) & QwMaskForSmallerTypes( sizeof( (pointer)->member ) )
     
 #define FORMAT_UINT( CLASS, pointer, member, offset )   \
     "\t%*.*s <0x%0*I64X,%3I64u>:  %I64u (0x%I64X)\n", \
@@ -221,8 +221,8 @@ INLINE QWORD QwMaskForSmallerTypes( const size_t cbType )
     SYMBOL_LEN_MAX, \
     #member, \
     INT( 2 * sizeof( pointer ) ), \
-    __int64( (char*)(pointer) + offset + OffsetOf( CLASS, member ) ), \
-    __int64( sizeof( (pointer)->member ) ), \
+    (__int64)( (char*)(pointer) + offset + OffsetOf( CLASS, member ) ), \
+    (__int64)( sizeof( (pointer)->member ) ), \
     (unsigned __int64)( (pointer)->member ), \
     (unsigned __int64)( (pointer)->member )
 
@@ -232,8 +232,8 @@ INLINE QWORD QwMaskForSmallerTypes( const size_t cbType )
     SYMBOL_LEN_MAX, \
     #member, \
     INT( 2 * sizeof( pointer ) ), \
-    __int64( (char*)(pointer) + offset + OffsetOf( CLASS, member ) ), \
-    __int64( sizeof( (pointer)->member ) ), \
+    (__int64)( (char*)(pointer) + offset + OffsetOf( CLASS, member ) ), \
+    (__int64)( sizeof( (pointer)->member ) ), \
     ( (pointer)->member.Data1 ), \
     ( (pointer)->member.Data2 ), \
     ( (pointer)->member.Data3 ), \
@@ -252,8 +252,8 @@ INLINE QWORD QwMaskForSmallerTypes( const size_t cbType )
     SYMBOL_LEN_MAX, \
     #member, \
     INT( 2 * sizeof( pointer ) ), \
-    __int64( (char*)(pointer) + offset + OffsetOf( CLASS, member ) ), \
-    __int64( sizeof( (pointer)->member ) ), \
+    (__int64)( (char*)(pointer) + offset + OffsetOf( CLASS, member ) ), \
+    (__int64)( sizeof( (pointer)->member ) ), \
     (unsigned __int64)( (pointer)->member ), \
     (unsigned __int64)( (pointer)->member )
 
@@ -263,8 +263,8 @@ INLINE QWORD QwMaskForSmallerTypes( const size_t cbType )
     SYMBOL_LEN_MAX, \
     #member, \
     INT( 2 * sizeof( pointer ) ), \
-    __int64( (char*)(pointer) + offset + OffsetOf( CLASS, member ) ), \
-    __int64( sizeof( (pointer)->member ) ), \
+    (__int64)( (char*)(pointer) + offset + OffsetOf( CLASS, member ) ), \
+    (__int64)( sizeof( (pointer)->member ) ), \
     ( (pointer)->member ) ? \
         "fTrue" : \
         "fFalse", \
@@ -276,8 +276,8 @@ INLINE QWORD QwMaskForSmallerTypes( const size_t cbType )
     SYMBOL_LEN_MAX, \
     #member, \
     INT( 2 * sizeof( pointer ) ), \
-    __int64( (char*)(pointer) + offset + OffsetOf( CLASS, member ) ), \
-    __int64( sizeof( (pointer)->member ) ), \
+    (__int64)( (char*)(pointer) + offset + OffsetOf( CLASS, member ) ), \
+    (__int64)( sizeof( (pointer)->member ) ), \
     ( (unsigned __int64)( (pointer)->member ) < enumMin || (unsigned __int64)( (pointer)->member ) >= enumMax ) ? \
         "<Illegal>" : \
         mpenumsz[ (unsigned __int64)( (pointer)->member ) - enumMin ], \
@@ -291,8 +291,8 @@ INLINE QWORD QwMaskForSmallerTypes( const size_t cbType )
     INT( 2 + 2 * sizeof( pointer ) + 1 + 3 ), \
     INT( 2 + 2 * sizeof( pointer ) + 1 + 3 ), \
     "Bit-Field", \
-    __int64( (pointer)->member ), \
-    __int64( (pointer)->member ) & QwMaskForSmallerTypes( sizeof( DWORD_PTR ) )
+    (__int64)( (pointer)->member ), \
+    (__int64)( (pointer)->member ) & QwMaskForSmallerTypes( sizeof( DWORD_PTR ) )
 
 #define FORMAT_UINT_BF( CLASS, pointer, member, offset )    \
     "\t%*.*s <%-*.*s>:  %I64u (0x%I64X)\n", \
@@ -373,8 +373,8 @@ INLINE QWORD QwMaskForSmallerTypes( const size_t cbType )
     SYMBOL_LEN_MAX, \
     #member, \
     INT( 2 * sizeof( pointer ) ), \
-    __int64( (char*)(pointer) + offset + OffsetOf( CLASS, member ) ), \
-    __int64( sizeof( (pointer)->member ) ), \
+    (__int64)( (char*)(pointer) + offset + OffsetOf( CLASS, member ) ), \
+    (__int64)( sizeof( (pointer)->member ) ), \
     ( (pointer)->member ) ? (char *)( (pointer)->member ) : "(null)"
 
 
@@ -384,8 +384,8 @@ INLINE QWORD QwMaskForSmallerTypes( const size_t cbType )
     SYMBOL_LEN_MAX, \
     #member, \
     INT( 2 * sizeof( pointer ) ), \
-    __int64( (char*)(pointer) + offset + OffsetOf( CLASS, member ) ), \
-    __int64( sizeof( (pointer)->member ) ), \
+    (__int64)( (char*)(pointer) + offset + OffsetOf( CLASS, member ) ), \
+    (__int64)( sizeof( (pointer)->member ) ), \
     (pointer)->member ? (wchar_t *)( (pointer)->member ) : L"(null)"
 
 #define FORMAT_WSZ_IN_TARGET( CLASS, pointer, member, offset )  \
@@ -394,8 +394,8 @@ INLINE QWORD QwMaskForSmallerTypes( const size_t cbType )
     SYMBOL_LEN_MAX, \
     #member, \
     INT( 2 * sizeof( pointer ) ), \
-    __int64( (char*)(pointer) + offset + OffsetOf( CLASS, member ) ), \
-    __int64( sizeof( (pointer)->member ) ), \
+    (__int64)( (char*)(pointer) + offset + OffsetOf( CLASS, member ) ), \
+    (__int64)( sizeof( (pointer)->member ) ), \
     (ULONG64)(wchar_t *)( (pointer)->member )
     
 
@@ -405,8 +405,8 @@ INLINE QWORD QwMaskForSmallerTypes( const size_t cbType )
     SYMBOL_LEN_MAX, \
     #member, \
     INT( 2 * sizeof( pointer ) ), \
-    __int64( (char*)(pointer) + offset + OffsetOf( CLASS, member ) ), \
-    __int64( sizeof( (pointer)->member ) ), \
+    (__int64)( (char*)(pointer) + offset + OffsetOf( CLASS, member ) ), \
+    (__int64)( sizeof( (pointer)->member ) ), \
     INT( (pointer)->member.lGeneration ), \
     SHORT( (pointer)->member.isec ), \
     SHORT( (pointer)->member.ib )
@@ -417,8 +417,8 @@ INLINE QWORD QwMaskForSmallerTypes( const size_t cbType )
         SYMBOL_LEN_MAX, \
     #member, \
         INT( 2 * sizeof( pointer ) ), \
-        __int64( (char*)(pointer) + offset + OffsetOf( CLASS, member ) ), \
-        __int64( sizeof( (pointer)->member ) ), \
+        (__int64)( (char*)(pointer) + offset + OffsetOf( CLASS, member ) ), \
+        (__int64)( sizeof( (pointer)->member ) ), \
         INT( (pointer)->member.le_lGeneration ), \
         SHORT( (pointer)->member.le_isec ), \
         SHORT( (pointer)->member.le_ib )
@@ -429,8 +429,8 @@ INLINE QWORD QwMaskForSmallerTypes( const size_t cbType )
     SYMBOL_LEN_MAX, \
     #member, \
     INT( 2 * sizeof( pointer ) ), \
-    __int64( (char*)(pointer) + offset + OffsetOf( CLASS, member ) ), \
-    __int64( sizeof( (pointer)->member ) ), \
+    (__int64)( (char*)(pointer) + offset + OffsetOf( CLASS, member ) ), \
+    (__int64)( sizeof( (pointer)->member ) ), \
     ULONG( 1900 + (pointer)->member.bYear ), \
     ULONG( (pointer)->member.bMonth ), \
     ULONG( (pointer)->member.bDay ), \
@@ -447,8 +447,8 @@ INLINE QWORD QwMaskForSmallerTypes( const size_t cbType )
     SYMBOL_LEN_MAX, \
     #member, \
     INT( 2 * sizeof( pointer ) ), \
-    __int64( (char*)(pointer) + offset + OffsetOf( CLASS, member ) ), \
-    __int64( sizeof( (pointer)->member ) ), \
+    (__int64)( (char*)(pointer) + offset + OffsetOf( CLASS, member ) ), \
+    (__int64)( sizeof( (pointer)->member ) ), \
     INT( (pointer)->member.lGeneration ), \
     INT( (pointer)->member.iSegment )
 
@@ -465,8 +465,8 @@ INLINE QWORD QwMaskForSmallerTypes( const size_t cbType )
                     SYMBOL_LEN_MAX, SYMBOL_LEN_MAX, \
                     #member, \
                     INT( 2 * sizeof( pointer ) ), \
-                    __int64( (char*)(pointer) + offset + OffsetOf( CLASS, member ) ), \
-                    __int64( sizeof( (pointer)->member ) ), \
+                    (__int64)( (char*)(pointer) + offset + OffsetOf( CLASS, member ) ), \
+                    (__int64)( sizeof( (pointer)->member ) ), \
                     szLocal ); \
             Unfetch( szLocal ); \
         } \
@@ -482,8 +482,8 @@ INLINE QWORD QwMaskForSmallerTypes( const size_t cbType )
                     SYMBOL_LEN_MAX, SYMBOL_LEN_MAX, \
                     #member, \
                     INT( 2 * sizeof( pointer ) ), \
-                    __int64( (char*)(pointer) + offset + OffsetOf( CLASS, member ) ), \
-                    __int64( sizeof( (pointer)->member ) ), \
+                    (__int64)( (char*)(pointer) + offset + OffsetOf( CLASS, member ) ), \
+                    (__int64)( sizeof( (pointer)->member ) ), \
                     wszLocal ); \
             Unfetch( wszLocal ); \
         } \

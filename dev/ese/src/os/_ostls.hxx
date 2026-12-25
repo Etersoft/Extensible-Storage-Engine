@@ -76,7 +76,7 @@ OSTLS* PostlsFromTLS( TLS* ptls );
 //  OSTLS element accessors
 //
 
-__forceinline CErrFrameSimple * PefLastThrow();
+CErrFrameSimple * PefLastThrow();
 ULONG UlLineLastCall();
 
 #endif  //  __OSTLS_HXX_INCLUDED
