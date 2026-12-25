@@ -103,9 +103,9 @@ ERR __cdecl ErrOSStrCbFormatW (
     _Printf_format_string_ PCWSTR szFormat,
     ...);
 #define OSStrCbFormatA( szBuffer, cbBuffer, szFormat, ... )             \
-    { if ( ErrOSStrCbFormatA( szBuffer, cbBuffer, szFormat, __VA_ARGS__ ) ){ AssertSz( fFalse, "Success expected" ); } } 
+    { if ( ErrOSStrCbFormatA( szBuffer, cbBuffer, szFormat, ##__VA_ARGS__ ) ){ AssertSz( fFalse, "Success expected" ); } } 
 #define OSStrCbFormatW( szBuffer, cbBuffer, szFormat, ... )             \
-    { if ( ErrOSStrCbFormatW( szBuffer, cbBuffer, szFormat, __VA_ARGS__ ) ){ AssertSz( fFalse, "Success expected" ); } }
+    { if ( ErrOSStrCbFormatW( szBuffer, cbBuffer, szFormat, ##__VA_ARGS__ ) ){ AssertSz( fFalse, "Success expected" ); } }
 
 //
 //  returns a pointer to the next character in the string.  when no more

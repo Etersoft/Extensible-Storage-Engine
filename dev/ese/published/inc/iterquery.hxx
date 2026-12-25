@@ -62,7 +62,7 @@
 #endif
 
 #ifndef ITQUPrintf
-#define ITQUPrintf( szFmt, ... )  printf( szFmt, __VA_ARGS__ )
+#define ITQUPrintf( szFmt, ... )  printf( szFmt, ##__VA_ARGS__ )
 #endif
 
 #ifndef ITQUAssert

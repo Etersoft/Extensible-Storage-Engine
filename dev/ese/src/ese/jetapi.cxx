@@ -1619,7 +1619,7 @@ void DumpFailedInitToIrsRaw(
     fileTime = UtilGetCurrentFileTime();
     ErrUtilFormatFileTimeAsTimeWithSeconds( fileTime, wszTime, _countof(wszTime), &cchRequired);
     ErrUtilFormatFileTimeAsDate( fileTime, wszDate, _countof(wszDate), &cchRequired);
-    (*pcprintfPageTrace)( "Begin " __FUNCTION__ "() @ Time %ws %ws\r\n", wszTime, wszDate );
+    (*pcprintfPageTrace)( "Begin %s() @ Time %ws %ws\r\n", __FUNCTION__, wszTime, wszDate );
 
     // Consider adding ERRFormatIssueSource() to get last error information and Server Version.
     (*pcprintfPageTrace)( "JetInit (%ws) Failed with %ws in %ws seconds.\r\n", wszInstDisplayName, wszErrorState, wszSeconds );
@@ -5492,7 +5492,7 @@ ULONG   g_paramidTrapParamSet = 0xFFFFFFFF;
     if ( ( g_paramidTrapParamSet != 0xFFFFFFFF ) &&     \
          ( g_paramidTrapParamSet == paramid ) ) \
     {   \
-        Assert( !__FUNCTION__ " hit user specified g_paramidTrapParamSet." szExtraneousFriendlyString );    \
+        Assert( !"hit user specified g_paramidTrapParamSet." szExtraneousFriendlyString );    \
     }
 #else
 // this is cheap and infrequently excercised, so we could consider making it break in free as well.

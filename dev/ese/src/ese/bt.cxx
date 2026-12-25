@@ -6802,7 +6802,7 @@ bool FBTICpgFragmentedRange(
     if(cpg <= cpgFragmentedRangeMin)
     {
         // not enough pages to be worth defragmenting
-        OSTrace( JET_tracetagOLD, OSFormat( __FUNCTION__ "( rgpgno = [%d, ...], cpg = %d ) did not satisfy minimum defrag range count (%d).",
+        OSTrace( JET_tracetagOLD, OSFormat( "%s( rgpgno = [%d, ...], cpg = %d ) did not satisfy minimum defrag range count (%d).", __FUNCTION__,
                         rgpgno ? rgpgno[ 0 ] : 0, cpg, cpgFragmentedRangeMin ) );
         fFoundFragmentedRange = false;
     }

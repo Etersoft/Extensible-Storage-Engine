@@ -91,7 +91,7 @@ BOOL FOSSetCleanupState( BOOL fInCleanupState );
 //  RFS allocator:  returns 0 if allocation is disallowed.  Also handles RFS logging.
 //  g_cRFSAlloc is the global allocation counter.  A value of -1 disables RFS in debug mode.
 
-#define RFSAlloc(type)              ( UtilRFSAlloc( L#type ,type ) )
+#define RFSAlloc(type)              ( UtilRFSAlloc( L"" #type ,type ) )
 #define LogJETCall( err )           { UtilRFSLogJETCall( __FUNCTION__, err, __FILE__, __LINE__ ); }
 #define LogJETErr( err, label )     { UtilRFSLogJETErr( err, #label, __FILE__, __LINE__ ); }
 
@@ -186,11 +186,11 @@ void AssertErr( const ERR err, const CHAR* szFilename, const LONG lLine );
 #ifdef RTM
 #define AssertSzRTL( exp, sz, ... )
 #else  //  RTM
-#define AssertSzRTL( exp, sz, ... )     ( ( exp ) ? (void) 0 : AssertFail( sz, __FILE__, __LINE__, __VA_ARGS__ ) )
+#define AssertSzRTL( exp, sz, ... )     ( ( exp ) ? (void) 0 : AssertFail( sz, __FILE__, __LINE__, ##__VA_ARGS__ ) )
 #endif  //  !RTM
 
 #ifdef DEBUG
-#define AssertSz( exp, sz, ... )            ( ( exp ) ? (void) 0 : AssertFail( sz, __FILE__, __LINE__, __VA_ARGS__ ) )
+#define AssertSz( exp, sz, ... )            ( ( exp ) ? (void) 0 : AssertFail( sz, __FILE__, __LINE__, ##__VA_ARGS__ ) )
 #else  //  !DEBUG
 #define AssertSz( exp, sz, ... )
 #endif  //  DEBUG
@@ -316,7 +316,7 @@ void AssertErr( const ERR err, const CHAR* szFilename, const LONG lLine );
 
 #define AssertTrackSz( exp, szTag, ... )                if ( !( exp ) )                                                                \
                                                         {                                                                              \
-                                                            AssertFail( "AssertTrackTag:" szTag, __FILE__, __LINE__, __VA_ARGS__ );    \
+                                                            AssertFail( "AssertTrackTag:" szTag, __FILE__, __LINE__, ##__VA_ARGS__ );    \
                                                         }
 
 //  asserts that the specified object is valid using a member function

@@ -9531,7 +9531,7 @@ LOCAL ERR ErrCATIDeleteOrUpdateLocalizedIndexesInTable(
             OSTraceFMP(
                 ifmp,
                 JET_tracetagCatalog,
-                OSFormat( __FUNCTION__ ": Examining %s:%s, LocalizedText = %d, FBadSortVersion = %d. fForceDelete = %d.\n",
+                OSFormat( "%s: Examining %s:%s, LocalizedText = %d, FBadSortVersion = %d. fForceDelete = %d.\n", __FUNCTION__,
                           szTableName,
                           pfcbTable->Ptdb()->SzIndexName( pidb->ItagIndexName(), pfcbIndex->FDerivedIndex() ),
                           pidb->FLocalizedText(),
@@ -9993,7 +9993,7 @@ ERR ErrCATDeleteOrUpdateOutOfDateLocalizedIndexes(
                 OSTraceFMP(
                     ifmp,
                     JET_tracetagCatalog,
-                    OSFormat( __FUNCTION__ " is checking table=%s, index=%s, flags=%#x...\n", szTableName, szIndexName, fidb ) );
+                    OSFormat( "%s is checking table=%s, index=%s, flags=%#x...\n", __FUNCTION__, szTableName, szIndexName, fidb ) );
 
                 if ( FIDBLocalizedText( fidb ) )
                 {

@@ -2492,7 +2492,7 @@ LOCAL ERR ErrOLDIExplicitDefragOneTable(
     // Allow tests to disable 'main' defrag. This is done to force defrag of other
     // objects (esp. secondary indices).
     const BOOL fDefragMainTrees = !!UlConfigOverrideInjection( 45068, fTrue );
-    OSTrace( JET_tracetagOLDRegistration, OSFormat( __FUNCTION__ ": UlConfigOverrideInjection says to %s main trees",
+    OSTrace( JET_tracetagOLDRegistration, OSFormat( "%s: UlConfigOverrideInjection says to %s main trees", __FUNCTION__,
                                         fDefragMainTrees ? "DEFRAG" : "NOT defrag" ) );
 
     //  don't defrag tables without space trees -- they're so small
@@ -2500,7 +2500,7 @@ LOCAL ERR ErrOLDIExplicitDefragOneTable(
     const BOOL fTableIsSmall = pgnoNull == pfucb->u.pfcb->PgnoAE();
     if ( fTableIsSmall )
     {
-        OSTrace( JET_tracetagOLDRegistration, OSFormat( __FUNCTION__ ": Skipping table '%s', because it is so small it doesn't even have a space tree!",
+        OSTrace( JET_tracetagOLDRegistration, OSFormat( "%s: Skipping table '%s', because it is so small it doesn't even have a space tree!", __FUNCTION__,
                                       szTable ) );
     }
 
@@ -4826,14 +4826,14 @@ ERR CTableDefragment::ErrDefragStep()
     AssertSz( !g_fRepair, "OLD should never be run during Repair." );
     AssertSz( !g_rgfmp[ m_ifmp ].FReadOnlyAttach(), "OLD should not be run on a read-only database." );
 
-    OSTrace( JET_tracetagOLDRegistration, OSFormat( __FUNCTION__ ": Entering for table %s:%s...", m_szTable, m_szIndex ) );
+    OSTrace( JET_tracetagOLDRegistration, OSFormat( "%s: Entering for table %s:%s...", __FUNCTION__, m_szTable, m_szIndex ) );
 
     if ( m_defragtype == defragtypeTable )
     {
         const BOOL fDefragMainTrees = !!UlConfigOverrideInjection( 45068, fTrue );
         if ( !fDefragMainTrees )
         {
-            OSTrace( JET_tracetagOLDRegistration, OSFormat( __FUNCTION__ ": Test Injection says that we should skip defragging %s", m_szTable ) );
+            OSTrace( JET_tracetagOLDRegistration, OSFormat( "%s: Test Injection says that we should skip defragging %s", __FUNCTION__, m_szTable ) );
             SetCompleted_();
             CallS( ErrTerm() );
             return JET_errSuccess;
@@ -4841,7 +4841,7 @@ ERR CTableDefragment::ErrDefragStep()
     }
     else if ( m_defragtype == defragtypeIndex )
     {
-        OSTrace( JET_tracetagOLDRegistration, OSFormat( __FUNCTION__ ": We should skip defragging the indices of %s as it is not supported", m_szTable ) );
+        OSTrace( JET_tracetagOLDRegistration, OSFormat( "%s: We should skip defragging the indices of %s as it is not supported", __FUNCTION__, m_szTable ) );
         SetCompleted_();
         CallS( ErrTerm() );
         return JET_errSuccess;
@@ -4851,12 +4851,12 @@ ERR CTableDefragment::ErrDefragStep()
     {
         err = ErrInit_();
         Assert( FIsInit_() || err < JET_errSuccess );
-        OSTrace( JET_tracetagOLDWork, OSFormat( __FUNCTION__ ": ErrInit( %s:%s ) returned %d.", m_szTable, m_szIndex, err ) );
+        OSTrace( JET_tracetagOLDWork, OSFormat( "%s: ErrInit( %s:%s ) returned %d.", __FUNCTION__, m_szTable, m_szIndex, err ) );
     }
     else
     {
         err = ErrDefragStep_();
-        OSTrace( JET_tracetagOLDWork, OSFormat( __FUNCTION__ ": ErrDefragStep_( %s:%s ). Returned %d.", m_szTable, m_szIndex, err ) );
+        OSTrace( JET_tracetagOLDWork, OSFormat( "%s: ErrDefragStep_( %s:%s ). Returned %d.", __FUNCTION__, m_szTable, m_szIndex, err ) );
     }
 
     if( err < JET_errSuccess )
@@ -4894,7 +4894,7 @@ ERR CTableDefragment::ErrInit_()
     ERR err = JET_errSuccess;
     JET_GRBIT action = JET_bitOld2Resume;
 
-    OSTrace( JET_tracetagOLDRegistration, OSFormat( __FUNCTION__ ": Entering for table %s:%s...", m_szTable, m_szIndex ) );
+    OSTrace( JET_tracetagOLDRegistration, OSFormat( "%s: Entering for table %s:%s...", __FUNCTION__, m_szTable, m_szIndex ) );
 
     INST * const pinst = PinstFromIfmp( m_ifmp );
     
@@ -5003,7 +5003,7 @@ ERR CTableDefragment::ErrInit_()
     Assert( FIsInit_() );
 
 HandleError:
-    OSTrace( JET_tracetagOLDWork, OSFormat( __FUNCTION__ ": Leaving table %s:%s. Returning %d.", m_szTable, m_szIndex, err ) );
+    OSTrace( JET_tracetagOLDWork, OSFormat( "%s: Leaving table %s:%s. Returning %d.", __FUNCTION__, m_szTable, m_szIndex, err ) );
 
     if ( ( m_defragtype == defragtypeTable ) && m_fInit )
     {
@@ -5125,7 +5125,7 @@ ERR CTableDefragment::ErrSelectDefragRange_()
     Assert(!m_fDefragRangeSelected);
     ERR err = JET_errSuccess;
 
-    OSTrace( JET_tracetagOLDRegistration, OSFormat( __FUNCTION__ ": %s:%s selecting defrag range.", m_szTable, m_szIndex ) );
+    OSTrace( JET_tracetagOLDRegistration, OSFormat( "%s: %s:%s selecting defrag range.", __FUNCTION__, m_szTable, m_szIndex ) );
 
 
 
@@ -5137,7 +5137,7 @@ ERR CTableDefragment::ErrSelectDefragRange_()
             m_pold2Status->GetBookmark(),
             &m_bmDefragRangeStart,
             &m_bmDefragRangeEnd );
-    OSTrace( JET_tracetagOLDRegistration, OSFormat( __FUNCTION__ ": ErrBTFindFragmentedRange( %s:%s ) returned %d.",
+    OSTrace( JET_tracetagOLDRegistration, OSFormat( "%s: ErrBTFindFragmentedRange( %s:%s ) returned %d.", __FUNCTION__,
                                         m_szTable, m_szIndex, err ) );
     if ( JET_errRecordNotFound == err )
     {
@@ -5190,17 +5190,17 @@ ERR CTableDefragment::ErrDefragStep_()
     Assert( m_cpgVisitedLastUpdate <= m_pold2Status->CpgVisited() );
     if ( FShouldUpdateStatus_() )
     {
-        OSTrace( JET_tracetagOLDWork, OSFormat( __FUNCTION__ ": Calling ErrUpdateStatus_( %s:%s ).", m_szTable, m_szIndex ) );
+        OSTrace( JET_tracetagOLDWork, OSFormat( "%s: Calling ErrUpdateStatus_( %s:%s ).", __FUNCTION__, m_szTable, m_szIndex ) );
         Call( ErrUpdateStatus_() );
     }
     else if ( !m_fDefragRangeSelected )
     {
-        OSTrace( JET_tracetagOLDWork, OSFormat( __FUNCTION__ ": Calling ErrSelectDefragRange_( %s:%s ).", m_szTable, m_szIndex ) );
+        OSTrace( JET_tracetagOLDWork, OSFormat( "%s: Calling ErrSelectDefragRange_( %s:%s ).", __FUNCTION__, m_szTable, m_szIndex ) );
         Call( ErrSelectDefragRange_() );
     }
     else
     {
-        OSTrace( JET_tracetagOLDWork, OSFormat( __FUNCTION__ ": Calling ErrPerformMerges_( %s:%s ).", m_szTable, m_szIndex ) );
+        OSTrace( JET_tracetagOLDWork, OSFormat( "%s: Calling ErrPerformMerges_( %s:%s ).", __FUNCTION__, m_szTable, m_szIndex ) );
         Call( ErrPerformMerges_() );
     }
     
@@ -5214,7 +5214,7 @@ HandleError:
         Assert( err < 0 );
         CallSx( ErrDIRRollback( m_ppib ), JET_errRollbackError );
     }
-    OSTrace( JET_tracetagOLDWork, OSFormat( __FUNCTION__ "( %s:%s ): Returning %d.", m_szTable, m_szIndex, err ) );
+    OSTrace( JET_tracetagOLDWork, OSFormat( "%s( %s:%s ): Returning %d.", __FUNCTION__, m_szTable, m_szIndex, err ) );
     return err;
 }
 
@@ -5232,7 +5232,7 @@ ERR CTableDefragment::ErrUpdateStatus_()
 {
     Assert( FIsInit_() );
     ERR err;
-    OSTrace( JET_tracetagOLDWork, OSFormat( __FUNCTION__ ": Updating %s:%s.", m_szTable, m_szIndex ) );
+    OSTrace( JET_tracetagOLDWork, OSFormat( "%s: Updating %s:%s.", __FUNCTION__, m_szTable, m_szIndex ) );
     CallR( OLD2_STATUS::ErrSave( m_ppib, m_pfucbDefragStatus, *m_pold2Status ) );
     m_cpgVisitedLastUpdate = m_pold2Status->CpgVisited();
     return err;
@@ -5244,7 +5244,7 @@ ERR CTableDefragment::ErrPerformMerges_()
 {
     ERR err;
 
-    OSTrace( JET_tracetagOLDWork, OSFormat( __FUNCTION__ ": %s:%s", m_szTable, m_szIndex ) );
+    OSTrace( JET_tracetagOLDWork, OSFormat( "%s: %s:%s", __FUNCTION__, m_szTable, m_szIndex ) );
     //  do the first merge and figure out what pages are needed and
     //  request those pages to be preread
     
@@ -5667,7 +5667,7 @@ VOID CDefragManager::Term()
 {
     ENTERCRITICALSECTION enterCrit( &m_crit );
 
-    OSTrace( JET_tracetagOLDWork, OSFormat( __FUNCTION__ ": Calling OSTimerTaskCancelTask." ) );
+    OSTrace( JET_tracetagOLDWork, OSFormat( "%s: Calling OSTimerTaskCancelTask.", __FUNCTION__ ) );
     if ( m_posttDispatchOsTimerTask )
     {
         OSTimerTaskCancelTask( m_posttDispatchOsTimerTask );
@@ -5725,7 +5725,7 @@ ERR ErrOLDRegisterIndexTableCallback(
 
     if ( !pparam->pDefragManager->FTableIsRegistered( pparam->ifmp, pparam->szTable, szIndex, defragtypeIndex ) )
     {
-        OSTrace( JET_tracetagOLDRegistration, OSFormat( __FUNCTION__ ": Registering %s:%s for defragtypeIndex", pparam->szTable, szIndex ) );
+        OSTrace( JET_tracetagOLDRegistration, OSFormat( "%s: Registering %s:%s for defragtypeIndex", __FUNCTION__, pparam->szTable, szIndex ) );
         const ERR err = pparam->pDefragManager->ErrTryAddTaskAtFreeSlot( pparam->ifmp, pparam->szTable, szIndex, defragtypeIndex );
 
         // Swallow JET_errFeatureNotAvailable. It just means that the current index type is not
@@ -5780,7 +5780,7 @@ ERR CDefragManager::ErrRegisterOneTreeOnly(
             {
                 // find an unused entry and insert a CTableDefragment object for the tree
                 Call( ErrTryAddTaskAtFreeSlot( ifmp, szTable, szIndex, defragtype ) );
-                OSTrace( JET_tracetagOLDRegistration, OSFormat( __FUNCTION__ ": Registered %s:%s for defragtype=%d", szTable, szIndex ? szIndex : "<NULL>", defragtype ) );
+                OSTrace( JET_tracetagOLDRegistration, OSFormat( "%s: Registered %s:%s for defragtype=%d", __FUNCTION__, szTable, szIndex ? szIndex : "<NULL>", defragtype ) );
             }
         }
     }
@@ -5832,7 +5832,7 @@ ERR CDefragManager::ErrExplicitRegisterTableAndChildren(
 
             if( !FTableIsRegistered( ifmp, szTable, NULL, defragtypeTable ) )
             {
-                OSTrace( JET_tracetagOLDRegistration, OSFormat( __FUNCTION__ ": Registering %s:%s for defragtypeTable.", szTable, "<primary>" ) );
+                OSTrace( JET_tracetagOLDRegistration, OSFormat( "%s: Registering %s:%s for defragtypeTable.", __FUNCTION__, szTable, "<primary>" ) );
 
 
                 // find an unused entry and insert a CTableDefragment object for primary table tree
@@ -6137,7 +6137,7 @@ VOID CDefragManager::DispatchOsTimerTask_( VOID* const pvGroupContext, VOID* pvR
     }
     else
     {
-        OSTrace( JET_tracetagOLDWork, OSFormat( __FUNCTION__ ": Quiescing DispatchOsTimerTask_." ) );
+        OSTrace( JET_tracetagOLDWork, OSFormat( "%s: Quiescing DispatchOsTimerTask_.", __FUNCTION__ ) );
         pdefragmanager->m_fTimerScheduled = fFalse;
         pdefragmanager->m_crit.Leave();
     }
@@ -6192,7 +6192,7 @@ BOOL CDefragManager::FIssueTasks_( const INT ctasksToIssue )
                 m_rgtasks[itask].SetPlCompleted( m_rglCompleted + m_ilCompleted );
                 m_rgtasks[itask].SetFIssued();
 
-                OSTrace( JET_tracetagOLDWork, OSFormat( __FUNCTION__ ": Issuing task at slot #%d.", itask ) );
+                OSTrace( JET_tracetagOLDWork, OSFormat( "%s: Issuing task at slot #%d.", __FUNCTION__, itask ) );
 
                 const ERR err = pinst->Taskmgr().ErrTMPost( CDefragTask::DispatchTask, &(m_rgtasks[itask]) );
                 if( err >= JET_errSuccess )
@@ -6215,7 +6215,7 @@ BOOL CDefragManager::FIssueTasks_( const INT ctasksToIssue )
     {
         // We didn't find any initialized tasks at all. Stop running this
         // periodic task.
-        OSTrace( JET_tracetagOLDWork, OSFormat( __FUNCTION__ ": We didn't find any initialized tasks at all. Stop running this periodic task." ) );
+        OSTrace( JET_tracetagOLDWork, OSFormat( "%s: We didn't find any initialized tasks at all. Stop running this periodic task.", __FUNCTION__ ) );
         Assert( 0 == m_ctasksIssued );
 
         return fFalse;

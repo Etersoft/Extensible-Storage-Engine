@@ -2450,7 +2450,7 @@ void EseutilCalculateLastAvailableDbLogicalExtentRange(
     AssertPREFIX( cOE >= 1 );
 
     // Did the caller pass in data for a table?
-    AssertSz( PgnoFirstFromExt( &( rgOE[ 0 ] ) ) == 1, __FUNCTION__ " should be called on the root OE/AE only." );
+    AssertSz( PgnoFirstFromExt( &( rgOE[ 0 ] ) ) == 1, "%s should be called on the root OE/AE only.", __FUNCTION__ );
 
     *ppgnoDbEndUnusedBegin = lMax;
     *ppgnoDbEndUnusedEnd = lMax;

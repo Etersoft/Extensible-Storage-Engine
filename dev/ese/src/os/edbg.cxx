@@ -3106,7 +3106,7 @@ public:
 #define PvITQUAlloc( cb )         ( Pdls()->PvDLSAlloc( cb ) )
 #define ITQUFree( p )             ( Pdls()->DLSFree( p ) )
 #define ITQUAddWarning( sz )      Pdls()->AddWarning( sz );
-#define ITQUPrintf( szFmt, ... )  dprintf( szFmt, __VA_ARGS__ )
+#define ITQUPrintf( szFmt, ... )  dprintf( szFmt, ##__VA_ARGS__ )
 #define ITQUAssert                AssertEDBG
 #define ITQUAssertSz              AssertEDBGSz
 #define ITQUSetExprCxt( pentry )  Pdls()->SetImplicitIfmp( ((PBF)pentry)->ifmp )

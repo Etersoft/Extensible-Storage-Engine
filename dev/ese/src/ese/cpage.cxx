@@ -4711,7 +4711,7 @@ ERR CPAGE::ErrCheckPage(
     OSStrCbCopyW( wszCorruptionDetails, sizeof( wszCorruptionDetails ), L"Unset Details" );
     // Note: there is not a missing comma, just being overly clever.
     #define MakeCorruptionDetailsSz( szAppendedDetails, ... ) \
-        OSStrCbFormatW( wszCorruptionDetails, sizeof(wszCorruptionDetails), L"pgvr [%hs], page (%d): " szAppendedDetails, szPgvr, m_pgno, __VA_ARGS__ );
+        OSStrCbFormatW( wszCorruptionDetails, sizeof(wszCorruptionDetails), L"pgvr [%hs], page (%d): " szAppendedDetails, szPgvr, m_pgno, ##__VA_ARGS__ );
 
     if ( ppghdr->cbFree > CbBufferData() )
     {
@@ -7248,7 +7248,7 @@ ERR CPAGE::ErrDumpToIrsRaw( _In_ PCWSTR wszReason, _In_ PCWSTR wszDetails ) cons
             wszDate,
             _countof(wszDate),
             &cchRequired);
-    (*pcprintfPageTrace)( "Begin " __FUNCTION__ "( %ws ) @ Time %ws %ws\n", wszReason, wszTime, wszDate );
+    (*pcprintfPageTrace)( "Begin %s( %ws ) @ Time %ws %ws\n", __FUNCTION__, wszReason, wszTime, wszDate );
     // Consider adding ERRFormatIssueSource() to get last error information and Server Version.
     (*pcprintfPageTrace)( "Corruption Details:  %ws\n", wszDetails );
     (*pcprintfPageTrace)( "Process Information: %ws (PID,Mode,ulApi,PV)\n", procinfo.Wsz() );
@@ -7290,7 +7290,7 @@ ERR CPAGE::ErrDumpToIrsRaw( _In_ PCWSTR wszReason, _In_ PCWSTR wszDetails ) cons
             wszDate,
             _countof(wszDate),
             &cchRequired);
-    (*pcprintfPageTrace)( "[%d.%d] End " __FUNCTION__ "().  Time %ws %ws\n", DwUtilProcessId(), DwUtilThreadId(), wszTime, wszDate );
+    (*pcprintfPageTrace)( "[%d.%d] End %s().  Time %ws %ws\n", DwUtilProcessId(), DwUtilThreadId(), __FUNCTION__, wszTime, wszDate );
     }
 
 HandleError:

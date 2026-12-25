@@ -6481,7 +6481,7 @@ ERR ErrIsamRemoveLogfile(
     fileTime = UtilGetCurrentFileTime();
     (void)ErrUtilFormatFileTimeAsTimeWithSeconds( fileTime, szTime, _countof(szTime), &cchRequired );
     (void)ErrUtilFormatFileTimeAsDate( fileTime, szDate, _countof(szDate), &cchRequired );
-    (*pcprintfTraceFile)( "Begin " __FUNCTION__ "().  Time %ws %ws\r\n", szTime, szDate );
+    (*pcprintfTraceFile)( "Begin %s().  Time %ws %ws\r\n", __FUNCTION__, szTime, szDate );
 
     // Validate arguments
     

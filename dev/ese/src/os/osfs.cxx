@@ -3108,7 +3108,7 @@ ERR COSVolume::ErrDiskSpace(    const WCHAR* const  wszPath,
                                     QWORD* const        pcbTotalForUser,
                                     QWORD* const        pcbFreeOnDisk )
 {
-    AssertSz( fFalse, __FUNCTION__ " NYI!" );
+    AssertSz( fFalse, "%s NYI!", __FUNCTION__ );
     return ErrERRCheck( JET_wrnNyi );
 }
 
@@ -3117,7 +3117,7 @@ ERR COSVolume::ErrDiskSpace(    const WCHAR* const  wszPath,
 ERR COSVolume::ErrFileSectorSize(   const WCHAR* const  wszPath,
                                     DWORD* const        pcbSize )
 {
-    AssertSz( fFalse, __FUNCTION__ " NYI!" );
+    AssertSz( fFalse, "%s NYI!", __FUNCTION__ );
     return ErrERRCheck( JET_wrnNyi );
 }
 
@@ -3126,7 +3126,7 @@ ERR COSVolume::ErrFileSectorSize(   const WCHAR* const  wszPath,
 ERR COSVolume::ErrFileAtomicWriteSize(  const WCHAR* const  wszPath,
                                             DWORD* const        pcbSize )
 {
-    AssertSz( fFalse, __FUNCTION__ "NYI!" );
+    AssertSz( fFalse, "%sNYI!", __FUNCTION__ );
     return ErrERRCheck( JET_wrnNyi );
 }
 

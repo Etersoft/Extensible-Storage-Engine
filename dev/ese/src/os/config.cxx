@@ -413,7 +413,7 @@ private:
         }
         RootKeys;
 
-        #define DefnRootHkeyPath( hkey, szHkeyShort )   { L#hkey L"\\", szHkeyShort L"\\", hkey },
+        #define DefnRootHkeyPath( hkey, szHkeyShort )   { L"" #hkey L"\\", szHkeyShort L"\\", hkey },
 
         RootKeys _rootkeys [] =
         {

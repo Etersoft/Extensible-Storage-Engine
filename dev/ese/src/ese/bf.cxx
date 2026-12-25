@@ -4561,7 +4561,7 @@ ERR ErrBFFlush( IFMP ifmp, const OBJID objidFDP, const PGNO pgnoFirst, const PGN
                 {
                     //  we shouldn't see this in ErrBFFlush
 
-                    AssertSz( fFalse, "Shouldn't see errBFIPageFlushDisallowedOnIOThread in " __FUNCTION__ );
+                    AssertSz( fFalse, "Shouldn't see errBFIPageFlushDisallowedOnIOThread in %s", __FUNCTION__);
 
                     cPageFlushesDisallowed++;
                     fRetryFlush = fTrue;
@@ -12632,7 +12632,7 @@ ERR ErrBFIOB0MaintEntry(
                     pbffmp->ChkAdvData.cFlushErrPageTouchTooRecent++;
                     break;
                 case errBFIPageFlushDisallowedOnIOThread:
-                    AssertSz( fFalse, "Shouldn't see errBFIPageFlushDisallowedOnIOThread in " __FUNCTION__ );
+                    AssertSz( fFalse, "Shouldn't see errBFIPageFlushDisallowedOnIOThread in %s", __FUNCTION__);
                     break;
                 case JET_errSuccess:
                     pbffmp->ChkAdvData.cFlushErrSuccess++;
