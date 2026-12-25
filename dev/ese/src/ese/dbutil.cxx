@@ -1964,7 +1964,7 @@ ERR ErrDBUTLGetIfmpFucbOfPage( _Inout_ JET_SESID sesid, PCWSTR wszDatabase, _In_
         (void)SetParam( reinterpret_cast<PIB*>( sesid )->m_pinst, NULL, JET_paramEnableIndexChecking, JET_IndexCheckingOff, NULL );
 
         //  Must open database RO because it is already opened above us to directly read the page data.
-        Call( ErrIsamAttachDatabase( sesid, wszDatabase, fFalse, NULL, 0, JET_bitDbReadOnly ) );
+        CallJ( ErrIsamAttachDatabase( sesid, wszDatabase, fFalse, NULL, 0, JET_bitDbReadOnly ), HandleTryError );
         err = ErrIsamOpenDatabase( sesid, wszDatabase, NULL, &jdbid, JET_bitDbReadOnly );
         if ( err < JET_errSuccess )
         {
@@ -1972,23 +1972,24 @@ ERR ErrDBUTLGetIfmpFucbOfPage( _Inout_ JET_SESID sesid, PCWSTR wszDatabase, _In_
             Assert( jdbid == JET_dbidNil );
             jdbid = JET_dbidNil;
         }
-        Call( err );
+        CallJ( err, HandleTryError );
 
         // Try to do without trx because we want the FUCB not auto-closed by the commit.
         // Also in DBUTL oper no one is competing - so should be no visibility issues.
         //Call( ErrDIRBeginTransaction( reinterpret_cast<PIB*>( sesid ), XXXX, JET_bitTransactionReadOnly ) );
         Expected( reinterpret_cast<PIB*>( sesid )->Level() == 0 );
 
+        {
         PGNO pgnoFDP = pgnoNull;
         CHAR szObjName[JET_cbNameMost+1];
-        Call( ErrCATSeekTableByObjid(
+        CallJ( ErrCATSeekTableByObjid(
                     reinterpret_cast<PIB*>( sesid ),
                     (IFMP)jdbid,
                     cpage.ObjidFDP(),
                     szObjName,
                     sizeof( szObjName ),
-                    &pgnoFDP ) );
-        Call( ErrFILEOpenTable( reinterpret_cast<PIB*>( sesid ), (IFMP)jdbid, ppfucbObj, szObjName ) );
+                    &pgnoFDP ), HandleTryError );
+        CallJ( ErrFILEOpenTable( reinterpret_cast<PIB*>( sesid ), (IFMP)jdbid, ppfucbObj, szObjName ), HandleTryError );
 
         Assert( (*ppfucbObj)->u.pfcb->FTypeTable() );
 
@@ -2008,6 +2009,10 @@ ERR ErrDBUTLGetIfmpFucbOfPage( _Inout_ JET_SESID sesid, PCWSTR wszDatabase, _In_
         }
 
         //CallS( ErrDIRCommitTransaction( reinterpret_cast<PIB*>( sesid ), NO_GRBIT ) );
+        }
+
+    HandleTryError:
+        ;
     }
     EXCEPT( efaExecuteHandler )
     {

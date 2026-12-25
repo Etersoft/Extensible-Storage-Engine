@@ -44,6 +44,7 @@ set(OS_SOURCES
     ${ESE_DEV}/src/os/encrypt2.cxx
     ${ESE_DEV}/src/os/error.cxx
     ${ESE_DEV}/src/os/event.cxx
+    ${ESE_DEV}/src/os/gccexcept.cxx
     ${ESE_DEV}/src/os/hapublish.cxx
     ${ESE_DEV}/src/os/library.cxx
     ${ESE_DEV}/src/os/math.cxx

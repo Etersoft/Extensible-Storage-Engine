@@ -385,6 +385,10 @@ extern void (__stdcall *g_pfnEnforceContextFail)( const WCHAR* wszContext, const
 //  Exceptions
 //
 
+#if defined( __GNUC__ ) && !defined( __clang__ )
+#include "gccexcept.hxx"
+#endif
+
 //  Exception Information function for use by an exception filter
 //
 //  NOTE:  must be called in the scope of the exception filter expression
