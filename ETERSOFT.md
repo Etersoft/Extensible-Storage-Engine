@@ -96,16 +96,19 @@ the existing ones, and runs the unit test programs of ESE with
 show the stack. Upstream does not build for Win32 with MSVC, so there is no
 Win32 build.
 
-The unit tests pass in Release with MSVC and with clang-cl. In Debug both
-fail the same test, which fails on upstream `main` too:
+The unit tests pass in Release with MSVC and with clang-cl. In Debug,
+`OSLayerNewCanTrackAllocLine` expects the test runner to enable allocation
+tracking before `oslayerunit.exe` starts. CI sets `Mem Check` to the string
+`1` for `oslayerunit.exe` only. To reproduce this locally, run the following
+command in an elevated PowerShell prompt. The setting persists across runs.
 
-| Test | Where |
-|------|-------|
-| oslayerunit `OSLayerNewCanTrackAllocLine` | Debug, MSVC and clang-cl |
+```powershell
+reg.exe add 'HKLM\SOFTWARE\Microsoft\ESE\Process\oslayerunit\DEBUG' /v 'Mem Check' /t REG_SZ /d 1 /f
+```
 
-Upstream `main` also fails embeddedunittest
-`RBSCleanerRBSDisabledWithNoExistingGen` in Debug: the snapshot cleaner read
-an uninitialized creation time, fixed here.
+Upstream `main` fails embeddedunittest
+`RBSCleanerRBSDisabledWithNoExistingGen` in Debug because the snapshot cleaner
+reads an uninitialized creation time. This is fixed here.
 
 clang optimizes on what the C++ standard leaves undefined where MSVC in
 practice does not, so the clang-cl build found engine bugs that MSVC hides:

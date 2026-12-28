@@ -65,6 +65,11 @@ jobs:
         shell: pwsh
         run: cmake --build build --config ${{ matrix.config }} -- /m /nologo /v:minimal
 
+      - name: Enable allocation tracking for oslayerunit
+        if: matrix.config == 'Debug'
+        shell: pwsh
+        run: reg.exe add 'HKLM\SOFTWARE\Microsoft\ESE\Process\oslayerunit\DEBUG' /v 'Mem Check' /t REG_SZ /d 1 /f
+
       - name: Run the unit tests
         shell: pwsh
         run: ./${{ matrix.ref != '' && 'ci/' || '' }}.github/run-unit-tests.ps1 -BinDir build/bin/${{ matrix.config }} -Arch ${{ matrix.arch }}
