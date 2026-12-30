@@ -28,21 +28,46 @@ foreach ($name in $Tests) {
     }
     $log = Join-Path $BinDir "$name.log"
     Write-Host "::group::$name"
-    $proc = Start-Process -FilePath $exe -WorkingDirectory $BinDir -NoNewWindow -PassThru `
-                          -RedirectStandardOutput $log -RedirectStandardError "$log.err"
-    # Windows PowerShell 5.1 needs the process handle to read ExitCode after WaitForExit.
-    $null = $proc.Handle
-    if (-not $proc.WaitForExit($TimeoutMinutes * 60 * 1000)) {
-        if ($cdb) {
-            # show where it hangs: the stacks of all its threads
-            Write-Host "::group::$name stacks"
-            & $cdb -pv -p $proc.Id -lines -y $BinDir -c '~*kn 40; q' 2>&1 | Select-Object -Last 400
-            Write-Host "::endgroup::"
+    # Windows PowerShell 5.1 can return from Start-Process after the test has
+    # exited. Process.Start keeps the original handle so ExitCode stays available.
+    $start = [System.Diagnostics.ProcessStartInfo]@{
+        FileName = $exe
+        WorkingDirectory = $BinDir
+        UseShellExecute = $false
+        RedirectStandardOutput = $true
+        RedirectStandardError = $true
+    }
+    $stdout = $stderr = $proc = $null
+    try {
+        $stdout = [IO.File]::Create($log)
+        $stderr = [IO.File]::Create("$log.err")
+        $timeout = $TimeoutMinutes * 60 * 1000
+        $timer = [Diagnostics.Stopwatch]::StartNew()
+        $proc = [System.Diagnostics.Process]::Start($start)
+        # Drain both pipes concurrently so a full pipe cannot block the test.
+        $outTask = $proc.StandardOutput.BaseStream.CopyToAsync($stdout)
+        $errTask = $proc.StandardError.BaseStream.CopyToAsync($stderr)
+        if (-not $proc.WaitForExit($timeout)) {
+            if ($cdb) {
+                # show where it hangs: the stacks of all its threads
+                Write-Host "::group::$name stacks"
+                & $cdb -pv -p $proc.Id -lines -y $BinDir -c '~*kn 40; q' 2>&1 | Select-Object -Last 400
+                Write-Host "::endgroup::"
+            }
+            $proc.Kill()
+            $result = 'timeout'
+        } else {
+            $result = $proc.ExitCode
         }
-        $proc.Kill()
-        $result = 'timeout'
-    } else {
-        $result = $proc.ExitCode
+        # A child process may still hold a pipe open after the test exits.
+        $remaining = [Math]::Max(0L, $timeout - $timer.ElapsedMilliseconds)
+        if (-not [Threading.Tasks.Task]::WaitAll(@($outTask, $errTask), [int]$remaining)) {
+            $result = 'timeout'
+        }
+    } finally {
+        if ($proc) { $proc.Dispose() }
+        if ($stderr) { $stderr.Dispose() }
+        if ($stdout) { $stdout.Dispose() }
     }
     Get-Content $log, "$log.err" -ErrorAction SilentlyContinue | Select-Object -Last 200
     Write-Host "::endgroup::"
