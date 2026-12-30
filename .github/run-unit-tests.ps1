@@ -30,6 +30,8 @@ foreach ($name in $Tests) {
     Write-Host "::group::$name"
     $proc = Start-Process -FilePath $exe -WorkingDirectory $BinDir -NoNewWindow -PassThru `
                           -RedirectStandardOutput $log -RedirectStandardError "$log.err"
+    # Windows PowerShell 5.1 needs the process handle to read ExitCode after WaitForExit.
+    $null = $proc.Handle
     if (-not $proc.WaitForExit($TimeoutMinutes * 60 * 1000)) {
         if ($cdb) {
             # show where it hangs: the stacks of all its threads
